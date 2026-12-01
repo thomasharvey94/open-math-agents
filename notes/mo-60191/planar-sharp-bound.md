@@ -48,7 +48,7 @@ $$
  \int_0^\gamma(c-z)(1-z/\gamma)\,dz=c\gamma/2-\gamma^2/6 .
 $$
 
-To bound the left wing, let $L$ be the affine chord joining the common roofs at $s,t$, with slope $m$. Concavity gives $F(c)\le L(c)$ and $F(-c-z)\le\tau-mz$ for $0\le z\le r$. Similarly $G(c+z)\le-zL(t)/\beta$ using the secant on $[t,c]$. As $L(t)=L(c)-m\beta$ and $L(c)\ge1$, this proves
+To bound the left wing, use the common roof value $F(t)=G(t)$. The secant slope of $F$ on $[-c-z,-c]$ is at least its slope on $[t,c]$, while the slope of $G$ on $[c,c+z]$ is at most its slope on $[t,c]$. Subtracting the former and adding the latter, using $F(c)-G(c)=1$ and $\beta=c-t$, gives for $0\le z\le r$
 $$
  W_L(z)=F(-c-z)+G(c+z)\le\tau-z/\beta .
 $$
