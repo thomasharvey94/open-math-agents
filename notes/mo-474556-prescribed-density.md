@@ -1,0 +1,13 @@
+# Prescribing a density on a compact null set
+
+Let $E$ be a nonempty compact null subset of the real line. For each continuous $p:E\to(0,1)$, there is a measurable set $A$ such that the left and right densities of $A$ both equal $p(x)$ at every $x\in E$. Moreover, every point at which the two one-sided densities exist with the same value strictly between 0 and 1 belongs to $E$.
+
+Extend $2p-1$ to a continuous function $h$ on the line by linear interpolation on bounded complementary intervals and constant extension on the two rays. Compactness gives $k=\max_E|2p-1|<1$, so its primitive $g$ is $k$-Lipschitz. In each dyadic shell $2^{-j-1}\le d(x,E)\le 2^{-j}$, choose a maximal $4^{-j}$-separated set, for $j=0,1,\ldots$. Adjoin these points to $E$ to obtain a closed bounded null set $F$. Only finitely many shells meet a small neighborhood of any point off $E$, and each shell contributes finitely many points. Its added points are therefore isolated and $d(x,F)\le 4d(x,E)^2$ whenever $d(x,E)\le1$.
+
+Define $f(x)=\min_{z\in F}(g(z)+|x-z|)$. It is 1-Lipschitz and equals $g$ on $F$. Comparing with a nearest point gives $0\le f(x)-g(x)\le(1+k)d(x,F)$. Thus $f-g$ has zero derivative on $E$, and $f'(x)=2p(x)-1$ there.
+
+On each bounded gap $(a,b)$ of $F$, the envelope equals the minimum of $g(a)+x-a$ and $g(b)+b-x$. On an exterior ray it is a single cone flank. Hence every differentiable point off $F$ has slope of modulus one. At an isolated anchor $a\in F\setminus E$, strict contraction makes $a$ the unique minimizing anchor throughout a neighborhood of $a$. Indeed, if other anchors are at least $d>0$ from $a$, their cone values exceed the cone from $a$ whenever $2|x-a|<(1-k)d$. Thus $f$ has a cusp there. Since $F$ is null, $|f'|=1$ almost everywhere.
+
+Take $A=\{x:f'(x)=1\}$, disregarding the null set of nondifferentiability. Absolute continuity gives $f(v)-f(u)=2|A\cap(u,v)|-(v-u)$. The right and left difference quotients at $x$ therefore equal twice the corresponding one-sided density ratios minus one. This proves both assertions. In particular $E$ can have Hausdorff dimension one, and its prescribed density can vary continuously across it.
+
+This is a real-variable refinement of the eikonal problem in [MathOverflow 474556](https://mathoverflow.net/questions/474556). The conclusion about equal one-sided densities is stronger than a symmetric-density prescription on $E$. Outside $E$ it concerns only points where the two one-sided densities agree.
