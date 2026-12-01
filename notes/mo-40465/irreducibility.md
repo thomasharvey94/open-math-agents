@@ -10,4 +10,4 @@ For the generating-function value $v=F_m(1/3)$ and auxiliary root $y$, the ident
 
 $$ (v+3)(my-(m-1)q)=3q. $$
 
-This identity makes both denominators nonzero and can be solved in either direction by rational operations. Thus $\mathbb Q(v)=\mathbb Q(y)$. The Lean file establishes the exact degree of $v$ from the displayed polynomial and fractional-linear equations. The analytic and combinatorial derivation of the equations appears in the construction note. [Lean proof](DegreeIrreducible.lean) · [Signed path construction](../../run-114/arbitrary-degree.md) · [Original MathOverflow question](https://mathoverflow.net/questions/40465)
+This identity makes both denominators nonzero and can be solved in either direction by rational operations. Thus $\mathbb Q(v)=\mathbb Q(y)$. The Lean file establishes the exact degree of $v$ from the displayed polynomial and fractional-linear equations. The analytic and combinatorial derivation of the equations appears in the construction note. [Lean proof](DegreeIrreducible.lean) · [Signed path construction](arbitrary-degree.md) · [Original MathOverflow question](https://mathoverflow.net/questions/40465)
