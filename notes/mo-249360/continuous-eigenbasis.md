@@ -1,0 +1,17 @@
+# When a repeated eigenvalue admits a continuous basis
+
+Let $A(t)$ be a continuous family of real or complex square matrices, let $s(t)$ be a chosen continuous scalar branch, and set $K_t=\ker(A(t)-s(t)I)$. A continuous basis of $d$ vectors for the entire space $K_t$ exists near $t_0$ if and only if $\dim K_t=d$ throughout some neighborhood of $t_0$. On any compact real interval, a single continuous basis exists across the interval if and only if that dimension is constant there. A positive value of $d$ makes $s(t)$ an eigenvalue at every parameter in question. No symmetry assumption is needed.
+
+This applies directly to Gordon Royle’s matrix with integer-polynomial entries, whether the eigenspaces are taken over the reals or the complexes. In his comment Royle reports that he can rule out changes of dimension. Once a continuous eigenvalue branch has been specified, constant geometric multiplicity is precisely the required condition on each compact interval. Peter Michor’s answer points to perturbation results of Kriegl, Michor and Rainer for eigenvalue and eigenvector regularity. [Original question, CC BY-SA 3.0](https://mathoverflow.net/questions/249360) · [Michor’s answer, CC BY-SA 3.0](https://mathoverflow.net/a/249380) · [Kriegl, Michor and Rainer, 2011](https://arxiv.org/abs/0910.0155)
+
+To construct the local basis, write $M(t)=A(t)-s(t)I$ and $T=M(t_0)$. Choose a linear map $B$ with $TBT=T$ by taking a right inverse on the range of $T$ and extending it to the ambient space. Set
+\[
+R(t)=I+B(M(t)-T).
+\]
+This operator is invertible near $t_0$ because $R(t_0)=I$. If $M(t)x=0$, then $TR(t)x=Tx-TBTx=0$. Thus $R(t)$ takes $K_t$ injectively into $K_{t_0}$. Equal dimensions make this map onto. Applying $R(t)^{-1}$ to a prescribed basis of $K_{t_0}$ gives the desired continuous vectors. The existence of a basis indexed by $d$ already proves necessity.
+
+On a compact interval, take a finite partition subordinate to these neighborhoods. On each successive piece choose the local basis that matches the preceding basis at the common endpoint. The local transport allows any prescribed basis there. Pasting gives continuous basis vectors on the entire interval. The extension also works on the entire real line. Starting with a frame at zero, extend it from [−n,n] to [−n−1,n+1] at both endpoints while keeping its previous values. The resulting frame agrees locally with one of these continuous frames. The companion Lean file verifies this construction, including the option to prescribe the initial compact-interval basis.
+
+For a concrete calculation, test the rank of $A(t)-s(t)I$. Rank $n-d$ is equivalent to the vanishing of every $(n-d+1)$-minor together with at least one nonzero $(n-d)$-minor at each parameter. The nonzero minor may vary across the interval. For a polynomial branch, these are exact polynomial tests.
+
+At a collision, constructing a basis for each full eigenspace of one fixed branch differs from tracking individual eigenvector curves or diagonalizing a whole matrix family. For example, $A(t)=\left(\begin{smallmatrix}t&1\\0&0\end{smallmatrix}\right)$ has a continuous eigenvector $(1,0)$ for the branch $s=t$ and a continuous eigenvector $(1,-t)$ for $s=0$. These curves give the same vector at zero, where $A(0)$ has only a one-dimensional eigenspace. This is the collision example in Willie Wong’s comment on the question. [Source discussion](https://mathoverflow.net/questions/249360)
