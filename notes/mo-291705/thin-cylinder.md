@@ -1,0 +1,13 @@
+# Square-root lower bound with constant √2
+
+Let \(m\ge6\) be even and \(h>m/2\) an integer. Start with \(C_m\times P_h\) and add the two \(m/2\)-vertex caps of the capped-cylinder construction. The resulting simple planar four-regular graph has \(N=mh+m\) vertices. With loops deleted and parallel edges retained at every contraction, its optimal maximum degree is exactly \(m+2\). At the smallest permitted height \(h=m/2+1\), this says \(w(G)^2=2N+4\).
+
+The caps and the consecutive-ring sweep are identical to the square construction. Each ordinary partial ring has precisely \(m\) vertical edges and two horizontal edges leaving the growing bag. Thus the upper bound is independent of \(h\).
+
+For the lower bound, suppose a complete contraction sequence has width at most \(m\). Mark just the \(M=mh\) ordinary sites. For any bag (or its complement) write \(S\) for its marked portion. Let \(r,c\) count mixed rows and mixed columns, respectively. Each mixed cyclic row has at least two boundary edges, one in either orientation, and each mixed column has at least one. Hence \(2r+c\le m\).
+
+If \(r>0\), there exists a nonmixed row because \(r\le m/2<h\), and a nonmixed column because \(c\le m-2r<m\). At their intersection they are either both empty or both full. In the empty case, every site of \(S\) is in a mixed row and a mixed column. In the full case, the same is true of its complement. Thus the smaller of those two sets has size at most \(rc\le(2r+c)^2/8\le m^2/8\). In particular, if each side contains more than \(K=m^2/8\) marks, the cut is a union of entire ordinary rows.
+
+Take the first merge producing a bag with at least \(M/2\) marks. The two child bags and the complement of their union split all \(M\) marks into three nonempty parts, each of size at most \(M/2\). The children have strictly fewer than \(M/2\) marks, so their union is proper and neither child can be empty. All three parts have boundary at most \(m\), since the cut of the complement equals the cut of the parent bag.
+
+At least two parts have more than \(K\) marks: otherwise their total size is at most \(M/2+2K<M\), using \(h>m/2\). Their complements also have more than \(K\) marks. These two parts are therefore unions of whole rows, and the remaining part, obtained by subtraction, is another union of whole rows. A nonempty union of whole rows missing both cylinder ends has at least two row interfaces and hence at least \(2m\) boundary edges. Each of our three disjoint parts must therefore meet an end row. Two end rows cannot meet three disjoint nonempty unions of whole rows. This contradiction proves a degree greater than \(m\). All bag degrees are even by the handshake identity, giving \(m+2\).
