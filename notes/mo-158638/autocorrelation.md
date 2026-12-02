@@ -82,3 +82,5 @@ n\mathbb E H^2\to1,\qquad
 $$
 
 Cauchy–Schwarz transfers both moment limits to \(\widehat\rho\). In particular the actual variance is asymptotic to \(1/n\). The factor \(1/n\) in the question is exact for the linear term and asymptotic for the sample ratio.
+
+The official Lean pair checks the IID product covariance, exact first-order variance and source-ratio remainder. The standalone supplement checks the exact permutation moments, endpoint identities and deterministic bounds for ordinary and exceptional endpoints. The limiting-probability argument is given above.
