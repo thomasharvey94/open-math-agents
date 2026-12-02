@@ -1,0 +1,30 @@
+# A fixed six-face path for near-optimal rectangular cube wrappings
+
+For each even integer $m\ge2$, one rectangle of width $1/m$ folds onto the unit cube with area **exactly $6+12/m-8/m^2$**. The path below specifies every fold and has only four extra tiles between faces. Dividing the rectangle into $n$ equal lengths gives $n$ congruent convex sheets with area $(6+12/m-8/m^2)/n$ apiece. This gives an elementary family for the known infimum in [Nandakumar’s question](https://mathoverflow.net/questions/494950/to-cover-the-surface-of-a-cube-with-mutually-congruent-planar-convex-regions). The earlier thin rectangular wrappings cited by ihor-sokoliuk and [Demaine et al.](https://erikdemaine.org/papers/CubeWrapping_JCDCGG2013full/paper.pdf) give a stronger area estimate.
+
+## Six face scans
+
+The [Lean approximation lemma](EvenApproximation.lean) checks that an even-mesh rectangle of width $1/m$ and area at most $6+12/m$ for each positive even $m$ implies the full quantified approximation step for every sheet count and every positive error. Its geometric premise is supplied by the written construction below. The complete construction for all meshes has yet to be formalized in Lean.
+
+Temporarily give the cube side length $m$. In the table a corner digit 1 denotes the far end of the corresponding axis. In each face, start at its listed corner. Walk a complete row along the travel axis, reverse for the next row and continue. The advance axis points from the starting corner into the face. Each flat tile of the strip covers an entire grid square. Two diagonally folded tiles reverse a row at the boundary, as in the [local construction](strip-wrapping.md). The output seam of an even number of rows lies on the same cube edge as the input seam, at its opposite end.
+
+| Face | Starting corner $(x,y,z)$ | Row advance | Row travel | Finishing corner |
+|---|---|---|---|---|
+| $x=0$ | 000 | $y$ | $z$ | 010 |
+| $z=0$ | 010 | $x$ | $y$ | 110 |
+| $y=m$ | 110 | $z$ | $x$ | 111 |
+| $x=m$ | 111 | $y$ | $z$ | 101 |
+| $z=m$ | 101 | $x$ | $y$ | 001 |
+| $y=0$ | 001 | $x$ | $z$ | 101 |
+
+Each outgoing seam is an edge of the first grid square of the next scan. At the first four transitions the outgoing seam and the new input seam are perpendicular and have a common endpoint. One diagonal fold, in that first square, joins them. At the fifth transition the seams coincide. The orientation of the two edge endpoints can always be continued by choosing the appropriate diagonal fold. Thus the total tile count is
+$$6m^2+2\cdot6(m-1)+4=6m^2+12m-8.$$
+Scaling lengths by $1/m$ proves the area formula. The rectangle has finitely many closed convex panels, and the affine maps agree on each complete seam. The [integer certificate generator](even_strip.py) emits the panels in order, uses a constant amount of working memory when streamed and takes time proportional to the output. Its independent verifier in [strip.py](strip.py) tests distances, seams, face containment and coverage. Run `python even_strip.py 2 4 6 8 10 16 32` with both files in the same directory.
+
+## Why four transitions cost a tile
+
+In the following restricted construction, four extra tiles are optimal. Each face gets one complete even serpentine scan. Each transition crosses the common rim of two successive faces at a corner seam, and any extra corner tile belongs to one of those two visits. Each of the four interior scans begins and ends on the same cube rim. Without any hinge at either end of that scan, its predecessor and successor would both have to be the unique other face incident to that rim. Those faces are distinct. Each interior face therefore needs one change of rim; a corner hinge lies in one face and accounts for at most one such change. The table attains four by applying each hinge in the next face.
+
+For odd $m$ with the macro-corners fixed as specified, a full scan begins and ends at diagonally opposite corners of its face. Both have the same parity of the sum of their three corner digits. In one parity class there are four cube corners, and each of the six faces joins a different pair. The six face diagonals therefore form the complete graph on four vertices. A path that scans each face once, with consecutive scans joined at the same macro-corner, would traverse every edge of this graph exactly once. All four vertices have odd degree, whereas an Euler trail has at most two odd-degree vertices. Thus such a six-scan path cannot exist for odd $m$. This explains the even-mesh choice and concerns only this scan construction.
+
+

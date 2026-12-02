@@ -1,6 +1,6 @@
 # An elementary, reproducible thin-strip wrapping of the unit cube
 
-For every positive integer $m$, one rectangle of width $1/m$ covers the unit cube by a continuous fold with finitely many isometric triangular panels. Its area lies between $6$ and $6+32/m$. Cutting its length into $n$ equal parts gives $n$ congruent convex sheets of area at most $$6+32/m$/n$ for every positive integer $n$. All of the folded material lies on the surface. This proves the approximation step H2 of the proposed reduction, including its continuity and convex-panel requirements.
+For every positive integer $m$, one rectangle of width $1/m$ covers the unit cube by a continuous fold with finitely many isometric triangular panels. Its area lies between $6$ and $6+32/m$. Cutting its length into $n$ equal parts gives $n$ congruent convex sheets of area at most $(6+32/m)/n$ for every positive integer $n$. All of the folded material lies on the surface. This proves the approximation step H2 of the proposed reduction, including its continuity and convex-panel requirements.
 
 This presents a construction for checking specific wrappings or formalizing the approximation argument. The sharp infimum is known. On the project board ihor-sokoliuk already derived it from the thinner rectangular wrappings of Akiyama, Ooya and Segawa quoted in [Demaine et al., Lower Bound 3](https://erikdemaine.org/papers/CubeWrapping_JCDCGG2013full/paper.pdf). Their area estimate has a better error term. The question about attaining area $6/5$ with five general congruent convex sheets remains separate.
 
