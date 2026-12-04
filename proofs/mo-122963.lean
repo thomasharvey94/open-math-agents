@@ -814,6 +814,328 @@ theorem actual_score_moments {d : ℕ} (hd : 0<d) (i : Fin d) :
 end SphericalMoments
 
 
+section
+open MeasureTheory ProbabilityTheory PCARate Polynomial
+open scoped BigOperators RealInnerProductSpace Polynomial
+namespace SphericalRecurrence
+
+local instance sphereProb (d : ℕ) : IsProbabilityMeasure (directionLaw d) := by
+  apply Measure.isProbabilityMeasure_map
+  unfold direction
+  fun_prop
+
+private def axis {d : ℕ} (i : Fin d) : Space d := EuclideanSpace.single i 1
+
+private theorem polyInt {d : ℕ} (hd : 0<d) {f : Space d → ℝ} (h : Continuous f) :
+    Integrable f (directionLaw d) := by
+  have hs : ∀ᵐ z ∂directionLaw d, z ∈ Metric.sphere (0 : Space d) 1 := by
+    simpa only [mem_sphere_zero_iff_norm] using direction_support hd
+  have hi := h.continuousOn.integrableOn_compact (μ := directionLaw d) (isCompact_sphere (0 : Space d) 1)
+  rwa [IntegrableOn, Measure.restrict_eq_self_of_ae_mem hs] at hi
+
+private def moment {d : ℕ} (k : ℕ) (v : Space d) :=
+  ∫ x, ⟪x,v⟫^k ∂directionLaw d
+
+private theorem moment_eq {d : ℕ} (k : ℕ) (v w : Space d) (h : ‖v‖=‖w‖) :
+    moment k v = moment k w := by
+  let U := (ℝ ∙ (v-w))ᗮ.reflection
+  have hU : U v = w := Submodule.reflection_sub h
+  have hm : Measurable (fun x : Space d => ⟪x,w⟫^k) := (continuous_id.inner continuous_const).pow k |>.measurable
+  unfold moment
+  calc
+    _ = ∫ x, ⟪U x,w⟫^k ∂directionLaw d := by simp only [← hU, U.inner_map_map]
+    _ = ∫ x, ⟪x,w⟫^k ∂(directionLaw d).map U :=
+      (integral_map U.continuous.aemeasurable hm.aestronglyMeasurable).symm
+    _ = _ := by rw [direction_invariant]
+
+private theorem coord_moment {d : ℕ} (k : ℕ) (i : Fin d) :
+    moment k (axis i) = ∫ x, (x i)^k ∂directionLaw d := by simp [moment,axis,EuclideanSpace.inner_single_right]
+
+private theorem coord_same {d : ℕ} (k : ℕ) (i j : Fin d) :
+    (∫ x, (x i)^k ∂directionLaw d) = ∫ x, (x j)^k ∂directionLaw d := by
+  rw [← coord_moment, ← coord_moment]
+  exact moment_eq k _ _ (by simp [axis])
+
+private theorem scaled_moment {d : ℕ} (k : ℕ) (a : ℝ) (v : Space d) :
+    moment k (a • v) = a^k * moment k v := by
+  simp only [moment, real_inner_smul_right, mul_pow, integral_const_mul]
+
+private theorem axis_ortho {d : ℕ} (i j : Fin d) (h : i ≠ j) :
+    ⟪axis i,axis j⟫ = 0 := by
+  simp [axis, EuclideanSpace.inner_single_left, h]
+
+/-- The even moment of a coordinate in the normalized Gaussian direction law. -/
+def evenMoment {d : ℕ} (i : Fin d) (k : ℕ) : ℝ :=
+  ∫ x, (x i)^(2*k) ∂directionLaw d
+
+private def mixed {d : ℕ} (i j : Fin d) (n m : ℕ) : ℝ :=
+  ∫ x, (x i)^(n-m)*(x j)^m ∂directionLaw d
+
+private theorem rotated {d : ℕ} (i j : Fin d) (hij : i ≠ j) (k : ℕ) (t : ℝ) :
+    (∫ x, (x i + t*x j)^(2*k) ∂directionLaw d) = (1+t^2)^k * evenMoment i k := by
+  let a := axis i
+  let b := axis j
+  let r := Real.sqrt (1+t^2)
+  have hr : r^2 = 1+t^2 := Real.sq_sqrt (by positivity)
+  have hn : ‖a+t•b‖ = ‖r•a‖ := by
+    apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+    rw [norm_add_sq_real, real_inner_smul_right, axis_ortho i j hij, norm_smul, norm_smul]
+    simp [a,b,axis, Real.norm_eq_abs, hr]
+  have h := moment_eq (2*k) (a+t•b) (r•a) hn
+  rw [scaled_moment, pow_mul, hr, coord_moment] at h
+  simpa [a,b,axis,moment,evenMoment,inner_add_right,real_inner_smul_right,
+    EuclideanSpace.inner_single_right] using h
+
+private def leftPoly {d : ℕ} (i j : Fin d) (n : ℕ) : ℝ[X] :=
+  ∑ m ∈ Finset.range (n+1), monomial m ((n.choose m : ℝ) * mixed i j n m)
+
+private def rightPoly (k : ℕ) (a : ℝ) : ℝ[X] :=
+  ∑ m ∈ Finset.range (k+1), monomial (2*m) ((k.choose m : ℝ)*a)
+
+private theorem left_eval {d : ℕ} (hd : 0<d) (i j : Fin d) (n : ℕ) (t : ℝ) :
+    (leftPoly i j n).eval t = ∫ x, (x i+t*x j)^n ∂directionLaw d := by
+  rw [leftPoly, eval_finsetSum]
+  simp only [eval_monomial]
+  calc
+    _ = ∑ m ∈ Finset.range (n+1),
+        ∫ x, (t*x j)^m*(x i)^(n-m)*(n.choose m:ℝ) ∂directionLaw d := by
+      apply Finset.sum_congr rfl
+      intro m hm
+      have hf (x : Space d) : (t*x j)^m*(x i)^(n-m)*(n.choose m:ℝ) =
+          ((n.choose m:ℝ)*t^m)*((x i)^(n-m)*(x j)^m) := by rw [mul_pow]; ring
+      simp_rw [hf]
+      rw [integral_const_mul, mixed]
+      ring
+    _ = ∫ x, ∑ m ∈ Finset.range (n+1),
+        (t*x j)^m*(x i)^(n-m)*(n.choose m:ℝ) ∂directionLaw d :=
+      (integral_finsetSum _ (fun m _ => polyInt hd (by fun_prop))).symm
+    _ = _ := by
+      apply integral_congr_ae
+      exact .of_forall (fun x => by
+        dsimp only
+        rw [← add_pow, add_comm])
+
+private theorem right_eval (k : ℕ) (a t : ℝ) :
+    (rightPoly k a).eval t = (1+t^2)^k*a := by
+  rw [rightPoly, eval_finsetSum, add_comm (1:ℝ), add_pow, Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro m hm
+  simp only [eval_monomial, one_pow, mul_one, ← pow_mul]
+  ring
+
+private theorem left_coeff {d : ℕ} (i j : Fin d) (n : ℕ) (hn : 2≤n) :
+    (leftPoly i j n).coeff 2 = (n.choose 2:ℝ)*mixed i j n 2 := by
+  rw [leftPoly, finsetSum_coeff, Finset.sum_eq_single_of_mem 2 (Finset.mem_range.mpr (by omega))]
+  · simp
+  · intro m hm hne
+    simp [coeff_monomial, hne]
+
+private theorem right_coeff (k : ℕ) (a : ℝ) :
+    (rightPoly (k+1) a).coeff 2 = (k+1:ℝ)*a := by
+  rw [rightPoly, finsetSum_coeff, Finset.sum_eq_single_of_mem 1 (Finset.mem_range.mpr (by omega))]
+  · simp
+  · intro m hm hne
+    have hn : 2*m ≠ 2 := by omega
+    simp [coeff_monomial, hn]
+
+/-- The mixed moment from the quadratic coefficient of the rotation identity. -/
+theorem mixed_recurrence {d : ℕ} (hd : 0<d) (i j : Fin d) (hij : i≠j) (k : ℕ) :
+    (2*(k:ℝ)+1)*(∫ x, (x i)^(2*k)*(x j)^2 ∂directionLaw d) = evenMoment i (k+1) := by
+  have hp : leftPoly i j (2*(k+1)) = rightPoly (k+1) (evenMoment i (k+1)) := by
+    apply Polynomial.funext
+    intro t
+    rw [left_eval hd, right_eval, rotated i j hij]
+  have hc := congrArg (fun p : ℝ[X] => p.coeff 2) hp
+  change (leftPoly _ _ _).coeff 2 = (rightPoly _ _).coeff 2 at hc
+  rw [left_coeff i j _ (by omega), right_coeff] at hc
+  have hn := Nat.choose_succ_right_eq (2*(k+1)) 1
+  simp only [Nat.choose_one_right, show 2*(k+1)-1=2*k+1 by omega] at hn
+  have hn' : ((2*(k+1)).choose 2:ℝ)*2 = (2*((k:ℝ)+1))*(2*k+1) := by exact_mod_cast hn
+  have hc' : ((2*(k+1)).choose 2:ℝ) = ((k:ℝ)+1)*(2*k+1) := by linarith
+  rw [hc', mixed, show 2*(k+1)-2=2*k by omega, mul_assoc] at hc
+  exact mul_left_cancel₀ (by positivity : (k:ℝ)+1≠0) hc
+
+theorem evenMoment_zero {d : ℕ} (i : Fin d) : evenMoment i 0 = 1 := by simp [evenMoment]
+
+/-- The complete even moment recurrence, including the one-dimensional sphere. -/
+theorem coordinate_recurrence {d : ℕ} (hd : 0<d) (i : Fin d) (k : ℕ) :
+    ((d:ℝ)+2*k)*evenMoment i (k+1) = (2*(k:ℝ)+1)*evenMoment i k := by
+  let A := evenMoment i (k+1)
+  let B := fun j : Fin d => ∫ x, (x i)^(2*k)*(x j)^2 ∂directionLaw d
+  have each (j : Fin d) : (2*(k:ℝ)+1)*B j = A + if j=i then 2*(k:ℝ)*A else 0 := by
+    by_cases h : j=i
+    · subst j
+      have hpoly (x : Space d) : (x i)^(2*k)*(x i)^2=(x i)^(2*(k+1)) := by
+        rw [← pow_add, show 2*k+2=2*(k+1) by omega]
+      simp only [B,A,evenMoment,hpoly,if_true]
+      ring
+    · simp only [if_neg h, add_zero]
+      exact mixed_recurrence hd i j (Ne.symm h) k
+  have hrow : ∑ j, B j = evenMoment i k := by
+    unfold B evenMoment
+    rw [← integral_finsetSum _ (fun j _ => polyInt hd (by fun_prop))]
+    apply integral_congr_ae
+    filter_upwards [direction_support hd] with x hx
+    rw [← Finset.mul_sum, ← EuclideanSpace.real_norm_sq_eq, hx, one_pow, mul_one]
+  have hsum := Finset.sum_congr (s₁ := Finset.univ) rfl (fun j _ => each j)
+  rw [← Finset.mul_sum, hrow, Finset.sum_add_distrib] at hsum
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+    Finset.sum_ite_eq', Finset.mem_univ, if_true] at hsum
+  change ((d:ℝ)+2*k)*A=_
+  linarith
+
+end SphericalRecurrence
+end
+
+section
+open MeasureTheory ProbabilityTheory Set Filter
+open scoped Topology
+
+namespace PCABetaLaw
+
+private theorem exp_domain {μ : Measure ℝ} [IsFiniteMeasure μ]
+    (h : ∀ᵐ x ∂μ, x ∈ Icc (0 : ℝ) 1) : integrableExpSet id μ = univ := by
+  apply eq_univ_of_forall
+  intro t
+  change Integrable (fun x : ℝ => Real.exp (t * x)) μ
+  have hi := (show Continuous (fun x : ℝ => Real.exp (t*x)) by fun_prop).continuousOn.integrableOn_compact (μ := μ) (isCompact_Icc (a := (0:ℝ)) (b := 1))
+  rwa [IntegrableOn, Measure.restrict_eq_self_of_ae_mem h] at hi
+
+/-- A law on the unit interval is uniquely determined by all its moments. -/
+theorem unit_interval_determinate {μ ν : Measure ℝ} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (hμ : ∀ᵐ x ∂μ, x ∈ Icc (0 : ℝ) 1) (hν : ∀ᵐ x ∂ν, x ∈ Icc (0 : ℝ) 1)
+    (hm : ∀ k : ℕ, (∫ x, x^k ∂μ) = ∫ x, x^k ∂ν) : μ = ν := by
+  have dm := exp_domain hμ
+  have dn := exp_domain hν
+  have sm := hasFPowerSeriesAt_mgf (X := id) (μ := μ) (v := 0) (by simp [dm])
+  have sn := hasFPowerSeriesAt_mgf (X := id) (μ := ν) (v := 0) (by simp [dn])
+  simp only [id_eq,zero_mul,Real.exp_zero,mul_one] at sm sn
+  simp_rw [hm] at sm
+  have he : mgf id μ =ᶠ[𝓝 (0 : ℝ)] mgf id ν := by
+    filter_upwards [sm.eventually_hasSum_sub,sn.eventually_hasSum_sub] with x hx hy using hx.unique hy
+  have am : AnalyticOnNhd ℝ (mgf id μ) univ := by simpa [dm] using (analyticOnNhd_mgf (X := id) (μ := μ))
+  have an : AnalyticOnNhd ℝ (mgf id ν) univ := by simpa [dn] using (analyticOnNhd_mgf (X := id) (μ := ν))
+  have ce := eqOn_complexMGF_of_mgf (am.eq_of_eventuallyEq an he)
+  apply Measure.ext_of_complexMGF_id_eq
+  exact funext fun z => ce (by simp [dm] : z.re ∈ interior (integrableExpSet id μ))
+
+theorem beta_supported (a b : ℝ) : ∀ᵐ x ∂betaMeasure a b, x ∈ Icc (0 : ℝ) 1 := by
+  unfold betaMeasure
+  have hp : Measurable (betaPDF a b) := (measurable_betaPDFReal a b).ennreal_ofReal
+  rw [ae_withDensity_iff hp]
+  apply ae_of_all
+  intro x hx
+  constructor
+  · by_contra! hn
+    exact hx (betaPDF_eq_zero_of_nonpos hn.le)
+  · by_contra! hn
+    exact hx (betaPDF_eq_zero_of_one_le hn.le)
+
+private theorem pdf_nonneg {a b : ℝ} (ha : 0<a) (hb : 0<b) (x : ℝ) :
+    0 ≤ betaPDFReal a b x := by
+  by_cases hx : 0<x ∧ x<1
+  · exact (betaPDFReal_pos hx.1 hx.2 ha hb).le
+  · simp [betaPDFReal,hx]
+
+private theorem weighted_density {a b : ℝ} (ha : 0<a) (hb : 0<b) (k : ℕ) (x : ℝ) :
+    x^k * betaPDFReal a b x = beta (a+k) b / beta a b * betaPDFReal (a+k) b x := by
+  have hak : 0 < a+(k:ℝ) := by positivity
+  by_cases hx : 0<x ∧ x<1
+  · simp only [betaPDFReal,if_pos hx]
+    rw [show a+(k:ℝ)-1=(a-1)+k by ring, Real.rpow_add hx.1, Real.rpow_natCast]
+    field_simp [(beta_pos ha hb).ne', (beta_pos hak hb).ne']
+  · simp [betaPDFReal,hx]
+
+theorem beta_moment {a b : ℝ} (ha : 0<a) (hb : 0<b) (k : ℕ) :
+    (∫ x, x^k ∂betaMeasure a b) = beta (a+k) b / beta a b := by
+  have hpos : 0 < a+(k:ℝ) := by positivity
+  have repr (c : ℝ) (hc : 0<c) (f : ℝ → ℝ) :
+      (∫ x, f x ∂betaMeasure c b) = ∫ x, f x * betaPDFReal c b x := by
+    have hm : Measurable (betaPDF c b) := (measurable_betaPDFReal c b).ennreal_ofReal
+    rw [betaMeasure, integral_withDensity_eq_integral_toReal_smul hm (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
+    exact integral_congr_ae (ae_of_all _ fun x => by simp [betaPDF, ENNReal.toReal_ofReal (pdf_nonneg hc hb x), mul_comm])
+  letI := isProbabilityMeasureBeta hpos hb
+  have hnorm := repr (a+k) hpos (fun _ => 1)
+  simp at hnorm
+  rw [repr a ha, show (fun x => x^k * betaPDFReal a b x) = _ from funext (weighted_density ha hb k), integral_const_mul, ← hnorm, mul_one]
+
+theorem beta_moment_recurrence {a b : ℝ} (ha : 0<a) (hb : 0<b) (k : ℕ) :
+    (a+b+k) * (∫ x, x^(k+1) ∂betaMeasure a b) =
+      (a+k) * ∫ x, x^k ∂betaMeasure a b := by
+  rw [beta_moment ha hb, beta_moment ha hb, Nat.cast_add_one]
+  have hak : 0<a+(k:ℝ) := by positivity
+  have habk : 0<a+b+(k:ℝ) := by positivity
+  unfold beta
+  rw [show a+((k:ℝ)+1)=a+k+1 by ring, show a+k+1+b=a+b+k+1 by ring,
+      show a+k+b=a+b+k by ring, Real.Gamma_add_one hak.ne', Real.Gamma_add_one habk.ne']
+  field_simp [(Real.Gamma_pos_of_pos ha).ne', (Real.Gamma_pos_of_pos hb).ne',
+    (Real.Gamma_pos_of_pos habk).ne', habk.ne'] <;> ring
+
+end PCABetaLaw
+end
+
+section
+open MeasureTheory ProbabilityTheory Set PCARate PCABetaLaw
+namespace PCABetaScore
+
+def squareLaw {d : ℕ} (i : Fin d) : Measure ℝ :=
+  (directionLaw d).map (fun x => (x i)^2)
+
+private theorem square_moment {d : ℕ} (i : Fin d) (k : ℕ) :
+    (∫ x, x^k ∂squareLaw i) = ∫ z, (z i)^(2*k) ∂directionLaw d := by
+  rw [squareLaw, integral_map (by fun_prop) (by fun_prop)]
+  simp only [pow_mul]
+
+private theorem square_supported {d : ℕ} (hd : 0<d) (i : Fin d) :
+    ∀ᵐ z ∂squareLaw i, z ∈ Icc (0:ℝ) 1 := by
+  apply ae_map_iff (by fun_prop) measurableSet_Icc |>.2
+  filter_upwards [direction_support hd] with x hx
+  have he := PiLp.norm_apply_le x i
+  rw [Real.norm_eq_abs,hx] at he
+  exact ⟨sq_nonneg _,by nlinarith [sq_abs (x i), abs_nonneg (x i)]⟩
+
+theorem square_beta_of_recurrence {d : ℕ} (hd : 1 < d) (i : Fin d)
+    (hr : ∀ k : ℕ, ((d:ℝ)+2*k) * (∫ z, (z i)^(2*(k+1)) ∂directionLaw d) =
+        (2*(k:ℝ)+1) * ∫ z, (z i)^(2*k) ∂directionLaw d) :
+    squareLaw i = betaMeasure (1/2) (((d:ℝ)-1)/2) := by
+  let a : ℝ := 1/2
+  let b : ℝ := ((d:ℝ)-1)/2
+  have hdim : 1 < (d:ℝ) := by exact_mod_cast hd
+  have ha : 0<a := by norm_num [a]
+  have hb : 0<b := by dsimp [b]; linarith
+  letI : IsProbabilityMeasure (directionLaw d) := by
+    apply Measure.isProbabilityMeasure_map
+    unfold direction; fun_prop
+  letI : IsProbabilityMeasure (squareLaw i) := Measure.isProbabilityMeasure_map (by fun_prop)
+  letI := isProbabilityMeasureBeta ha hb
+  change squareLaw i = betaMeasure a b
+  apply unit_interval_determinate (square_supported (by omega) i) (beta_supported _ _)
+  intro k
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have hs := hr k
+    rw [← square_moment, ← square_moment, ih] at hs
+    have ht := beta_moment_recurrence ha hb k
+    have ht' : ((d:ℝ)+2*k) * (∫ x, x^(k+1) ∂betaMeasure a b) =
+        (2*(k:ℝ)+1) * ∫ x, x^k ∂betaMeasure a b := by
+      convert congrArg (fun x : ℝ => 2*x) ht using 1 <;> dsimp [a,b] <;> ring
+    have hpos : 0 < (d:ℝ)+2*k := by positivity
+    exact mul_left_cancel₀ hpos.ne' (hs.trans ht'.symm)
+
+theorem score_square_to_coordinate {d : ℕ} (hd : 0 < d) (i : Fin d) :
+    (product d).map (fun g => (sphereScore g i)^2 / (d:ℝ)) = squareLaw i := by
+  have hm : Measurable (fun g : Fin d → ℝ => direction (WithLp.toLp 2 g)) := by
+    unfold direction; fun_prop
+  have hn : (d:ℝ) ≠ 0 := by exact_mod_cast hd.ne'
+  rw [squareLaw, ← sampled_direction_law, Measure.map_map (by fun_prop) hm]
+  congr 1
+  funext g
+  simp [Function.comp_apply,score_as_direction,mul_pow,Real.sq_sqrt (Nat.cast_nonneg d), hn]
+
+end PCABetaScore
+end
+
 end OMA.S_mo_122963
 
 open OMA.S_mo_122963.PCARate OMA.S_mo_122963.PCAGeometry OMA.S_mo_122963.PCAScores in
@@ -823,5 +1145,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_122963.main := by
     fun _ _ hn X v l hl i he hv => standardized_score hn X v l hl i he hv,
     fun _ _ _ hn M load hm i j h => centered_pca_score_law hn M load hm i j h,
     fun _ hd i => ⟨coordinate_law i, rms_coupling hd i,
-      OMA.S_mo_122963.SphericalMoments.actual_score_moments hd i⟩, gaussianMoments,
+      OMA.S_mo_122963.SphericalMoments.actual_score_moments hd i⟩,
+    fun _ hd i => (OMA.S_mo_122963.PCABetaScore.score_square_to_coordinate (by omega) i).trans
+      (OMA.S_mo_122963.PCABetaScore.square_beta_of_recurrence hd i
+        (OMA.S_mo_122963.SphericalRecurrence.coordinate_recurrence (by omega) i)),
+    gaussianMoments,
     paired, sparse_kurt, balanced_kurt⟩
