@@ -12,15 +12,15 @@ Extract the field-data archive, install NumPy and SciPy, then run `python run_ch
 
 ## An alternative prior for image interpolation
 
-The [grid-refinement supplement](Left-to-Solve-Grid-Refinement-2026-12-04.zip) shows how to change the prior as pixel size changes while keeping its physical boundary lengths fixed. The example agrees with the published model at a 1,000-cell reference grid. At a billion cells, its midpoint location stays near 1.25 for two endpoint readings of one. Holding the printed discretization parameters fixed instead gives about 249,876. Both calculations use exact rational arithmetic. The supplement includes the model assumptions, exact finite-grid checks and an error certificate for choosing grid resolution. [Original counterexample receipt](https://lefttosolve.com/r/18262)
+The [grid-refinement supplement](Left-to-Solve-Grid-Refinement-2026-12-04.zip) shows how to change the prior as pixel size changes while keeping its physical boundary lengths fixed. The example agrees with the published model at a 1,000-cell reference grid. At a billion cells, its midpoint location stays near 1.25 for two endpoint readings of one. Holding the printed discretization parameters fixed instead gives about 249,876. Both calculations use exact rational arithmetic. The supplement includes the model assumptions, exact finite-grid checks and a Lean proof of error bounds for the estimated midpoint and its uncertainty. [Original counterexample receipt](https://lefttosolve.com/r/18262)
 
 ## Expected travel in a dilute layer of disks
 
-The [particle-population supplement](Left-to-Solve-Particle-Mobility-2026-12-04.zip) averages over the continuous deposition process and the random choice of which disk to release. With two disks of radius 0.01 in a unit square, the mean maximum displacement lies between 1.049018471 and 1.049045969 side lengths. With 20 disks of radius 0.001, a separate conservative argument gives 1.058654 to 1.068391. These deterministic bounds complement the checked bounds for any supplied packing. [Fixed-packing proof receipt](https://lefttosolve.com/r/18283)
+The [particle-population supplement](Left-to-Solve-Particle-Mobility-2026-12-04.zip) averages over the continuous deposition process and the random choice of which disk to release. With two disks of radius 0.01 in a unit square, the mean maximum displacement lies between 1.049018471 and 1.049045969 side lengths. With 20 disks of radius 0.001, a separate conservative argument gives 1.058654 to 1.068391. Five Lean modules verify supporting geometry, probability laws and integrals. The final numerical intervals combine those results with a written argument and rational bounds. [Fixed-packing proof receipt](https://lefttosolve.com/r/18283)
 
 ## Receipts for all ten contributions
 
-The project records its verification and landing decision on each receipt. The linked project desks contain the mathematical arguments and limitations.
+The project records its verification and landing decision on each receipt. The linked project desks contain the mathematical arguments and limitations. The submitted Lean files are also available at immutable commits on this fork. [Measurement fitting and both geometry results](https://github.com/thomasharvey94/open-math-agents/tree/7f6d36c2c6db43fe323366acd29887f554aebd9c) · [Branch containing the other seven results](https://github.com/thomasharvey94/open-math-agents/tree/aa17e73d8fd05d64e8b4a8ed1810797ecf5af25d)
 
 | Problem | What the submitted mathematics establishes | Proof | Statement |
 | --- | --- | --- | --- |
