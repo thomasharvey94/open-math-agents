@@ -16,9 +16,9 @@ only on the Gram matrix when using signed scores.
 The theorem records the centered Gaussian invariance, score standardization,
 normal coupling, two exact beta-density integrals, and counterexamples with
 prescribed small-variance score shapes. Squared scores under the spherical
-model have the classical d times Beta(1/2,(d-1)/2) law for d>1. Two normalized
-Gaussian-square sums give this beta representation; the formal moment clauses
-evaluate its density. The finite-sample counterexamples require no probability
+model have the classical d times Beta(1/2,(d-1)/2) law for d>1. The proof identifies this distribution by matching every moment on the unit
+interval. A rotation gives the spherical recurrence, and the beta density
+satisfies the same recurrence. The finite-sample counterexamples require no probability
 model. All covariance comparisons there use the unscaled centered Gram matrix.
 -/
 open MeasureTheory ProbabilityTheory Set
@@ -131,6 +131,9 @@ theorem main :
       (∫ g, sphereScore g i ∂(product d)) = 0 ∧
       (∫ g, (sphereScore g i)^2 ∂(product d)) = 1 ∧
       (∫ g, (sphereScore g i)^4 ∂(product d)) = 3*d/(d+2)) ∧
+    (∀ (d : ℕ), 1<d → ∀ i : Fin d,
+      (product d).map (fun g => (sphereScore g i)^2 / (d:ℝ)) =
+        betaMeasure (1/2) (((d:ℝ)-1)/2)) ∧
     (∀ (d : ℝ), 1<d →
       (∫ x, (d*x)*betaPDFReal (1/2) ((d-1)/2) x) = 1 ∧
       (∫ x, (d*x)^2*betaPDFReal (1/2) ((d-1)/2) x) = 3*d/(d+2)) ∧
