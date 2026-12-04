@@ -39,7 +39,7 @@ def originalResidualSq (p a v : Point3) (t : ℝ) : ℝ := normSq ((p-a)-t • v
 
 theorem main : ∀ {n : ℕ} (model : Fin 3 → Point3)
     (anchor direction : Fin n → Point3) (budget : ℝ)
-    , (∀ i, 0 < normSq (direction i)) →
+    (_ : ∀ i, 0 < normSq (direction i)),
     (∃ (pose : Fin 3 → Point3) (g : Fin n → Fin 3) (t : Fin n → ℝ),
       congruent model pose ∧ Function.Surjective g ∧
       ∑ i, Real.sqrt (originalResidualSq (pose (g i)) (anchor i) (direction i) (t i))
