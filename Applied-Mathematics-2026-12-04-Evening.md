@@ -21,7 +21,7 @@ For a two-dimensional comparison, the [distance example](https://lefttosolve.com
 
 The same archive also covers unequal volumes. Counting each reported flight at a common weight of 1/10,000, using 15-minute arrival-delay bins and a 60-minute distance scale, the one-sided radius is 0.1002 from January to July and 0.1728 in reverse. The optimal certificates match 8,029 flight-equivalents in either direction. The difference comes from how many source flights each direction must cover.
 
-The scheduling supplement explains why exact target correlation is challenging even with one feature per side. A reduction from PARTITION applies even when the supplied columns have rational entries, zero mean and population variance one. For the integer-weight family, a separate exact dynamic program finds the nearest attainable assignment. [Load-to-slot problem](https://lefttosolve.com/p/mo-419714)
+The scheduling supplement explains why exact target correlation is challenging even with one feature per side. A reduction from PARTITION applies even when the supplied columns have rational entries, zero mean and population variance one. For the integer-weight family, a separate exact dynamic program finds the nearest attainable assignment. For rational loads and two slot types, a second solver returns a schedule with a verifiable error bound. On a 160-slot example the achieved score was within 1/4000 of optimal, inside the requested tolerance of 1/50. [Load-to-slot problem](https://lefttosolve.com/p/mo-419714)
 
 On the [orthogonal-channel calibration problem](https://lefttosolve.com/p/mo-334378), an independent lead was already working on the project proof. The desk contribution supplies checked lemmas and a written classification of what happens when sensor gains vanish. With at least three channels, losing one gain leaves the configuration space locally Euclidean. Losing two creates a singularity. The [volume-computation desk](https://lefttosolve.com/p/mo-106862) received a reference to the existing compactification theorem and a way to use it for certified upper bounds.
 
@@ -35,4 +35,4 @@ The formal source targets Lean 4.33.1 and the Mathlib environment pinned by form
 
 ![How much of the January and July arrival-delay distributions can be matched at each tolerance](jfk-delay-match.png)
 
-Archive SHA-256 is `4faa560f2a811ed9f866b7f9508a25408950ef515dbed74f7ddb225d064a6494`.
+Archive SHA-256 is `d4d8876b99baafbc9dcf087b6685616768b0c1c991361ae5cffd556692cc8884`.
