@@ -1,0 +1,115 @@
+{
+  "grid_units_per_model_unit": 1000000,
+  "meshes": [
+    {
+      "vertices": 495,
+      "triangles": 896
+    },
+    {
+      "vertices": 162,
+      "triangles": 320
+    }
+  ],
+  "poses": 105,
+  "surface_contacts": 44,
+  "baseline_node_pair_tests": 15620,
+  "baseline_triangle_pair_tests": 1713,
+  "ranks": [
+    {
+      "retained_modes": [
+        12,
+        12
+      ],
+      "tail_band_size": "whole tail",
+      "certified_clear": 0,
+      "inconclusive": 105,
+      "inconclusive_but_clear": 61,
+      "incorrect_clear": 0,
+      "proxy_node_pair_tests": 1575
+    },
+    {
+      "retained_modes": [
+        32,
+        36
+      ],
+      "tail_band_size": "whole tail",
+      "certified_clear": 0,
+      "inconclusive": 105,
+      "inconclusive_but_clear": 61,
+      "incorrect_clear": 0,
+      "proxy_node_pair_tests": 1746
+    },
+    {
+      "retained_modes": [
+        82,
+        81
+      ],
+      "tail_band_size": "whole tail",
+      "certified_clear": 0,
+      "inconclusive": 105,
+      "inconclusive_but_clear": 61,
+      "incorrect_clear": 0,
+      "proxy_node_pair_tests": 1752
+    },
+    {
+      "retained_modes": [
+        82,
+        81
+      ],
+      "tail_band_size": 8,
+      "certified_clear": 0,
+      "inconclusive": 105,
+      "inconclusive_but_clear": 61,
+      "incorrect_clear": 0,
+      "proxy_node_pair_tests": 2316
+    },
+    {
+      "retained_modes": [
+        140,
+        142
+      ],
+      "tail_band_size": "whole tail",
+      "certified_clear": 1,
+      "inconclusive": 104,
+      "inconclusive_but_clear": 60,
+      "incorrect_clear": 0,
+      "proxy_node_pair_tests": 2841
+    },
+    {
+      "retained_modes": [
+        140,
+        142
+      ],
+      "tail_band_size": 8,
+      "certified_clear": 17,
+      "inconclusive": 88,
+      "inconclusive_but_clear": 44,
+      "incorrect_clear": 0,
+      "proxy_node_pair_tests": 3379
+    },
+    {
+      "retained_modes": [
+        240,
+        150
+      ],
+      "tail_band_size": 8,
+      "certified_clear": 31,
+      "inconclusive": 74,
+      "inconclusive_but_clear": 30,
+      "incorrect_clear": 0,
+      "proxy_node_pair_tests": 10871
+    },
+    {
+      "retained_modes": [
+        410,
+        150
+      ],
+      "tail_band_size": 8,
+      "certified_clear": 50,
+      "inconclusive": 55,
+      "inconclusive_but_clear": 11,
+      "incorrect_clear": 0,
+      "proxy_node_pair_tests": 9375
+    }
+  ]
+}
