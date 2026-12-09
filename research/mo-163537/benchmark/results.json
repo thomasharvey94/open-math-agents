@@ -1,0 +1,70 @@
+{
+  "chain_masses": 256,
+  "retained_modes": 12,
+  "rotation_radians": 0.025,
+  "edits": 60,
+  "reference_eigenvalues_covered": 120,
+  "bounds_verified_by_exact_sturm_counts": 240,
+  "maximum_reduced_dimension": 27,
+  "worst_absolute_width": 2.50642489,
+  "cold_matvecs_all_edits": 63720,
+  "warm_matvecs_all_edits": 57505,
+  "thresholds": [
+    {
+      "absolute_eigenvalue_tolerance": 0.0001,
+      "accepted_without_lanczos": 0,
+      "fallback": 60,
+      "warm_fallback_matvecs": 57505
+    },
+    {
+      "absolute_eigenvalue_tolerance": 0.001,
+      "accepted_without_lanczos": 7,
+      "fallback": 53,
+      "warm_fallback_matvecs": 48060
+    },
+    {
+      "absolute_eigenvalue_tolerance": 0.01,
+      "accepted_without_lanczos": 12,
+      "fallback": 48,
+      "warm_fallback_matvecs": 41509
+    },
+    {
+      "absolute_eigenvalue_tolerance": 0.05,
+      "accepted_without_lanczos": 12,
+      "fallback": 48,
+      "warm_fallback_matvecs": 41509
+    },
+    {
+      "absolute_eigenvalue_tolerance": 0.2,
+      "accepted_without_lanczos": 36,
+      "fallback": 24,
+      "warm_fallback_matvecs": 17540
+    }
+  ],
+  "integration_steps": [
+    {
+      "time_step": 0.75,
+      "certified_inside": 48,
+      "certified_outside": 0,
+      "inconclusive": 12
+    },
+    {
+      "time_step": 0.85,
+      "certified_inside": 48,
+      "certified_outside": 0,
+      "inconclusive": 12
+    },
+    {
+      "time_step": 0.95,
+      "certified_inside": 36,
+      "certified_outside": 12,
+      "inconclusive": 12
+    },
+    {
+      "time_step": 1.0,
+      "certified_inside": 0,
+      "certified_outside": 57,
+      "inconclusive": 3
+    }
+  ]
+}
