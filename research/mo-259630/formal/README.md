@@ -1,0 +1,9 @@
+# Lean statement and shooting lemmas
+
+The statement specifies two solutions of $y''=y^2-x$ on $x\geq0$, with $y(0)=0$ and $y(x)/\sqrt{x}\to1$. It places the initial slopes in disjoint open rational intervals of width $10^{-27}$. The derivative at zero is the right derivative. The upstream statement checker accepted the file for translation review. Its theorem body contains the standard statement placeholder. [MathOverflow problem 259630](https://mathoverflow.net/questions/259630)
+
+`Shooting.lean` proves the two-exit argument on an open trajectory domain. An exit at one face must have stayed strictly away from the other face throughout its finite observation window. Joint continuity and compactness make those conditions open in the initial slope. The two exit sets are disjoint by comparing the witness times, and they cannot cover a connected slope interval whose two endpoints exit at opposite faces. The file also checks that fixed-width confinement implies the stated asymptotic and that the ODE acceleration points outwards at both faces of the unit tube for $x\geq8$.
+
+The published numerical certificate uses finite intervals and the written continuation argument to produce the two half-line solutions. The Lean shooting lemmas cover the topological and asymptotic parts. The finite interval arithmetic and the continuation of the particular ODE family are verified outside these Lean lemmas. The existence theory for the two branches precedes the high-precision brackets. [Holmes and Spence](https://doi.org/10.1093/qjmam/37.4.525), [Hastings and Troy](https://doi.org/10.1137/0520045)
+
+Run `bash check.sh /path/to/pinned-lake-project` with the pinned Lean toolchain on the path to check both the statement and the supplemental lemmas. Run `bash project_check.sh /path/to/pinned-lake-project /path/to/checker-with-catalog` to reproduce the statement verdict with the project's checker.
