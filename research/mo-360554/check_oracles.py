@@ -5,9 +5,10 @@ from math import comb
 
 from short_horizon import hit_words, probability
 from empty_window import empty_probability
-from general.poisson_scan import scan_probability_bounds
+from general.poisson_scan import scan_probability_bounds, conditional_hit_probability
 from long_horizon import block_bounds
 from observed_windows import attainable_widths
+from piecewise import bernstein_coefficients, bounds
 
 
 def directly_hits(arrivals, horizon, width, n):
@@ -93,6 +94,17 @@ def run():
                     traces += 1
     print(f"{count} exact coefficient checks, three boundary checks and 16 interval comparisons passed.")
     print(f"{traces} observed-trace tests with ties and endpoints passed.")
+    piece_checks = 0
+    for q in (1, 2, 3):
+        for k in range(5):
+            for n in range(k+2):
+                coefficients = bernstein_coefficients(q, n, k)
+                for p in [Fraction(1,8), Fraction(1,2), Fraction(4,5)]:
+                    width = (1-p/(q+1))/q
+                    exact = conditional_hit_probability(1, width, n, k)
+                    assert bounds(coefficients, p, p) == (exact, exact)
+                    piece_checks += 1
+    print(f"{piece_checks} independent width-polynomial comparisons passed.")
 
 
 if __name__ == "__main__":

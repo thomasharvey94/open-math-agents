@@ -12,4 +12,4 @@ This follows by translation of Lebesgue measure. Independence across labels give
 
 Thus every ordered word of \(k\) cells has probability \(h^{-k}\), and the conditional hit probability is the number of words that hit at the replacement phases divided by \(h^k\). At \(k=0\) the unique empty word gives the same conclusion. For example, with \(h=3\), \(w=1\), \(k=n=2\), the three same-cell words and the two words whose second cell is one less than the first admit a window containing both arrivals. The probability is \(5/9\).
 
-The independence, relabelling, and finite counting arguments above describe the remaining measure-theoretic bridge in prose. The Lean theorem checks the deterministic replacement used in that bridge.
+The formal development also checks the independence, relabelling and finite counting arguments. [Cell and phase law](../continuous/CellLaw.lean) · [Cardinality invariance](../continuous/WordCount.lean) · [Conditional finite formula](../continuous/ScanProbability.lean)

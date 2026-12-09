@@ -2,6 +2,8 @@
 
 This calculation addresses Hans's question about a homogeneous Poisson counting process. Choose the observation horizon T, window width τ, and target count n in advance. The algorithm gives the probability that **at least one** start s in [0,T−τ] has exactly n arrivals in (s,s+τ]. It also calculates the conditional probability given the number of arrivals observed over the entire horizon. [MathOverflow question and earlier answers](https://mathoverflow.net/questions/360554/poisson-counting-process-subinterval-distribution) · [Left to Solve problem](https://lefttosolve.com/p/mo-360554)
 
+For commensurable lengths T=H·d and τ=W·d, with H and W positive integers and d>0, the probability given k arrivals is an **exact rational number**, Good(H,W,n,k)/Hᵏ. Good counts successful words of length k over H cell labels. Lean checks the equality in the continuous arrival model, the integer algorithm for Good and the Poisson-weighted series for the unconditional probability. The Python determinant evaluator avoids enumerating all Hᵏ words. [Formal probability series](continuous/ExecutableProbability.lean) · [Integer algorithm](continuous/IntegerScan.lean)
+
 ## Queue-monitoring examples
 
 Suppose a service desk models arrivals at a constant 12 per hour with independent increments. Scanning for a count after seeing the data changes the probability substantially.
@@ -24,7 +26,9 @@ python -m unittest discover -s general
 
 The first command encloses the probability in [0.29099181439734, 0.29099181439831]. The second gives [0.20458086612636, 0.20458086612694]. Displayed endpoints are rounded outwards. The general evaluator also exposes `conditional_hit_probability(horizon, window, count, arrivals)`, which returns an exact fraction for rational time inputs. Conditioning on the shift total removes the unknown constant rate.
 
-For example, if the one-hour total is known to be exactly 12, the scanned probability of finding exactly 10 in half an hour is **155/1024** (15.14%). For a prespecified half-hour the conditional probability is **33/2048** (1.61%). These conditional results answer a different question from one specified by an average rate of 12. In the library call, use `conditional_hit_probability(1, "1/2", 10, 12)`.
+The Lean kernel independently certifies **[0.290991814397, 0.290991814399]** for the first example, directly against the continuous Poisson measure. A dynamic program counts hitting patterns grouped by their number of left-strip labels. It certifies 44 tables, one for each possible total from 0 through 43 arrivals, and bounds the rest of the Poisson series. Regenerate the table witnesses with `python queue_certificate.py`. [Continuous probability certificate](continuous/QueueRate.lean) · [Verified dynamic program](continuous/DPTable.lean)
+
+For example, if the one-hour total is known to be exactly 12, the scanned probability of finding exactly 10 in half an hour is **155/1024** (15.14%). For a prespecified half-hour the conditional probability is **33/2048** (1.61%). These conditional results answer a different question from one specified by an average rate of 12. In the library call, use `conditional_hit_probability(1, "1/2", 10, 12)`. The first probability is also proved directly from the continuous model in Lean. [Exact queue example](continuous/QueueExample.lean)
 
 ## Historical data check
 
@@ -92,7 +96,9 @@ For k arrivals, every possible count can be witnessed at start zero or at an adm
 
 Lean also verified the geometric bound on the omitted Poisson tail for arbitrary conditional hit probabilities in [0,1]. Another certificate proves the continuous-to-discrete scan equivalence for two equal-width strips with distinct ordered phases. Its enumeration gives 620 of 4,096 words that hit 10, and 66 of 4,096 that start at 10. Treating the words as equally likely follows by conditioning independent uniform points on the order of their phase offsets. The determinant derivation is supplied as mathematics and checked independently with exact arithmetic. [Poisson tail proof](certification/PoissonTruncation.lean) · [Two-strip certificate](formal/PhaseWords.lean)
 
-A further Lean theorem proves that replacing within-cell arrival times by any phases with the same weak order preserves all attainable counts for integer grid horizons and widths. This is the deterministic step underlying the independent enumeration. [Grid invariance proof](grid/Grid.lean) · [Probability argument](grid/README.md)
+The full probability proof begins by splitting each uniform arrival time into an independent uniform cell label and a continuous offset. Almost surely, the offsets are distinct and interior to their cells. Sorting them permutes the cell assignments bijectively. Replacing the offsets by their canonical ranks preserves all window hits, giving a finite count, and positive time scaling transfers the result to any commensurable horizon and width. [Cell distribution](continuous/CellLaw.lean) · [Grid invariance](grid/Grid.lean) · [Uniform word count](continuous/ScanProbability.lean) · [Time scaling](continuous/ScaleProbability.lean)
+
+The kernel also proves an end-to-end bound for the unconditional probability. The executable Lean function takes a rational mean, the integer horizon and window, the target, and a Poisson count cutoff. Its two rational endpoints enclose the continuous probability when the geometric tail applies. For example, with T=2, τ=1, λ=1/2, n=2 and cutoff 5, the kernel checked the interval [2556/11743, 2563/11743]. The conditional probability is continuous in the window width on (0,T). For **every real interior width**, rounding down on a grid of m+1 cells and retaining at most m arrivals gives a finite approximation converging to the unconditional probability as m increases. [Executable enclosure and example](continuous/ScanEnclosure.lean) · [Conditional continuity](continuous/WidthContinuity.lean) · [All-width finite approximation](continuous/ArbitraryWidth.lean)
 
 To check all Lean files, put Lean 4.33.1 and Lake on the path and run `python3 check_lean.py /path/to/built/mathlib-project`. The project used Mathlib commit `0df444a360eaa60ab8c11dca51a86af692955474`. The included copy of the proposed upstream statement has its original single proof placeholder. The proof of that statement is in the separate project-format proof file.
 
@@ -107,6 +113,14 @@ In a Poisson model, changing the width from a to b in the interior 0<a≤b<T can
 ```
 
 The pair term uses the triangular density of the absolute difference of two independent uniform arrival times. The endpoint term uses their uniform marginal density. Bounding the probability of at least one such distance by its expected count gives a conservative error bound for **every** target n. Without conditioning, use (b−a)[2λ + λ²(T−(a+b)/2)]. This lets a user transfer the rational-input probability enclosure to an interior window width known only within a rational interval. T=τ is handled separately by the single-window formula. The test suite checks the observed-trace endpoint conventions on 6,048 cases, including ties.
+
+Lean independently verifies a uniform bound (2μ+μ²)(b−a)/T with μ=λT. It uses a uniform density bound on each difference, sums over distinct ordered pairs, and averages the conditional result with the first two Poisson factorial moments. Combined with the rational enclosure at a nearby grid width, this gives an explicit error allowance for rounded widths. [Conditional error proof](continuous/WidthError.lean) · [Unconditional error proof](continuous/RateWidthError.lean)
+
+For small observed totals there is an exact alternative. On each range q<T/τ<q+1 the conditional probability is a polynomial of degree at most k in p=(q+1)(1−qτ/T). Write T=qτ+r. Split each strip at offset r. The early portions have total length (q+1)r, so the number b of early arrivals has distribution Binomial(k,p). Conditional on b, the b early arrivals have independent uniform strip labels from 0 to q; the other k−b labels range from 0 to q−1. Within each portion type, sorting by phase leaves its strip labels independent and uniform. The fraction of label words hitting the target is therefore a rational Bernstein coefficient independent of r.
+
+To compute that coefficient, map the within-strip offsets 0,r,τ monotonically to 0,1,2, extending by translation on each strip. A shift by τ becomes a shift by 2, so this change of time preserves every scan. Choosing distinct, equally spaced representative phases within each portion now suffices. Mixing the coefficients with the binomial weights gives the polynomial at any real interior width. Its range on a rational interval can be enclosed by de Casteljau subdivision, including where the probability is nonmonotone. [Implementation](piecewise.py)
+
+For example, with four arrivals in a unit horizon, target three, and τ=√2−1, the five coefficients (from b=0 through 4) are 7/8, 5/6, 7/9, 19/27 and 50/81. Substitution gives the exact probability **442−312√2**, approximately 0.765369. The implementation was checked against the determinant at 180 rational parameter and target combinations.
 
 ## Prior work and scope
 

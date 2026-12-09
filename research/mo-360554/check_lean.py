@@ -21,6 +21,7 @@ def main():
         env["LEAN_PATH"] = str(build) + os.pathsep + lean_path
 
         def check(root, file, output=None):
+            print("Checking", file.name, flush=True)
             cmd = ["lean", "--root=" + str(root), "-j", "1"]
             if output:
                 cmd += ["-o", str(output)]
@@ -30,7 +31,14 @@ def main():
         check(formal, formal / "Scan.lean", build / "Scan.olean")
         for directory, module in [("grid", "Grid"), ("formal", "PhaseWords"),
                                   ("certification", "PoissonTruncation")]:
-            check(source / directory, source / directory / (module + ".lean"))
+            check(source / directory, source / directory / (module + ".lean"), build / (module + ".olean"))
+        continuous = source / "continuous"
+        for module in ("CellLaw", "PhaseLaw", "WordCount", "IntegerScan", "ScaleLaw",
+                       "ScanProbability", "ScaleProbability", "ExecutableProbability",
+                       "TwoStripWords", "TwoStripDP", "Twelve", "DPTable", "QueueExample",
+                       "ScanEnclosure", "WidthContinuity", "ArbitraryWidth", "BandLaw",
+                       "WidthError", "RateWidthError", "QueueRate"):
+            check(continuous, continuous / (module + ".lean"), build / (module + ".olean"))
         statements = build / "OMAStatements"
         statements.mkdir()
         dependency = statements / "S_mo_360554.lean"
