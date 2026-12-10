@@ -1,0 +1,322 @@
+{
+  "telemetry": [
+    {
+      "symbol": -6,
+      "epsilon": "1/100",
+      "accepted_codes": [
+        -6,
+        -5,
+        -4
+      ],
+      "false_alarm": "13/12288",
+      "power": "793/2048",
+      "rounded_threshold": "793/2048",
+      "deterministic_upper": "35/64",
+      "randomized_supremum": "14033/25600"
+    },
+    {
+      "symbol": -6,
+      "epsilon": "3/125",
+      "accepted_codes": [
+        -6,
+        -5,
+        -3
+      ],
+      "false_alarm": "143/6144",
+      "power": "2015/4096",
+      "rounded_threshold": "793/2048",
+      "deterministic_upper": "409/512",
+      "randomized_supremum": "102421/128000"
+    },
+    {
+      "symbol": -6,
+      "epsilon": "1/20",
+      "accepted_codes": [
+        -6,
+        -5,
+        -4,
+        -3
+      ],
+      "false_alarm": "299/12288",
+      "power": "1651/2048",
+      "rounded_threshold": "1651/2048",
+      "deterministic_upper": "13901/16384",
+      "randomized_supremum": "347547/409600"
+    },
+    {
+      "symbol": -2,
+      "epsilon": "1/100",
+      "accepted_codes": [],
+      "false_alarm": "0",
+      "power": "0",
+      "rounded_threshold": "0",
+      "deterministic_upper": "2013/14336",
+      "randomized_supremum": "99/700"
+    },
+    {
+      "symbol": -2,
+      "epsilon": "3/125",
+      "accepted_codes": [],
+      "false_alarm": "0",
+      "power": "0",
+      "rounded_threshold": "0",
+      "deterministic_upper": "693/2048",
+      "randomized_supremum": "297/875"
+    },
+    {
+      "symbol": -2,
+      "epsilon": "1/20",
+      "accepted_codes": [
+        -1
+      ],
+      "false_alarm": "91/3072",
+      "power": "429/1024",
+      "rounded_threshold": "429/1024",
+      "deterministic_upper": "60423/114688",
+      "randomized_supremum": "151107/286720"
+    },
+    {
+      "symbol": 2,
+      "epsilon": "1/100",
+      "accepted_codes": [],
+      "false_alarm": "0",
+      "power": "0",
+      "rounded_threshold": "0",
+      "deterministic_upper": "2013/14336",
+      "randomized_supremum": "99/700"
+    },
+    {
+      "symbol": 2,
+      "epsilon": "3/125",
+      "accepted_codes": [],
+      "false_alarm": "0",
+      "power": "0",
+      "rounded_threshold": "0",
+      "deterministic_upper": "693/2048",
+      "randomized_supremum": "297/875"
+    },
+    {
+      "symbol": 2,
+      "epsilon": "1/20",
+      "accepted_codes": [
+        1
+      ],
+      "false_alarm": "91/3072",
+      "power": "429/1024",
+      "rounded_threshold": "429/1024",
+      "deterministic_upper": "87373/165888",
+      "randomized_supremum": "27313/51840"
+    },
+    {
+      "symbol": 6,
+      "epsilon": "1/100",
+      "accepted_codes": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "false_alarm": "79/12288",
+      "power": "1255/2048",
+      "rounded_threshold": "1255/2048",
+      "deterministic_upper": "1852501/2932736",
+      "randomized_supremum": "46340839/73318400"
+    },
+    {
+      "symbol": 6,
+      "epsilon": "3/125",
+      "accepted_codes": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "false_alarm": "79/12288",
+      "power": "1255/2048",
+      "rounded_threshold": "1255/2048",
+      "deterministic_upper": "2073865/2932736",
+      "randomized_supremum": "259379843/366592000"
+    },
+    {
+      "symbol": 6,
+      "epsilon": "1/20",
+      "accepted_codes": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "false_alarm": "79/12288",
+      "power": "1255/2048",
+      "rounded_threshold": "1255/2048",
+      "deterministic_upper": "2485705/2932736",
+      "randomized_supremum": "12431099/14663680"
+    }
+  ],
+  "handwriting": {
+    "source": "UCI Optical Recognition of Handwritten Digits; sklearn load_digits",
+    "training": 840,
+    "calibration": 450,
+    "holdout": 450,
+    "reference_signal_per_class": 45,
+    "reference_competing_per_class": 405,
+    "epsilon": "1/20",
+    "cases": [
+      {
+        "digit": 0,
+        "accepted_codes": [
+          22
+        ],
+        "calibration_false": 0,
+        "calibration_true": 34,
+        "calibration_fractional_upper_power": "688/765",
+        "holdout_false": 0,
+        "holdout_true": 41,
+        "threshold_calibration_true": 34,
+        "threshold_calibration_false": 0,
+        "threshold_holdout_true": 41,
+        "threshold_holdout_false": 0
+      },
+      {
+        "digit": 1,
+        "accepted_codes": [
+          17,
+          19,
+          22
+        ],
+        "calibration_false": 13,
+        "calibration_true": 39,
+        "calibration_fractional_upper_power": "592/675",
+        "holdout_false": 16,
+        "holdout_true": 34,
+        "threshold_calibration_true": 36,
+        "threshold_calibration_false": 3,
+        "threshold_holdout_true": 33,
+        "threshold_holdout_false": 5
+      },
+      {
+        "digit": 2,
+        "accepted_codes": [
+          22
+        ],
+        "calibration_false": 3,
+        "calibration_true": 40,
+        "calibration_fractional_upper_power": "241/252",
+        "holdout_false": 1,
+        "holdout_true": 37,
+        "threshold_calibration_true": 40,
+        "threshold_calibration_false": 3,
+        "threshold_holdout_true": 37,
+        "threshold_holdout_false": 1
+      },
+      {
+        "digit": 3,
+        "accepted_codes": [
+          22
+        ],
+        "calibration_false": 1,
+        "calibration_true": 40,
+        "calibration_fractional_upper_power": "379/405",
+        "holdout_false": 2,
+        "holdout_true": 41,
+        "threshold_calibration_true": 40,
+        "threshold_calibration_false": 1,
+        "threshold_holdout_true": 41,
+        "threshold_holdout_false": 2
+      },
+      {
+        "digit": 4,
+        "accepted_codes": [
+          22
+        ],
+        "calibration_false": 1,
+        "calibration_true": 42,
+        "calibration_fractional_upper_power": "383/390",
+        "holdout_false": 0,
+        "holdout_true": 42,
+        "threshold_calibration_true": 42,
+        "threshold_calibration_false": 1,
+        "threshold_holdout_true": 42,
+        "threshold_holdout_false": 0
+      },
+      {
+        "digit": 5,
+        "accepted_codes": [
+          22
+        ],
+        "calibration_false": 1,
+        "calibration_true": 37,
+        "calibration_fractional_upper_power": "245/261",
+        "holdout_false": 2,
+        "holdout_true": 40,
+        "threshold_calibration_true": 37,
+        "threshold_calibration_false": 1,
+        "threshold_holdout_true": 40,
+        "threshold_holdout_false": 2
+      },
+      {
+        "digit": 6,
+        "accepted_codes": [
+          22
+        ],
+        "calibration_false": 0,
+        "calibration_true": 35,
+        "calibration_fractional_upper_power": "37/39",
+        "holdout_false": 0,
+        "holdout_true": 29,
+        "threshold_calibration_true": 35,
+        "threshold_calibration_false": 0,
+        "threshold_holdout_true": 29,
+        "threshold_holdout_false": 0
+      },
+      {
+        "digit": 7,
+        "accepted_codes": [
+          21,
+          22
+        ],
+        "calibration_false": 1,
+        "calibration_true": 37,
+        "calibration_fractional_upper_power": "33/35",
+        "holdout_false": 1,
+        "holdout_true": 34,
+        "threshold_calibration_true": 36,
+        "threshold_calibration_false": 0,
+        "threshold_holdout_true": 34,
+        "threshold_holdout_false": 0
+      },
+      {
+        "digit": 8,
+        "accepted_codes": [
+          20,
+          22
+        ],
+        "calibration_false": 20,
+        "calibration_true": 44,
+        "calibration_fractional_upper_power": "44/45",
+        "holdout_false": 20,
+        "holdout_true": 43,
+        "threshold_calibration_true": 34,
+        "threshold_calibration_false": 5,
+        "threshold_holdout_true": 34,
+        "threshold_holdout_false": 2
+      },
+      {
+        "digit": 9,
+        "accepted_codes": [
+          17,
+          22
+        ],
+        "calibration_false": 13,
+        "calibration_true": 33,
+        "calibration_fractional_upper_power": "712/855",
+        "holdout_false": 5,
+        "holdout_true": 28,
+        "threshold_calibration_true": 32,
+        "threshold_calibration_false": 7,
+        "threshold_holdout_true": 28,
+        "threshold_holdout_false": 2
+      }
+    ]
+  }
+}
