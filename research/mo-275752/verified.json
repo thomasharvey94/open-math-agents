@@ -1,0 +1,27 @@
+{
+  "lean": "4.33.1",
+  "leanExitCode": 0,
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "verifiedDeclarations": [
+    "SurveyRisk.factor_minimum",
+    "SurveyRisk.mixture_lower",
+    "SurveyRisk.correlation_entry",
+    "SurveyRisk.covariance_upper"
+  ],
+  "independentSupremumStrictBracket": [
+    "210.028",
+    "211.965"
+  ],
+  "arbitraryJointLawStrictLower": "201.8733",
+  "sha256": {
+    "SurveyRisk.lean": "99101d445d1cb9df71006d41fb178511ec96c1003e2ed0a762bc334b4d1aa3d3",
+    "lower.py": "1ac7d0df04d21e8a7850e737a942f09971d0d447c9f2694b3d6da30a6da3f169",
+    "upper.py": "1780e03d3b520d7bac92ea8c255e251a3d9304133763bec6f1e1db2229637210",
+    "estimator.json": "0b56d51b420239bd07769e746e6846456582cee4942cabedc62859a8dccfa428",
+    "check_moments.py": "93ebac8e20c1d81c7e77c169d50bede1278704f8b5e7a8bd244f4da8f87be4d7"
+  }
+}
