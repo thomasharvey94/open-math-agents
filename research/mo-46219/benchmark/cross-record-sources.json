@@ -1,0 +1,62 @@
+[
+  {
+    "record": "IR007_0",
+    "url": "https://engineering.case.edu/sites/default/files/105.mat",
+    "sha256": "f80b0ea04fd06b372a0eaec7c056543ea37e4bb4727a5b173d2a5bacd2aa9cab"
+  },
+  {
+    "record": "IR007_1",
+    "url": "https://engineering.case.edu/sites/default/files/106.mat",
+    "sha256": "e5cec7cdd138e6cd1deb9ed8634e5aaa9bc1bd7094ddc075bff606580eb6e883"
+  },
+  {
+    "record": "IR007_2",
+    "url": "https://engineering.case.edu/sites/default/files/107.mat",
+    "sha256": "111ba8996a115684661a13c913bd74d8029a59294492f88aec7b03e175fdd388"
+  },
+  {
+    "record": "IR007_3",
+    "url": "https://engineering.case.edu/sites/default/files/108.mat",
+    "sha256": "d415f0e65128bfa0b118c2051c988fb0dc6ce3e4c8aa45fdc5ad1d0967462e7d"
+  },
+  {
+    "record": "IR014_0",
+    "url": "https://engineering.case.edu/sites/default/files/169.mat",
+    "sha256": "f5448673725c4ea2735fe7d3fe4b16ad82b217eac6b62c4bf351c4549b0a5229"
+  },
+  {
+    "record": "IR014_1",
+    "url": "https://engineering.case.edu/sites/default/files/170.mat",
+    "sha256": "bcb73a5208b67265468232a2e342f53719850901671d0ee28494f3af97621f46"
+  },
+  {
+    "record": "IR014_2",
+    "url": "https://engineering.case.edu/sites/default/files/171.mat",
+    "sha256": "63d0fdc1a68e64610ddfaf56a9c224d6137ab7b5c0d318eea1d542b9e5ffc029"
+  },
+  {
+    "record": "IR014_3",
+    "url": "https://engineering.case.edu/sites/default/files/172.mat",
+    "sha256": "f75170ceef70d5da475671de0d2e52a0acd9b3883ad422b6deaf2907d888ba24"
+  },
+  {
+    "record": "IR021_0",
+    "url": "https://engineering.case.edu/sites/default/files/209.mat",
+    "sha256": "9f723d6d9d2eba714c6dc50f99321dffa73d8b1e4d3605675b2c2251511eff80"
+  },
+  {
+    "record": "IR021_1",
+    "url": "https://engineering.case.edu/sites/default/files/210.mat",
+    "sha256": "596692397e77e129a00f7b7a61c4c3ffd6c7a59979b89039e7f70a7431cce1c7"
+  },
+  {
+    "record": "IR021_2",
+    "url": "https://engineering.case.edu/sites/default/files/211.mat",
+    "sha256": "8296a02ee489c2d16cbd9fc278ca2e29b22475cec70ebe840558c78b6b743dc1"
+  },
+  {
+    "record": "IR021_3",
+    "url": "https://engineering.case.edu/sites/default/files/212.mat",
+    "sha256": "bfe13761f545a26b217db897a12d27e16fec74306aa86ade8dbdc8ebe587c253"
+  }
+]

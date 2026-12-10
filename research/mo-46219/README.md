@@ -71,3 +71,5 @@ bash formal/project_check.sh /path/to/pinned-project /path/to/checker-with-catal
 ```
 
 The Lean pair proves the wavelet tail bounds, real channel-window normalization, and the complex isometry/adjoint energy identity and error estimate. It also proves the impossibility of a universal single-channel repair required to preserve every clean signal. The written analysis specializes the isometry assumption to a normalized convolution bank. The benchmark uses that calibration, analytic masks, and a constrained numerical least-squares solve.
+
+Across twelve recording files and three held-out segments per file, the wavelet repair preserved the inner-race marker within 2% on all 36 peak-overlap tests. Time interpolation did so on two. A reference-trained local predictor reduced the errors further. The same replay measures missed glitches and changes to clean samples under automatic tagging. [Twelve-record validation](benchmark/cross-record.md)
