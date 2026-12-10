@@ -149,6 +149,26 @@ def examples():
         assert len(list(explanations(trivial))) == 1
 
 
+def street_grid():
+    # Five-by-five intersections, 80 named directed segments, six full snapshots.
+    roads = {}
+    for i,j in product(range(5),repeat=2):
+        for di,dj in ((1,0),(-1,0),(0,1),(0,-1)):
+            u,v = i+di,j+dj
+            if 0 <= u < 5 and 0 <= v < 5:
+                roads[f"{i}{j}>{u}{v}"] = ((i,j),(u,v))
+    snapshots = [{a:1+((i*13+t*7+i*t)%8) for i,a in enumerate(roads)} for t in range(6)]
+    grid = Traffic(roads,snapshots,start=lambda t,a:5,stop=lambda t,a:2,
+                   move=lambda t,a,b:2 if a==b else 1+4*(roads[a][0] == roads[b][1]))
+    score,plan = next(grid.ranked())
+    witness = next(lifts(grid,plan))
+    assert audit_routes(grid,witness) == audit_prices(grid) == score
+    print(f"Synthetic grid: {len(roads)} edges, {len(grid.arcs)} time-indexed choices,"
+          f" {sum(sum(x.values()) for x in snapshots)} slots; one best scenario"
+          f" contains {witness.total()} trips, price {score}, certified minimum trips {audit_cert(grid)}")
+
+
 if __name__ == '__main__':
     exhaustive()
     examples()
+    street_grid()
