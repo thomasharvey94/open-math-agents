@@ -29,3 +29,11 @@ This estimate explains why separate standard normal marginals suffice. Factoring
 | `PearsonBounds.lean` | For the jointly Gaussian argument, the principal-axis cosine formula implies the two distortion endpoints, the tolerance-to-eccentricity threshold, and the finite-plane probability reduction. |
 
 Run `bash check.sh` in the project's Lean 4.33.1 environment, setting `MATHLIB_PROJECT` to the existing built project if necessary. The script builds the exact statement module and all proof modules, then prints the axioms of the four principal results. The joint-normal statements involving the Wishart eccentricity law and the low-rank Gaussian representation have a written proof in the research report. Their distributional steps still await Lean verification.
+
+## Project submissions
+
+The [two-step reduction](reductions/mo-215710.R1.lean) proves that selecting any pair of coordinates maps the original joint Gaussian to the Gaussian with the corresponding two-by-two covariance submatrix. This remains true for singular matrices. The sample Pearson coefficient for that pair is preserved under the same projection, row by row. Applying the rank-two result to the projected data and taking a union over the $\binom N2$ pairs proves the arbitrary-rank joint-normal clause.
+
+The two remaining reduction steps are the rank-two bound (H1) and the arbitrary-copula marginal bound (H2). The [standalone proof of H2](proofs/mo-215710.R1.H2.lean) establishes the latter. H1 contains the joint-Gaussian distributional work that remains to be checked in Lean.
+
+Using the proposed prerequisites locally, the project's checker accepted the reduction and H2 with only `propext`, `Classical.choice` and `Quot.sound`. The [reduction verdict](reduction-verdict.json) and [H2 verdict](marginal-verdict.json) record these local runs. The public checker requires the statement on main before the reduction, and the reduction on main before H2.
