@@ -35,7 +35,7 @@ For example, a projected 20-bike tour on April 29 moved 168 bikes in 73 stops ov
 
 The tightest 10-bike pair has **10.08 seconds** to spare in the baseline model. The worst 20-bike pair finishes in **6.6252 hours or less**, leaving more than 82 minutes. For the saved 20-bike schedules, every travel and handling duration can increase together by **20.75%** and all 22 shifts will still finish. If only travel changes, all dates fit with up to **48.38%** extra travel time. These bounds hold simultaneously over the 44 individual truck routes.
 
-For a fixed route of $D$ metres, $S$ stops and $H$ individual bike-handling events, the exact operating constraint is $3.6D/v+Ss+Hh\le28800$, with speed $v$ in km/h and times $s,h$ in seconds. The replay checks all 44 inequalities without rerunning a routing solver. For example, at 12 km/h, 150 seconds per stop and 35 seconds per handling event, the saved schedules qualify 11, 18 and 22 dates for capacities 10, 20 and 30 respectively. A saved schedule that misses the target at changed rates leaves open the possibility of replanning at those rates. [Parameter replay](service_envelope.py)
+For a fixed route of $D$ metres, $S$ stops and $H$ individual bike-handling events, the exact operating constraint is $3.6D/v+Ss+Hh\le28800$, with speed $v$ in km/h and times $s,h$ in seconds. The replay checks all 44 inequalities without rerunning a routing solver. For example, at 12 km/h, 150 seconds per stop and 35 seconds per handling event, the saved schedules qualify 11, 18 and 22 dates for capacities 10, 20 and 30 respectively. The independent lower bounds also rule out every possible pair of 10-bike routes on seven dates under those slower rates, leaving four dates unresolved. With 12 km/h travel alone and the baseline service times, the 10-bike pair has 15 feasible, five provably infeasible and two unresolved dates. All 22 saved 20-bike pairs still fit. The lower calculation combines the proved bounds for total travel, number of stops, and travel plus 500 metre-equivalents per stop. The concatenation argument makes these bounds valid for the total work of both drivers. [Parameter replay](service_envelope.py)
 
 ## How the lower and upper bounds work
 
@@ -53,7 +53,7 @@ python -I dispatch_audit.py /path/to/JC-202404.zip projected-witnesses.zip
 python -I dispatch_audit.py /path/to/JC-202404.zip street-witnesses.zip --street-matrix street_matrix.csv
 python -I two_trucks.py /path/to/JC-202404.zip street_matrix.csv street-witnesses.zip paired-witnesses.zip --capacity-floor paired-capacity-floor.json
 python -I fleet_capacity.py /path/to/JC-202404.zip street_matrix.csv fleet_capacity_witnesses.zip
-python -I service_envelope.py /path/to/JC-202404.zip street_matrix.csv paired-witnesses.zip --speed 12 --stop 150 --handling 35
+python -I service_envelope.py /path/to/JC-202404.zip street_matrix.csv paired-witnesses.zip --speed 12 --stop 150 --handling 35 --single-witness street-witnesses.zip
 bash check-truck-lean.sh /path/to/pinned-mathlib-project
 ~~~
 
