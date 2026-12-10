@@ -61,7 +61,6 @@ Apply union bounds to the $N(N+1)/2$ distinct raw second moments and $N$ sample 
 
 ## Verification
 
-- The [machine-checked probability argument](formal.md) proves the full marginal-normal clause for arbitrary dependence between channels, with a slightly sharper exponent. It also identifies which steps in the joint-Gaussian argument still have a written proof only.
-- `statements/mo-215710.lean` states both distributional bounds and the rank-two improvement for the actual product sampling measures and centered Pearson estimator. The project statement has the required single placeholder. The full distributional argument is given above.
+- The [standalone Lean proof](proofs/mo-215710.lean) establishes all three finite-sample inequalities for the product sampling measures and centered Pearson estimator in the [project statement](statements/mo-215710.lean). The [project checker](proof-verdict.json) accepted it with the three standard Lean axioms. The [guide to the component proofs](formal.md) gives the intermediate results and the exact eccentricity law.
 - `PearsonBounds.lean` proves the algebraic eccentricity threshold and simultaneous probability reduction from per-plane tails, with no placeholders. It takes the per-plane tail and angle interval as hypotheses. It does not formalize the Wishart change of variables or the whole statement.
 - `sample_plan.py` checks the closed-form sample-size decisions using rational arithmetic. For even $T$, the null density is proportional to $(1-r^2)^{(T-4)/2}$, so it calculates the beta tail by exact polynomial integration. For the sharper design counts, run `python orientation.py --full`.
