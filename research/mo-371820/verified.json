@@ -1,0 +1,26 @@
+{
+  "toolchain": "Lean 4.33.1",
+  "checker": "bash replay.sh from a fresh build directory",
+  "exitCode": 0,
+  "sha256": "a516ee8c1247a69070a0c2492c46a6a287912d62646a494f80424a603f01f841",
+  "declarations": [
+    "OMA.S_mo_371820.Coupled.block_majorant",
+    "OMA.S_mo_371820.Coupled.block_monotone",
+    "OMA.S_mo_371820.Coupled.block_concave",
+    "OMA.S_mo_371820.Coupled.partition_majorant",
+    "OMA.S_mo_371820.Coupled.partition_concave",
+    "OMA.S_mo_371820.Coupled.homogeneous_capacity",
+    "OMA.S_mo_371820.Coupled.strong_cross",
+    "OMA.S_mo_371820.Coupled.strong_cross_capacity",
+    "OMA.S_mo_371820.Coupled.subtract_background",
+    "OMA.S_mo_371820.Coupled.strong_background_upper",
+    "OMA.S_mo_371820.Coupled.strong_background_capacity"
+  ],
+  "axiomsForEveryDeclaration": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "upstreamPlaceholderUsed": false,
+  "rationalReplay": "495 feasible half-unit grid allocations checked in addition to global formal capacity proof"
+}
