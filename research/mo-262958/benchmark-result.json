@@ -1,0 +1,35 @@
+{
+  "full_arcs": 1000000,
+  "positive_shipments": 10000,
+  "iterations": [
+    {
+      "groups": 25,
+      "arcs": 2500,
+      "lower": "7155065/4",
+      "upper": "32803855/8"
+    },
+    {
+      "groups": 196,
+      "arcs": 19600,
+      "lower": "8177315/4",
+      "upper": "2508935"
+    },
+    {
+      "groups": 351,
+      "arcs": 35100,
+      "lower": "4282645/2",
+      "upper": "2146010"
+    },
+    {
+      "groups": 360,
+      "arcs": 36000,
+      "lower": "2143460",
+      "upper": "2143460"
+    }
+  ],
+  "all_reduced_arcs": 93200,
+  "certified_optimum": 2143460,
+  "grouped_seconds": 0.631,
+  "full_highs_seconds": 105.441,
+  "full_highs_objective": 2143460
+}
