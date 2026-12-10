@@ -70,3 +70,7 @@ bash project_check.sh /path/to/built/formal-conjectures /path/to/problem-library
 ```
 
 The first command prints the proof's axiom dependencies. The second writes the two checker verdicts in this directory. The official statement file contains the problem library's expected statement placeholder. The submitted solution supplies the independent proof.
+
+## Capacity and shift duration
+
+The [truck-shift study](field/truck-shifts.md) turns the recorded station imbalances into closed, capacity-constrained routes. Its integer certificates determine which modeled eight-hour shifts can finish and when even unlimited truck capacity is insufficient.

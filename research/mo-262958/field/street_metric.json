@@ -1,0 +1,692 @@
+{
+  "road_classes": [
+    "S1100",
+    "S1200",
+    "S1400",
+    "S1630",
+    "S1640"
+  ],
+  "snap_classes": [
+    "S1200",
+    "S1400"
+  ],
+  "selected_shapes_by_class": {
+    "S1100": 694,
+    "S1200": 629,
+    "S1400": 10087,
+    "S1630": 718,
+    "S1640": 26
+  },
+  "components": 9,
+  "largest_component_source_nodes": 8281,
+  "largest_component_shapes": 12124,
+  "all_selected_source_nodes": 8318,
+  "source": "U.S. Census Bureau, 2024 TIGER/Line, Hudson County NJ (34017)",
+  "source_url": "https://www2.census.gov/geo/tiger/TIGER2024/EDGES/tl_2024_34017_edges.zip",
+  "source_sha256": "e4a19aa81459035ecd2b8c54ea31fd99fc8eacd8a237e6e8bc6028c60a481dd9",
+  "tariff": "undirected projected road centreline metres with station access connectors",
+  "source_reuse": "The source archive metadata permits use in products and publications with U.S. Census Bureau acknowledgement. TIGER/Line and Census TIGER are its registered trademarks.",
+  "selection": "ROADFLG=Y, EXTTYP=N and primary, secondary, local, ramp or service-drive MTFCC; the largest source-node-connected component is used.",
+  "construction": "Road NAD83 and station lon/lat enter the same benchmark microdegree planar map without a datum adjustment. Station median and depot points are projected onto the nearest secondary or local segment. Only identical TIGER endpoint IDs connect distinct source shapes. Round each subdivided segment and connector up to 0.1 mm and the total up to metres.",
+  "limitations": "No one-way, turn, vehicle-access, grade separation beyond TIGER topology, curb, travel-time or out-of-county routes modeled. Independent derived product, not endorsed by the Census Bureau.",
+  "points": 84,
+  "unordered_pairs": 3486,
+  "straight_sum_m": 8372715,
+  "street_sum_m": 10274984,
+  "median_pair_ratio": 1.2253046335112667,
+  "max_pair_ratio": {
+    "ratio": 10.170103092783505,
+    "from": "HB305",
+    "to": "JC059",
+    "straight_m": 194,
+    "street_m": 1973
+  },
+  "connector_median_m": 5.71195,
+  "connector_max_m": 56.5141,
+  "restoration_totals": {
+    "straight_optimum_bike_m": 5066639,
+    "street_optimum_bike_m": 6444467,
+    "straight_plan_repriced_bike_m": 6508425
+  },
+  "daily_restoration": [
+    {
+      "day": "2024-04-01",
+      "straight_optimum_bike_m": 167208,
+      "street_optimum_bike_m": 212750,
+      "straight_plan_repriced_bike_m": 214158
+    },
+    {
+      "day": "2024-04-02",
+      "straight_optimum_bike_m": 125778,
+      "street_optimum_bike_m": 158691,
+      "straight_plan_repriced_bike_m": 158982
+    },
+    {
+      "day": "2024-04-03",
+      "straight_optimum_bike_m": 75338,
+      "street_optimum_bike_m": 93278,
+      "straight_plan_repriced_bike_m": 93535
+    },
+    {
+      "day": "2024-04-04",
+      "straight_optimum_bike_m": 247564,
+      "street_optimum_bike_m": 316511,
+      "straight_plan_repriced_bike_m": 317782
+    },
+    {
+      "day": "2024-04-05",
+      "straight_optimum_bike_m": 170349,
+      "street_optimum_bike_m": 218364,
+      "straight_plan_repriced_bike_m": 219855
+    },
+    {
+      "day": "2024-04-08",
+      "straight_optimum_bike_m": 250006,
+      "street_optimum_bike_m": 317399,
+      "straight_plan_repriced_bike_m": 322784
+    },
+    {
+      "day": "2024-04-09",
+      "straight_optimum_bike_m": 316614,
+      "street_optimum_bike_m": 404562,
+      "straight_plan_repriced_bike_m": 407011
+    },
+    {
+      "day": "2024-04-10",
+      "straight_optimum_bike_m": 340003,
+      "street_optimum_bike_m": 434060,
+      "straight_plan_repriced_bike_m": 437335
+    },
+    {
+      "day": "2024-04-11",
+      "straight_optimum_bike_m": 214379,
+      "street_optimum_bike_m": 276193,
+      "straight_plan_repriced_bike_m": 279659
+    },
+    {
+      "day": "2024-04-12",
+      "straight_optimum_bike_m": 139240,
+      "street_optimum_bike_m": 172235,
+      "straight_plan_repriced_bike_m": 178003
+    },
+    {
+      "day": "2024-04-15",
+      "straight_optimum_bike_m": 180258,
+      "street_optimum_bike_m": 232797,
+      "straight_plan_repriced_bike_m": 234533
+    },
+    {
+      "day": "2024-04-16",
+      "straight_optimum_bike_m": 248955,
+      "street_optimum_bike_m": 319742,
+      "straight_plan_repriced_bike_m": 323680
+    },
+    {
+      "day": "2024-04-17",
+      "straight_optimum_bike_m": 352689,
+      "street_optimum_bike_m": 443826,
+      "straight_plan_repriced_bike_m": 444886
+    },
+    {
+      "day": "2024-04-18",
+      "straight_optimum_bike_m": 221369,
+      "street_optimum_bike_m": 280055,
+      "straight_plan_repriced_bike_m": 283410
+    },
+    {
+      "day": "2024-04-19",
+      "straight_optimum_bike_m": 180516,
+      "street_optimum_bike_m": 227621,
+      "straight_plan_repriced_bike_m": 231571
+    },
+    {
+      "day": "2024-04-22",
+      "straight_optimum_bike_m": 151891,
+      "street_optimum_bike_m": 191879,
+      "straight_plan_repriced_bike_m": 192012
+    },
+    {
+      "day": "2024-04-23",
+      "straight_optimum_bike_m": 350619,
+      "street_optimum_bike_m": 457839,
+      "straight_plan_repriced_bike_m": 461443
+    },
+    {
+      "day": "2024-04-24",
+      "straight_optimum_bike_m": 353246,
+      "street_optimum_bike_m": 450720,
+      "straight_plan_repriced_bike_m": 459001
+    },
+    {
+      "day": "2024-04-25",
+      "straight_optimum_bike_m": 321423,
+      "street_optimum_bike_m": 401603,
+      "straight_plan_repriced_bike_m": 406012
+    },
+    {
+      "day": "2024-04-26",
+      "straight_optimum_bike_m": 186964,
+      "street_optimum_bike_m": 237361,
+      "straight_plan_repriced_bike_m": 244289
+    },
+    {
+      "day": "2024-04-29",
+      "straight_optimum_bike_m": 185577,
+      "street_optimum_bike_m": 239195,
+      "straight_plan_repriced_bike_m": 240562
+    },
+    {
+      "day": "2024-04-30",
+      "straight_optimum_bike_m": 286653,
+      "street_optimum_bike_m": 357786,
+      "straight_plan_repriced_bike_m": 357922
+    }
+  ],
+  "matrix_sha256": "163aaa6962c3f8f4283893351f8dc7087d1e286d3c3bf5cb2bc930d3e795f994",
+  "snaps": {
+    "DEPOT": {
+      "tlid": 59605242,
+      "shape_segment": 0,
+      "fraction": "7754991634/11480395083",
+      "connector_tenth_mm": 67918
+    },
+    "HB101": {
+      "tlid": 59607052,
+      "shape_segment": 0,
+      "fraction": "96451247710/107711696509",
+      "connector_tenth_mm": 71850
+    },
+    "HB102": {
+      "tlid": 59607040,
+      "shape_segment": 0,
+      "fraction": "10799004971/29975862605",
+      "connector_tenth_mm": 14811
+    },
+    "HB103": {
+      "tlid": 59609990,
+      "shape_segment": 0,
+      "fraction": "4153300373/47750956325",
+      "connector_tenth_mm": 79451
+    },
+    "HB105": {
+      "tlid": 59607024,
+      "shape_segment": 0,
+      "fraction": "90944711050/106377037969",
+      "connector_tenth_mm": 40629
+    },
+    "HB201": {
+      "tlid": 59609976,
+      "shape_segment": 0,
+      "fraction": "196277569/2625042701",
+      "connector_tenth_mm": 50713
+    },
+    "HB202": {
+      "tlid": 642616208,
+      "shape_segment": 0,
+      "fraction": "348591219/4463043935",
+      "connector_tenth_mm": 44280
+    },
+    "HB203": {
+      "tlid": 624804993,
+      "shape_segment": 0,
+      "fraction": "152565289/200725298",
+      "connector_tenth_mm": 62553
+    },
+    "HB301": {
+      "tlid": 59605420,
+      "shape_segment": 0,
+      "fraction": "12678782129/146897040317",
+      "connector_tenth_mm": 78437
+    },
+    "HB302": {
+      "tlid": 59606860,
+      "shape_segment": 0,
+      "fraction": "30993249193/32527609865",
+      "connector_tenth_mm": 7339
+    },
+    "HB303": {
+      "tlid": 59606861,
+      "shape_segment": 0,
+      "fraction": "8315247177/11715941224",
+      "connector_tenth_mm": 55599
+    },
+    "HB304": {
+      "tlid": 59605364,
+      "shape_segment": 0,
+      "fraction": "21958889955/161511026401",
+      "connector_tenth_mm": 82227
+    },
+    "HB305": {
+      "tlid": 624240123,
+      "shape_segment": 0,
+      "fraction": "5852118908/13896419307",
+      "connector_tenth_mm": 48734
+    },
+    "HB401": {
+      "tlid": 59605481,
+      "shape_segment": 0,
+      "fraction": "24417247676/85115719009",
+      "connector_tenth_mm": 83888
+    },
+    "HB402": {
+      "tlid": 59605570,
+      "shape_segment": 0,
+      "fraction": "114381543300/121777087849",
+      "connector_tenth_mm": 78781
+    },
+    "HB404": {
+      "tlid": 59605370,
+      "shape_segment": 0,
+      "fraction": "809391521/3845884098",
+      "connector_tenth_mm": 71902
+    },
+    "HB407": {
+      "tlid": 59605587,
+      "shape_segment": 0,
+      "fraction": "8654740995/8905147073",
+      "connector_tenth_mm": 15342
+    },
+    "HB408": {
+      "tlid": 654700307,
+      "shape_segment": 1,
+      "fraction": "77588623/178029226",
+      "connector_tenth_mm": 4133
+    },
+    "HB409": {
+      "tlid": 59605606,
+      "shape_segment": 0,
+      "fraction": "2281924336/27816192529",
+      "connector_tenth_mm": 39429
+    },
+    "HB501": {
+      "tlid": 59606832,
+      "shape_segment": 0,
+      "fraction": "17185435285/277153547978",
+      "connector_tenth_mm": 38964
+    },
+    "HB502": {
+      "tlid": 59606917,
+      "shape_segment": 0,
+      "fraction": "1575601736/14486729581",
+      "connector_tenth_mm": 73428
+    },
+    "HB503": {
+      "tlid": 59608284,
+      "shape_segment": 0,
+      "fraction": "14861476117/235827814553",
+      "connector_tenth_mm": 68637
+    },
+    "HB505": {
+      "tlid": 59600228,
+      "shape_segment": 0,
+      "fraction": "352731191/2208764726",
+      "connector_tenth_mm": 58858
+    },
+    "HB506": {
+      "tlid": 59600204,
+      "shape_segment": 0,
+      "fraction": "90659481459/102438414725",
+      "connector_tenth_mm": 11870
+    },
+    "HB601": {
+      "tlid": 59606877,
+      "shape_segment": 0,
+      "fraction": "18975394626/167707229941",
+      "connector_tenth_mm": 25406
+    },
+    "HB602": {
+      "tlid": 59606949,
+      "shape_segment": 0,
+      "fraction": "113541499/1506214812",
+      "connector_tenth_mm": 8023
+    },
+    "HB603": {
+      "tlid": 59616646,
+      "shape_segment": 0,
+      "fraction": "110762776271/119946060557",
+      "connector_tenth_mm": 32963
+    },
+    "HB608": {
+      "tlid": 59606977,
+      "shape_segment": 0,
+      "fraction": "3014133551/3470617250",
+      "connector_tenth_mm": 12626
+    },
+    "HB609": {
+      "tlid": 646609516,
+      "shape_segment": 0,
+      "fraction": "146110414/660722877",
+      "connector_tenth_mm": 56894
+    },
+    "HB610": {
+      "tlid": 59600215,
+      "shape_segment": 0,
+      "fraction": "228066519140/234309774773",
+      "connector_tenth_mm": 25411
+    },
+    "HB611": {
+      "tlid": 641387117,
+      "shape_segment": 0,
+      "fraction": "2011371589/3018773106",
+      "connector_tenth_mm": 26971
+    },
+    "JC002": {
+      "tlid": 624523801,
+      "shape_segment": 0,
+      "fraction": "155083257369/174533865874",
+      "connector_tenth_mm": 2778
+    },
+    "JC003": {
+      "tlid": 59606245,
+      "shape_segment": 0,
+      "fraction": "865561910/2056872603",
+      "connector_tenth_mm": 117883
+    },
+    "JC006": {
+      "tlid": 59613012,
+      "shape_segment": 1,
+      "fraction": "30699721028/35459109421",
+      "connector_tenth_mm": 93648
+    },
+    "JC008": {
+      "tlid": 59610054,
+      "shape_segment": 0,
+      "fraction": "8285997897/10678805402",
+      "connector_tenth_mm": 71186
+    },
+    "JC009": {
+      "tlid": 624998089,
+      "shape_segment": 0,
+      "fraction": "1473159597/151632797101",
+      "connector_tenth_mm": 79699
+    },
+    "JC013": {
+      "tlid": 624380992,
+      "shape_segment": 0,
+      "fraction": "7377150283/34160496409",
+      "connector_tenth_mm": 86350
+    },
+    "JC014": {
+      "tlid": 59606324,
+      "shape_segment": 0,
+      "fraction": "4548788319/29115906883",
+      "connector_tenth_mm": 86835
+    },
+    "JC018": {
+      "tlid": 629174261,
+      "shape_segment": 0,
+      "fraction": "1340266555/5392581844",
+      "connector_tenth_mm": 83517
+    },
+    "JC019": {
+      "tlid": 59605072,
+      "shape_segment": 0,
+      "fraction": "76591336913/727582607138",
+      "connector_tenth_mm": 94534
+    },
+    "JC020": {
+      "tlid": 645144386,
+      "shape_segment": 2,
+      "fraction": "2040656127/2940734725",
+      "connector_tenth_mm": 60165
+    },
+    "JC022": {
+      "tlid": 59605151,
+      "shape_segment": 0,
+      "fraction": "254724454387/288160719962",
+      "connector_tenth_mm": 34
+    },
+    "JC023": {
+      "tlid": 59605895,
+      "shape_segment": 0,
+      "fraction": "12306305521/18153659450",
+      "connector_tenth_mm": 59682
+    },
+    "JC024": {
+      "tlid": 59604974,
+      "shape_segment": 0,
+      "fraction": "28886080693/31862985241",
+      "connector_tenth_mm": 101855
+    },
+    "JC027": {
+      "tlid": 641256594,
+      "shape_segment": 0,
+      "fraction": "41146871373/43266999668",
+      "connector_tenth_mm": 115208
+    },
+    "JC032": {
+      "tlid": 59606190,
+      "shape_segment": 0,
+      "fraction": "7731792274/11133926885",
+      "connector_tenth_mm": 74865
+    },
+    "JC034": {
+      "tlid": 59605213,
+      "shape_segment": 0,
+      "fraction": "31965801536/367803050547",
+      "connector_tenth_mm": 97505
+    },
+    "JC035": {
+      "tlid": 59605988,
+      "shape_segment": 0,
+      "fraction": "473463803506/515115232249",
+      "connector_tenth_mm": 106615
+    },
+    "JC038": {
+      "tlid": 59616608,
+      "shape_segment": 0,
+      "fraction": "384447787/472671960",
+      "connector_tenth_mm": 7326
+    },
+    "JC051": {
+      "tlid": 638993969,
+      "shape_segment": 1,
+      "fraction": "1973091809/2643654173",
+      "connector_tenth_mm": 63119
+    },
+    "JC052": {
+      "tlid": 641061076,
+      "shape_segment": 0,
+      "fraction": "86940510879/200537349514",
+      "connector_tenth_mm": 65538
+    },
+    "JC053": {
+      "tlid": 59604191,
+      "shape_segment": 0,
+      "fraction": "41364599523/226622420914",
+      "connector_tenth_mm": 13886
+    },
+    "JC055": {
+      "tlid": 59604513,
+      "shape_segment": 0,
+      "fraction": "111689286839/162283250821",
+      "connector_tenth_mm": 257376
+    },
+    "JC057": {
+      "tlid": 59605318,
+      "shape_segment": 0,
+      "fraction": "274316418180/984692081269",
+      "connector_tenth_mm": 74979
+    },
+    "JC059": {
+      "tlid": 59605333,
+      "shape_segment": 0,
+      "fraction": "374881583/1995542718",
+      "connector_tenth_mm": 26796
+    },
+    "JC063": {
+      "tlid": 59604379,
+      "shape_segment": 0,
+      "fraction": "1085158703/3893980081",
+      "connector_tenth_mm": 80140
+    },
+    "JC065": {
+      "tlid": 59603913,
+      "shape_segment": 0,
+      "fraction": "14787429187/21221002097",
+      "connector_tenth_mm": 13293
+    },
+    "JC066": {
+      "tlid": 645144588,
+      "shape_segment": 2,
+      "fraction": "27908685173/46615900669",
+      "connector_tenth_mm": 565141
+    },
+    "JC072": {
+      "tlid": 59606399,
+      "shape_segment": 0,
+      "fraction": "73709395006/519371872609",
+      "connector_tenth_mm": 123737
+    },
+    "JC074": {
+      "tlid": 59606131,
+      "shape_segment": 0,
+      "fraction": "992488428/8180770385",
+      "connector_tenth_mm": 52319
+    },
+    "JC075": {
+      "tlid": 641256694,
+      "shape_segment": 1,
+      "fraction": "1411747271/2632374170",
+      "connector_tenth_mm": 9145
+    },
+    "JC076": {
+      "tlid": 647420951,
+      "shape_segment": 0,
+      "fraction": "288690067/896003217",
+      "connector_tenth_mm": 62482
+    },
+    "JC077": {
+      "tlid": 59604541,
+      "shape_segment": 1,
+      "fraction": "1056356207/2366572193",
+      "connector_tenth_mm": 34697
+    },
+    "JC078": {
+      "tlid": 59604823,
+      "shape_segment": 0,
+      "fraction": "3610055865/17224635829",
+      "connector_tenth_mm": 21825
+    },
+    "JC080": {
+      "tlid": 59604903,
+      "shape_segment": 0,
+      "fraction": "20352245097/22095324901",
+      "connector_tenth_mm": 32153
+    },
+    "JC081": {
+      "tlid": 59605879,
+      "shape_segment": 0,
+      "fraction": "179050549/1422494526",
+      "connector_tenth_mm": 42419
+    },
+    "JC082": {
+      "tlid": 59606225,
+      "shape_segment": 0,
+      "fraction": "68134767258/473064915241",
+      "connector_tenth_mm": 23946
+    },
+    "JC084": {
+      "tlid": 59604799,
+      "shape_segment": 0,
+      "fraction": "40519566045/513385189441",
+      "connector_tenth_mm": 15371
+    },
+    "JC093": {
+      "tlid": 59604481,
+      "shape_segment": 0,
+      "fraction": "3649073441/4809515528",
+      "connector_tenth_mm": 42419
+    },
+    "JC094": {
+      "tlid": 637781310,
+      "shape_segment": 0,
+      "fraction": "7653734839/27321340469",
+      "connector_tenth_mm": 52872
+    },
+    "JC095": {
+      "tlid": 59604528,
+      "shape_segment": 0,
+      "fraction": "61989828326/67960612921",
+      "connector_tenth_mm": 36552
+    },
+    "JC097": {
+      "tlid": 59606368,
+      "shape_segment": 0,
+      "fraction": "11730320576/12389357833",
+      "connector_tenth_mm": 25210
+    },
+    "JC098": {
+      "tlid": 624452218,
+      "shape_segment": 0,
+      "fraction": "3214428419/10854729372",
+      "connector_tenth_mm": 177223
+    },
+    "JC099": {
+      "tlid": 59605941,
+      "shape_segment": 0,
+      "fraction": "3748043497/5102080034",
+      "connector_tenth_mm": 57345
+    },
+    "JC102": {
+      "tlid": 59606406,
+      "shape_segment": 0,
+      "fraction": "823245849/970782250",
+      "connector_tenth_mm": 17953
+    },
+    "JC103": {
+      "tlid": 641140784,
+      "shape_segment": 0,
+      "fraction": "87908996946/106151295053",
+      "connector_tenth_mm": 94829
+    },
+    "JC104": {
+      "tlid": 641111719,
+      "shape_segment": 0,
+      "fraction": "742255930235/1049142135229",
+      "connector_tenth_mm": 43520
+    },
+    "JC105": {
+      "tlid": 59605490,
+      "shape_segment": 0,
+      "fraction": "2060887083/2468473796",
+      "connector_tenth_mm": 203373
+    },
+    "JC107": {
+      "tlid": 59604352,
+      "shape_segment": 0,
+      "fraction": "701084657133/731423984329",
+      "connector_tenth_mm": 62283
+    },
+    "JC108": {
+      "tlid": 59604335,
+      "shape_segment": 0,
+      "fraction": "8779285487/57707180367",
+      "connector_tenth_mm": 29724
+    },
+    "JC109": {
+      "tlid": 641140636,
+      "shape_segment": 2,
+      "fraction": "3434858489/49330201202",
+      "connector_tenth_mm": 55223
+    },
+    "JC110": {
+      "tlid": 59608819,
+      "shape_segment": 0,
+      "fraction": "656405429475/860364351317",
+      "connector_tenth_mm": 87557
+    },
+    "JC115": {
+      "tlid": 59612999,
+      "shape_segment": 0,
+      "fraction": "153159916088/178569884281",
+      "connector_tenth_mm": 50140
+    },
+    "JC116": {
+      "tlid": 59607086,
+      "shape_segment": 0,
+      "fraction": "6474757094/7986005715",
+      "connector_tenth_mm": 158023
+    }
+  }
+}
