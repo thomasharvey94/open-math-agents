@@ -31,6 +31,12 @@ For example, a projected 20-bike tour on April 29 moved 168 bikes in 73 stops ov
 
 **Two simultaneous 10-bike trucks have checked eight-hour schedules on all 22 dates.** Exactly two are necessary on 21 dates. One suffices on April 3. The April 23 pair moved 155 and 125 bikes in 7 h 59 min 31.20 s and 7 h 59 min 17.04 s respectively. Both peaked at ten bikes. Ten is also the **smallest equal capacity** that covers every date with two eight-hour trucks. On April 23 a nine-bike truck needs at least 16 h 08 min 19.44 s in total. Two feasible nine-bike shifts could be joined at their empty depot and the intervening depot detour removed, yielding a single tour of at most 16 hours at the same capacity. The lower bound rules this out. The 20-bike and 30-bike pairs also fit every date. [Nine-bike lower-bound witness](paired-capacity-floor.json) Requests were matched from pickups to later deliveries and divided between trucks; each truck starts and ends empty at the same depot. The paired replay checks each truck’s load and timing as well as their combined station balances. The model allows simultaneous service without competition for a curb, driver or loading bay. [Paired route witnesses](paired-witnesses.zip) · [Daily vehicle counts](paired-shifts.csv) · [Two-truck replay](two_trucks.py) · [April 23 pair search](pair_search.py)
 
+## How much delay can the paired schedules tolerate?
+
+The tightest 10-bike pair has **10.08 seconds** to spare in the baseline model. The worst 20-bike pair finishes in **6.6252 hours or less**, leaving more than 82 minutes. For the saved 20-bike schedules, every travel and handling duration can increase together by **20.75%** and all 22 shifts will still finish. If only travel changes, all dates fit with up to **48.38%** extra travel time. These bounds hold simultaneously over the 44 individual truck routes.
+
+For a fixed route of $D$ metres, $S$ stops and $H$ individual bike-handling events, the exact operating constraint is $3.6D/v+Ss+Hh\le28800$, with speed $v$ in km/h and times $s,h$ in seconds. The replay checks all 44 inequalities without rerunning a routing solver. For example, at 12 km/h, 150 seconds per stop and 35 seconds per handling event, the saved schedules qualify 11, 18 and 22 dates for capacities 10, 20 and 30 respectively. A saved schedule that misses the target at changed rates leaves open the possibility of replanning at those rates. [Parameter replay](service_envelope.py)
+
 ## How the lower and upper bounds work
 
 * A proposed schedule is a list of station IDs and signed integer quantities. The separate replay reads the passenger archive, reconstructs the daily imbalances, audits the load before and after every move, verifies return to the depot with zero load, and recomputes distance and time. The construction uses nearest eligible station choices, local order changes and additional search on close cases. A route that exceeds the deadline supplies an upper bound on optimal time.
@@ -47,6 +53,7 @@ python -I dispatch_audit.py /path/to/JC-202404.zip projected-witnesses.zip
 python -I dispatch_audit.py /path/to/JC-202404.zip street-witnesses.zip --street-matrix street_matrix.csv
 python -I two_trucks.py /path/to/JC-202404.zip street_matrix.csv street-witnesses.zip paired-witnesses.zip --capacity-floor paired-capacity-floor.json
 python -I fleet_capacity.py /path/to/JC-202404.zip street_matrix.csv fleet_capacity_witnesses.zip
+python -I service_envelope.py /path/to/JC-202404.zip street_matrix.csv paired-witnesses.zip --speed 12 --stop 150 --handling 35
 bash check-truck-lean.sh /path/to/pinned-mathlib-project
 ~~~
 
