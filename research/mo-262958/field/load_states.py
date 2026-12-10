@@ -89,7 +89,7 @@ def verify(net,depot,cap,dist,cert):
     return (num+s-1)//s
 
 
-def optimize(net,depot,cap,dist,cuts,partition=False):
+def optimize(net,depot,cap,dist,cuts,partition=False,return_traffic=False):
     import numpy as np
     from scipy.optimize import linprog
     from scipy.sparse import coo_matrix
@@ -159,6 +159,7 @@ def optimize(net,depot,cap,dist,cuts,partition=False):
                 rows.append(row);cols.append(col);weights.append(value)
         for terms,cost in service:
             add(terms,cost)
+        traffic_rows=[]
         for i,j in sorted(active):
             lo,hi=load_interval(i,j,net,depot,cap)
             if lo>hi:
@@ -166,6 +167,7 @@ def optimize(net,depot,cap,dist,cuts,partition=False):
             for l in sorted({lo,hi,*[k for k in knots if lo<k<hi]}):
                 terms=[(i*width+k,v) for k,v in interpolation[l]]
                 terms += [(j*width+k,-v) for k,v in interpolation[l]]
+                traffic_rows.append((len(rhs),i,j))
                 add(terms+[(nz+c,1) for c in exits[i,j]],dist[i][j])
         mat=coo_matrix((weights,(rows,cols)),shape=(len(rhs),size)).tocsr()
         res=linprog(-obj,A_ub=mat,b_ub=rhs,bounds=bounds,method='highs')
@@ -201,7 +203,59 @@ def optimize(net,depot,cap,dist,cuts,partition=False):
         if not violations:
             break
         active.update((i,j) for _,i,j in sorted(violations,reverse=True)[:max(100,n*2)])
+    if return_traffic:
+        traffic=np.zeros((n,n))
+        for row,i,j in traffic_rows:
+            traffic[i,j]+=max(0.,-res.ineqlin.marginals[row])
+        return *best,traffic
     return best
+
+
+def separate(net,depot,cap,xy,dist,cuts,rounds):
+    """Use travel marginals to propose additional cuts, then recheck exactly."""
+    import networkx as nx
+    import numpy as np
+    from route_lower import _candidate_masks
+    n=len(net)
+    universe=set(range(n))
+    masks=_candidate_masks(tuple(map(tuple,xy)),depot,tuple(map(tuple,dist)))
+    candidates={tuple(i for i in range(n) if m>>i&1) for m in masks}
+    selected=set(map(tuple,cuts))
+    winner=None
+    for it in range(rounds+1):
+        val,cert,traffic=optimize(net,depot,cap,dist,sorted(selected),True,True)
+        if winner is None or val>winner[0]:
+            winner=val,cert
+        if it==rounds:
+            break
+        undirected=nx.Graph()
+        undirected.add_nodes_from(range(n))
+        for i in range(n):
+            for j in range(i+1,n):
+                f=(traffic[i,j]+traffic[j,i])/2
+                if f>1e-9 or j==depot or i==depot:
+                    undirected.add_edge(i,j,capacity=max(f,1e-10))
+        tree=nx.gomory_hu_tree(undirected,capacity='capacity')
+        edges=list(tree.edges(data=True))
+        for i,j,attr in edges:
+            tree.remove_edge(i,j)
+            side=nx.node_connected_component(tree,i)
+            side=universe-side if depot in side else side
+            if side:
+                candidates.add(tuple(sorted(side)))
+            tree.add_edge(i,j,**attr)
+        best=[]
+        for s in candidates-selected:
+            side=list(s)
+            outside=list(universe-set(side))
+            demand=_requirement(net,cap,side)
+            violation=demand-float(traffic[np.ix_(side,outside)].sum())
+            if violation>1e-5:
+                best.append((violation,s))
+        if not best:
+            break
+        selected.update(s for _,s in sorted(best,reverse=True)[:30])
+    return winner
 
 
 if __name__=='__main__':
@@ -212,19 +266,23 @@ if __name__=='__main__':
     p.add_argument('output',type=Path)
     p.add_argument('cases',nargs='+',help='YYYY-MM-DD:capacity')
     p.add_argument('--partition',action='store_true')
+    p.add_argument('--separate',type=int,default=0)
     args=p.parse_args()
     from street_metric import load_metric
     requested={tuple(x.split(':')) for x in args.cases}
     results={}
     with ZipFile(args.witness) as base:
-        for day,_,_,net,depot,dist,_ in instances(args.archive,load_metric(args.street)):
+        for day,_,xy,net,depot,dist,_ in instances(args.archive,load_metric(args.street)):
             for date,capacity in sorted(requested):
                 if day!=date:
                     continue
                 cap=int(capacity)
                 plan=json.loads(base.read(day+'.json'))['plans'][capacity]
                 cuts={tuple(c['stations']) for c in plan['time_dual']['cuts']+plan['cut']['cuts']}
-                lower,cert=optimize(net,depot,cap,dist,sorted(cuts),args.partition)
+                if args.separate:
+                    lower,cert=separate(net,depot,cap,xy,dist,sorted(cuts),args.separate)
+                else:
+                    lower,cert=optimize(net,depot,cap,dist,sorted(cuts),args.partition)
                 seconds25=6*lower+25*60*sum(max(0,q) for q in net)
                 results[day+':'+capacity]=cert
                 args.output.write_text(json.dumps(results,separators=(',',':'))+'\n',encoding='utf8')

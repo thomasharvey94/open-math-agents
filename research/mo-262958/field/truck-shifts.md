@@ -25,6 +25,12 @@ Each row covers 22 separate mornings. A feasible verdict has an explicit checked
 
 For example, a projected 20-bike tour on April 29 moved 168 bikes in 73 stops over 40,662 m and finished in **7.9441 hours**. The street model rules out an eight-hour 30-bike tour that day. On April 15 a street-model 30-bike tour covers 46,705 m in 70 stops and finishes in **7.997 hours**. Its nominal margin is only **10.8 seconds**, so even a modest travel or handling delay could change that outcome. The daily tables include exact time bounds and the largest uniform multiplier of travel distance that the reported route can tolerate within the eight-hour shift. [Projected daily decisions](projected-shifts.csv) · [Street daily decisions](street-shifts.csv)
 
+## Capacity or a second driver?
+
+**36 bikes is the smallest capacity that lets one truck finish every individually achievable shift in this benchmark.** A 36-bike truck has a checked route on all ten achievable dates. For April 29, a capacity of 35 requires at least 8 h 00 min 33.36 s. The 36-bike schedule takes 7 h 59 min 50.88 s. On April 3 the exact minimum is five. On the remaining twelve dates, even a truck with capacity equal to the morning’s entire bike count is provably too slow. [Fleet-wide capacity witnesses and replay](fleet-capacity.md)
+
+**Two simultaneous 10-bike trucks have checked eight-hour schedules on all 22 dates.** Exactly two are necessary on 21 dates. One suffices on April 3. The April 23 pair moved 155 and 125 bikes in 7 h 59 min 31.20 s and 7 h 59 min 17.04 s respectively. Both peaked at ten bikes. Ten is also the **smallest equal capacity** that covers every date with two eight-hour trucks. On April 23 a nine-bike truck needs at least 16 h 08 min 19.44 s in total. Two feasible nine-bike shifts could be joined at their empty depot and the intervening depot detour removed, yielding a single tour of at most 16 hours at the same capacity. The lower bound rules this out. The 20-bike and 30-bike pairs also fit every date. [Nine-bike lower-bound witness](paired-capacity-floor.json) Requests were matched from pickups to later deliveries and divided between trucks; each truck starts and ends empty at the same depot. The paired replay checks each truck’s load and timing as well as their combined station balances. The model allows simultaneous service without competition for a curb, driver or loading bay. [Paired route witnesses](paired-witnesses.zip) · [Daily vehicle counts](paired-shifts.csv) · [Two-truck replay](two_trucks.py) · [April 23 pair search](pair_search.py)
+
 ## How the lower and upper bounds work
 
 * A proposed schedule is a list of station IDs and signed integer quantities. The separate replay reads the passenger archive, reconstructs the daily imbalances, audits the load before and after every move, verifies return to the depot with zero load, and recomputes distance and time. The construction uses nearest eligible station choices, local order changes and additional search on close cases. A route that exceeds the deadline supplies an upper bound on optimal time.
@@ -34,11 +40,13 @@ For example, a projected 20-bike tour on April 29 moved 168 bikes in 73 stops ov
 
 ## Replay
 
-Download the passenger archive linked in the [original study](README.md). From this directory, run the following with Python, NetworkX and the two saved witness archives. Replaying existing witnesses checks integer inequalities and routes. Building new optimizer witnesses also uses NumPy, SciPy and threadpoolctl.
+Download the passenger archive linked in the [original study](README.md). From this directory, run the following with Python, NetworkX and the two saved witness archives. Replaying existing witnesses checks integer inequalities and routes. Building new optimizer witnesses also uses NumPy, SciPy and threadpoolctl. The [small-instance test](test_dispatch.py) checks both lower-bound families and the constructed tours against exhaustive search.
 
 ~~~sh
 python -I dispatch_audit.py /path/to/JC-202404.zip projected-witnesses.zip
 python -I dispatch_audit.py /path/to/JC-202404.zip street-witnesses.zip --street-matrix street_matrix.csv
+python -I two_trucks.py /path/to/JC-202404.zip street_matrix.csv street-witnesses.zip paired-witnesses.zip --capacity-floor paired-capacity-floor.json
+python -I fleet_capacity.py /path/to/JC-202404.zip street_matrix.csv fleet_capacity_witnesses.zip
 bash check-truck-lean.sh /path/to/pinned-mathlib-project
 ~~~
 

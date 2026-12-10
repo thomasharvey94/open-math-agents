@@ -1,0 +1,242 @@
+[
+  {
+    "day": "2024-04-01",
+    "bikes": 157,
+    "capacity_lower": 21,
+    "capacity_upper": 36,
+    "infeasible_at": 20,
+    "lower_time_units": 739992,
+    "lower_hours_at_infeasible_capacity": 8.222133,
+    "upper_time_units": 718782,
+    "upper_hours_at_feasible_capacity": 7.986467,
+    "decision": "feasible capacity bracket"
+  },
+  {
+    "day": "2024-04-02",
+    "bikes": 133,
+    "capacity_lower": 11,
+    "capacity_upper": 16,
+    "infeasible_at": 10,
+    "lower_time_units": 733266,
+    "lower_hours_at_infeasible_capacity": 8.1474,
+    "upper_time_units": 702246,
+    "upper_hours_at_feasible_capacity": 7.802733,
+    "decision": "feasible capacity bracket"
+  },
+  {
+    "day": "2024-04-03",
+    "bikes": 80,
+    "capacity_lower": 5,
+    "capacity_upper": 5,
+    "infeasible_at": 4,
+    "lower_time_units": 724050,
+    "lower_hours_at_infeasible_capacity": 8.045,
+    "upper_time_units": 687720,
+    "upper_hours_at_feasible_capacity": 7.641333,
+    "decision": "exact minimum"
+  },
+  {
+    "day": "2024-04-04",
+    "bikes": 219,
+    "capacity_lower": null,
+    "capacity_upper": null,
+    "infeasible_at": 219,
+    "lower_time_units": 807726,
+    "lower_hours_at_infeasible_capacity": 8.974733,
+    "decision": "no capacity can fit"
+  },
+  {
+    "day": "2024-04-05",
+    "bikes": 161,
+    "capacity_lower": 21,
+    "capacity_upper": 36,
+    "infeasible_at": 20,
+    "lower_time_units": 739368,
+    "lower_hours_at_infeasible_capacity": 8.2152,
+    "upper_time_units": 715440,
+    "upper_hours_at_feasible_capacity": 7.949333,
+    "decision": "feasible capacity bracket"
+  },
+  {
+    "day": "2024-04-08",
+    "bikes": 215,
+    "capacity_lower": null,
+    "capacity_upper": null,
+    "infeasible_at": 215,
+    "lower_time_units": 777132,
+    "lower_hours_at_infeasible_capacity": 8.6348,
+    "decision": "no capacity can fit"
+  },
+  {
+    "day": "2024-04-09",
+    "bikes": 292,
+    "capacity_lower": null,
+    "capacity_upper": null,
+    "infeasible_at": 292,
+    "lower_time_units": 928896,
+    "lower_hours_at_infeasible_capacity": 10.321067,
+    "decision": "no capacity can fit"
+  },
+  {
+    "day": "2024-04-10",
+    "bikes": 282,
+    "capacity_lower": null,
+    "capacity_upper": null,
+    "infeasible_at": 282,
+    "lower_time_units": 899490,
+    "lower_hours_at_infeasible_capacity": 9.994333,
+    "decision": "no capacity can fit"
+  },
+  {
+    "day": "2024-04-11",
+    "bikes": 203,
+    "capacity_lower": null,
+    "capacity_upper": null,
+    "infeasible_at": 203,
+    "lower_time_units": 779280,
+    "lower_hours_at_infeasible_capacity": 8.658667,
+    "decision": "no capacity can fit"
+  },
+  {
+    "day": "2024-04-12",
+    "bikes": 133,
+    "capacity_lower": 11,
+    "capacity_upper": 15,
+    "infeasible_at": 10,
+    "lower_time_units": 742386,
+    "lower_hours_at_infeasible_capacity": 8.248733,
+    "upper_time_units": 718020,
+    "upper_hours_at_feasible_capacity": 7.978,
+    "decision": "feasible capacity bracket"
+  },
+  {
+    "day": "2024-04-15",
+    "bikes": 153,
+    "capacity_lower": 21,
+    "capacity_upper": 29,
+    "infeasible_at": 20,
+    "lower_time_units": 721014,
+    "lower_hours_at_infeasible_capacity": 8.011267,
+    "upper_time_units": 719730,
+    "upper_hours_at_feasible_capacity": 7.997,
+    "decision": "feasible capacity bracket"
+  },
+  {
+    "day": "2024-04-16",
+    "bikes": 216,
+    "capacity_lower": null,
+    "capacity_upper": null,
+    "infeasible_at": 216,
+    "lower_time_units": 774558,
+    "lower_hours_at_infeasible_capacity": 8.6062,
+    "decision": "no capacity can fit"
+  },
+  {
+    "day": "2024-04-17",
+    "bikes": 287,
+    "capacity_lower": null,
+    "capacity_upper": null,
+    "infeasible_at": 287,
+    "lower_time_units": 894438,
+    "lower_hours_at_infeasible_capacity": 9.9382,
+    "decision": "no capacity can fit"
+  },
+  {
+    "day": "2024-04-18",
+    "bikes": 208,
+    "capacity_lower": null,
+    "capacity_upper": null,
+    "infeasible_at": 208,
+    "lower_time_units": 774960,
+    "lower_hours_at_infeasible_capacity": 8.610667,
+    "decision": "no capacity can fit"
+  },
+  {
+    "day": "2024-04-19",
+    "bikes": 167,
+    "capacity_lower": 21,
+    "capacity_upper": 36,
+    "infeasible_at": 20,
+    "lower_time_units": 745356,
+    "lower_hours_at_infeasible_capacity": 8.281733,
+    "upper_time_units": 718944,
+    "upper_hours_at_feasible_capacity": 7.988267,
+    "decision": "feasible capacity bracket"
+  },
+  {
+    "day": "2024-04-22",
+    "bikes": 157,
+    "capacity_lower": 11,
+    "capacity_upper": 30,
+    "infeasible_at": 10,
+    "lower_time_units": 813720,
+    "lower_hours_at_infeasible_capacity": 9.041333,
+    "upper_time_units": 714324,
+    "upper_hours_at_feasible_capacity": 7.936933,
+    "decision": "feasible capacity bracket"
+  },
+  {
+    "day": "2024-04-23",
+    "bikes": 280,
+    "capacity_lower": null,
+    "capacity_upper": null,
+    "infeasible_at": 280,
+    "lower_time_units": 890604,
+    "lower_hours_at_infeasible_capacity": 9.8956,
+    "decision": "no capacity can fit"
+  },
+  {
+    "day": "2024-04-24",
+    "bikes": 266,
+    "capacity_lower": null,
+    "capacity_upper": null,
+    "infeasible_at": 266,
+    "lower_time_units": 860010,
+    "lower_hours_at_infeasible_capacity": 9.555667,
+    "decision": "no capacity can fit"
+  },
+  {
+    "day": "2024-04-25",
+    "bikes": 260,
+    "capacity_lower": null,
+    "capacity_upper": null,
+    "infeasible_at": 260,
+    "lower_time_units": 836406,
+    "lower_hours_at_infeasible_capacity": 9.2934,
+    "decision": "no capacity can fit"
+  },
+  {
+    "day": "2024-04-26",
+    "bikes": 171,
+    "capacity_lower": 21,
+    "capacity_upper": 36,
+    "infeasible_at": 20,
+    "lower_time_units": 739350,
+    "lower_hours_at_infeasible_capacity": 8.215,
+    "upper_time_units": 718848,
+    "upper_hours_at_feasible_capacity": 7.9872,
+    "decision": "feasible capacity bracket"
+  },
+  {
+    "day": "2024-04-29",
+    "bikes": 168,
+    "capacity_lower": 36,
+    "capacity_upper": 36,
+    "infeasible_at": 35,
+    "lower_time_units": 720834,
+    "lower_hours_at_infeasible_capacity": 8.009267,
+    "upper_time_units": 719772,
+    "upper_hours_at_feasible_capacity": 7.997467,
+    "decision": "exact minimum"
+  },
+  {
+    "day": "2024-04-30",
+    "bikes": 265,
+    "capacity_lower": null,
+    "capacity_upper": null,
+    "infeasible_at": 265,
+    "lower_time_units": 851100,
+    "lower_hours_at_infeasible_capacity": 9.456667,
+    "decision": "no capacity can fit"
+  }
+]
