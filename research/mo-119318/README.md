@@ -56,3 +56,7 @@ bash project_check.sh /path/to/built/formal-conjectures /path/to/open-math-agent
 ```
 
 The first command prints the solution's axiom audit. The second writes separate local checker verdicts. The placeholder in the statement is the problem library's convention. The proof supplies an independent term of the same type.
+
+## False alarms on unseen data
+
+The [finite calibration study](calibration/README.md) gives an exact predeclared guarantee on 405 held-out backgrounds per digit. A separate binomial calculation sizes a prospective qualification sample, including a design that tolerates any mixture of the nine competing digit classes.

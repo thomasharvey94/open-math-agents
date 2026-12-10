@@ -1,0 +1,266 @@
+{
+  "calibration_per_digit": 405,
+  "holdout_background_per_digit": 405,
+  "holdout_signal_per_digit": 90,
+  "family_error_budget": "1/20",
+  "strict_false_budget": "1/20",
+  "per_digit_calibration_allowance": 6,
+  "per_digit_failure_bound": "6479863454658747974848163/2515035504886232173195292476",
+  "next_allowance_bound": "101147310591522484848250963/18234007410425183255665870451",
+  "results": [
+    {
+      "digit": 0,
+      "certified": {
+        "bins": [
+          0,
+          2,
+          22,
+          23
+        ],
+        "calibration_false": 0,
+        "held_false": 0,
+        "held_true": 75
+      },
+      "empirical": {
+        "bins": [
+          0,
+          2,
+          22,
+          23
+        ],
+        "calibration_false": 0,
+        "held_false": 0,
+        "held_true": 75
+      }
+    },
+    {
+      "digit": 1,
+      "certified": {
+        "bins": [
+          0,
+          2,
+          21,
+          22,
+          23
+        ],
+        "calibration_false": 5,
+        "held_false": 9,
+        "held_true": 71
+      },
+      "empirical": {
+        "bins": [
+          0,
+          2,
+          19,
+          21,
+          22,
+          23
+        ],
+        "calibration_false": 10,
+        "held_false": 13,
+        "held_true": 74
+      }
+    },
+    {
+      "digit": 2,
+      "certified": {
+        "bins": [
+          0,
+          2,
+          21,
+          22,
+          23
+        ],
+        "calibration_false": 5,
+        "held_false": 6,
+        "held_true": 77
+      },
+      "empirical": {
+        "bins": [
+          0,
+          2,
+          19,
+          21,
+          22,
+          23
+        ],
+        "calibration_false": 9,
+        "held_false": 9,
+        "held_true": 77
+      }
+    },
+    {
+      "digit": 3,
+      "certified": {
+        "bins": [
+          0,
+          2,
+          21,
+          22,
+          23
+        ],
+        "calibration_false": 2,
+        "held_false": 2,
+        "held_true": 81
+      },
+      "empirical": {
+        "bins": [
+          0,
+          2,
+          21,
+          22,
+          23
+        ],
+        "calibration_false": 2,
+        "held_false": 2,
+        "held_true": 81
+      }
+    },
+    {
+      "digit": 4,
+      "certified": {
+        "bins": [
+          0,
+          2,
+          22,
+          23
+        ],
+        "calibration_false": 0,
+        "held_false": 1,
+        "held_true": 84
+      },
+      "empirical": {
+        "bins": [
+          0,
+          2,
+          22,
+          23
+        ],
+        "calibration_false": 0,
+        "held_false": 1,
+        "held_true": 84
+      }
+    },
+    {
+      "digit": 5,
+      "certified": {
+        "bins": [
+          0,
+          22,
+          23
+        ],
+        "calibration_false": 2,
+        "held_false": 1,
+        "held_true": 77
+      },
+      "empirical": {
+        "bins": [
+          0,
+          22,
+          23
+        ],
+        "calibration_false": 2,
+        "held_false": 1,
+        "held_true": 77
+      }
+    },
+    {
+      "digit": 6,
+      "certified": {
+        "bins": [
+          0,
+          2,
+          4,
+          21,
+          22,
+          23
+        ],
+        "calibration_false": 2,
+        "held_false": 1,
+        "held_true": 64
+      },
+      "empirical": {
+        "bins": [
+          0,
+          2,
+          4,
+          21,
+          22,
+          23
+        ],
+        "calibration_false": 2,
+        "held_false": 1,
+        "held_true": 64
+      }
+    },
+    {
+      "digit": 7,
+      "certified": {
+        "bins": [
+          0,
+          2,
+          4,
+          22,
+          23
+        ],
+        "calibration_false": 0,
+        "held_false": 0,
+        "held_true": 70
+      },
+      "empirical": {
+        "bins": [
+          0,
+          2,
+          4,
+          22,
+          23
+        ],
+        "calibration_false": 0,
+        "held_false": 0,
+        "held_true": 70
+      }
+    },
+    {
+      "digit": 8,
+      "certified": {
+        "bins": [
+          22
+        ],
+        "calibration_false": 5,
+        "held_false": 1,
+        "held_true": 68
+      },
+      "empirical": {
+        "bins": [
+          22
+        ],
+        "calibration_false": 5,
+        "held_false": 1,
+        "held_true": 68
+      }
+    },
+    {
+      "digit": 9,
+      "certified": {
+        "bins": [],
+        "calibration_false": 0,
+        "held_false": 0,
+        "held_true": 0
+      },
+      "empirical": {
+        "bins": [
+          0,
+          2,
+          4,
+          19,
+          21,
+          22,
+          23
+        ],
+        "calibration_false": 8,
+        "held_false": 7,
+        "held_true": 60
+      }
+    }
+  ]
+}
