@@ -1,243 +1,143 @@
 import OMAStatements.S_mo_448123
 
-open Finset MeasureTheory ProbabilityTheory
-open scoped BigOperators NNReal ENNReal
+namespace ThermalDensity
+open MeasureTheory ProbabilityTheory Set OMA.S_mo_448123
+open scoped NNReal
 
-namespace OMA.S_mo_448123
+private lemma dir (x p q : ℝ) (hx : 0 < x) : direction x p q = p*q/2 := by
+  have hi : HasDerivAt (fun t : ℝ => x + t*(p*Real.sqrt x)) (p*Real.sqrt x) 0 := by
+    simpa using (((hasDerivAt_id' (0 : ℝ)).mul_const (p*Real.sqrt x)).const_add x)
+  have hn : x + (0 : ℝ)*(p*Real.sqrt x) ≠ 0 := by simpa using hx.ne'
+  have hh := (hi.sqrt hn).const_mul q
+  unfold direction
+  rw [hh.deriv]
+  simp only [zero_mul,add_zero]
+  field_simp [(Real.sqrt_pos.mpr hx).ne']
 
-theorem local_directional {n m : ℕ} (A : NoiseMap n m) (x : State n)
-    (hx : ∀ i, 0 < x i) (e f : Fin m) (i : Fin n) :
-    HasDerivAt (fun t : ℝ => localField A (fun j => x j + t * localField A x f j) e i)
-      (localMixed A e f i) 0 := by
-  have hlin : HasDerivAt (fun t : ℝ => x i + t * localField A x f i)
-      (localField A x f i) 0 := by
-    simpa using (((hasDerivAt_id (0 : ℝ)).mul_const (localField A x f i)).const_add (x i))
-  have hs : x i + (0 : ℝ) * localField A x f i ≠ 0 := by simpa using (hx i).ne'
-  have h := ((Real.hasDerivAt_sqrt hs).comp 0 hlin).const_mul (A i e)
-  have hsqrt : Real.sqrt (x i) ≠ 0 := (Real.sqrt_pos.2 (hx i)).ne'
-  convert h using 1 <;> try rfl
-  dsimp [localMixed, localField]
-  simp only [zero_mul, add_zero]
-  field_simp [hsqrt]
+private lemma correct {n : ℕ} (b dw : Fin n → ℝ) (x h : ℝ) (hx : 0 < x) :
+    correction x h b dw = ((drive b dw)^2-h*rate b)/4 := by
+  have term (j k : Fin n) : direction x (b j) (b k) * (dw j*dw k - if j=k then h else 0) =
+      ((b j*dw j)*(b k*dw k) - (if k=j then h*(b j)^2 else 0))/2 := by
+    rw [dir _ _ _ hx]
+    by_cases e : k=j
+    · subst k; simp only [if_true]; ring
+    · simp [e,Ne.symm e]; ring
+  have inner (j : Fin n) :
+      (∑ k, direction x (b j) (b k) * (dw j*dw k - if j=k then h else 0)) =
+        ((b j*dw j)*drive b dw-h*(b j)^2)/2 := by
+    simp_rw [term]
+    rw [← Finset.sum_div,Finset.sum_sub_distrib,← Finset.mul_sum]
+    simp [drive]
+  unfold correction
+  simp_rw [inner]
+  rw [← Finset.sum_div,Finset.sum_sub_distrib,← Finset.sum_mul,← Finset.mul_sum]
+  unfold drive rate
+  ring
 
-private theorem sum_centered_products {m : ℕ} (a z : State m) (dt : ℝ) :
-    (∑ e, ∑ f, (a e * a f) * (z e * z f - if e = f then dt else 0)) =
-      (∑ e, a e * z e) ^ 2 - dt * ∑ e, a e * a e := by
-  simp only [mul_sub, Finset.sum_sub_distrib]
-  congr 1
-  · rw [pow_two, Finset.sum_mul]
+private lemma drift {n : ℕ} (b : Fin n → ℝ) (x a : ℝ) (hx : 0 < x) :
+    stratonovichDrift x a b = a-rate b/4 := by
+  unfold stratonovichDrift rate
+  simp_rw [dir _ _ _ hx, ← sq]
+  rw [← Finset.sum_div]
+  ring
+
+private lemma gaussianDrive {n : ℕ} (b : Fin n → ℝ) (h : ℝ) (hh : 0 < h) :
+    (stdGaussian (EuclideanSpace ℝ (Fin n))).map (fun z => drive b (fun j => Real.sqrt h*z j)) =
+      gaussianReal 0 (h*rate b).toNNReal := by
+  let v : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 (fun j => Real.sqrt h*b j)
+  let L := innerSL ℝ v
+  have hl : (fun z : EuclideanSpace ℝ (Fin n) => drive b (fun j => Real.sqrt h*z j)) = L := by
+    funext z
+    simp only [drive,L,innerSL_apply_apply,PiLp.inner_apply,Real.inner_apply,v]
     apply Finset.sum_congr rfl
-    intro e he
+    intro j hj
+    change b j*(Real.sqrt h*z j) = Real.sqrt h*b j*z j
+    ring
+  have hv : ‖L‖^2 = h*rate b := by
+    rw [innerSL_apply_norm, EuclideanSpace.real_norm_sq_eq]
+    unfold rate
     rw [Finset.mul_sum]
     apply Finset.sum_congr rfl
-    intro f hf
-    ring
-  · rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro e he
-    rw [show (∑ f, (a e * a f) * (if e = f then dt else 0)) = a e * a e * dt by
-      simp_rw [mul_ite, mul_zero, eq_comm (a := e)]
-      simp]
-    ring
+    intro j hj
+    change (Real.sqrt h*b j)^2 = h * b j^2
+    rw [mul_pow,Real.sq_sqrt hh.le]
+  rw [hl,IsGaussian.map_eq_gaussianReal,integral_strongDual_stdGaussian,variance_dual_stdGaussian,hv]
 
-theorem local_milstein_formula {n m : ℕ} (A : NoiseMap n m) (dt : ℝ)
-    (z : State m) (i : Fin n) :
-    localMilstein A dt z i = (driverStep A z i ^ 2 - dt * driverCov A i i) / 4 := by
-  unfold localMilstein localMixed driverStep driverCov
-  simp_rw [div_mul_eq_mul_div, ← Finset.sum_div]
-  rw [sum_centered_products]
-  ring
+private lemma centered (h q : ℝ) (hh : 0 ≤ h) (hq : 0 ≤ q) :
+    (∫ r, (r^2-h*q)/4 ∂gaussianReal 0 (h*q).toNNReal) = 0 ∧
+    (∫ r, (r^2-h)/2 ∂gaussianReal 0 (h*q).toNNReal) = h*(q-1)/2 := by
+  let v := (h*q).toNNReal
+  let P := gaussianReal 0 v
+  have hs : (∫ r : ℝ, r^2 ∂P) = h*q := by
+    have he := variance_fun_id_gaussianReal (μ := 0) (v := v)
+    rw [variance_eq_integral measurable_id'.aemeasurable] at he
+    simpa [P,v,Real.coe_toNNReal _ (mul_nonneg hh hq)] using he
+  have hi : Integrable (fun r : ℝ => r^2) P :=
+    (memLp_id_gaussianReal' (μ := 0) (v := v) 2 (by norm_num)).integrable_sq
+  have mean (b c : ℝ) : (∫ r : ℝ, (r^2-b)/c ∂P) = (h*q-b)/c := by
+    rw [integral_div,integral_sub hi (integrable_const _),hs]
+    simp [P]
+  exact ⟨(mean _ _).trans (by ring),(mean _ _).trans (by ring)⟩
 
-theorem local_stratonovich_shift {n m : ℕ} (A : NoiseMap n m) (i : Fin n) :
-    (∑ e, localMixed A e e i) / 2 = driverCov A i i / 4 := by
-  simp only [localMixed, Finset.sum_div, driverCov]
-  ring
-
-theorem pointwise_square_identity (x r s : ℝ) (hx : 0 ≤ x) :
-    x + Real.sqrt x * r + (r ^ 2 - s) / 4 = (Real.sqrt x + r / 2) ^ 2 - s / 4 := by
-  nlinarith [Real.sq_sqrt hx]
-
-theorem raw_covariance_symmetry {n m : ℕ} (A : NoiseMap n m) (x : State n)
-    (i j : Fin n) :
-    x i * driverCov A i j = x j * driverCov A j i ↔
-      (x i - x j) * driverCov A i j = 0 := by
-  have hs : driverCov A j i = driverCov A i j := by
-    unfold driverCov
-    apply Finset.sum_congr rfl
-    intro e _
-    exact mul_comm _ _
-  rw [hs, sub_mul, sub_eq_zero]
-
-theorem incidence_sum {n m : ℕ} (tail head : Fin m → Fin n) (e : Fin m) :
-    (∑ i, incidence tail head i e) = 0 := by
-  simp [incidence, Finset.sum_sub_distrib]
-
-theorem face_directional {n m : ℕ} (tail head : Fin m → Fin n) (w : State m)
-    (x : State n) (e f : Fin m) (i : Fin n) (he : 0 < faceVariance tail head w x e) :
-    HasDerivAt
-      (fun t : ℝ => faceField tail head w (fun j => x j + t * faceField tail head w x f j) e i)
-      (faceMixed tail head w x e f i) 0 := by
-  have hlin (j : Fin n) : HasDerivAt (fun t : ℝ => x j + t * faceField tail head w x f j)
-      (faceField tail head w x f j) 0 := by
-    simpa using (((hasDerivAt_id (0 : ℝ)).mul_const (faceField tail head w x f j)).const_add (x j))
-  have hlin' := ((hlin (tail e)).add (hlin (head e))).const_mul (w e)
-  have hne : w e * ((x (tail e) + (0 : ℝ) * faceField tail head w x f (tail e)) +
-      (x (head e) + (0 : ℝ) * faceField tail head w x f (head e))) ≠ 0 := by
-    simpa [faceVariance] using he.ne'
-  have h := ((Real.hasDerivAt_sqrt hne).comp 0 hlin').const_mul (incidence tail head i e)
-  convert h using 1 <;> try rfl
-  dsimp [faceMixed, faceVariance]
-  simp only [zero_mul, add_zero, div_eq_mul_inv, one_mul]
-  ring
-
-theorem face_mixed_diagonal {n m : ℕ} (tail head : Fin m → Fin n) (w : State m)
-    (x : State n) (e : Fin m) (i : Fin n) : faceMixed tail head w x e e i = 0 := by
-  have h : faceField tail head w x e (tail e) + faceField tail head w x e (head e) = 0 := by
-    by_cases hsame : tail e = head e
-    · simp [faceField, incidence, hsame]
-    · simp [faceField, incidence, hsame, Ne.symm hsame]
-  simp [faceMixed, h]
-
-theorem face_step_conserves {n m : ℕ} (tail head : Fin m → Fin n) (w : State m)
-    (x : State n) (z : State m) : (∑ i, faceStep tail head w x z i) = 0 := by
-  unfold faceStep
-  rw [Finset.sum_comm]
-  apply Finset.sum_eq_zero
-  intro e _
-  simp only [faceField, ← Finset.sum_mul, incidence_sum, zero_mul]
-
-theorem face_second_order_conserves {n m : ℕ} (tail head : Fin m → Fin n) (w : State m)
-    (x : State n) (J : Fin m → Fin m → ℝ) : (∑ i, faceSecondOrder tail head w x J i) = 0 := by
-  unfold faceSecondOrder
-  rw [Finset.sum_comm]
-  apply Finset.sum_eq_zero
-  intro e _
-  rw [Finset.sum_comm]
-  apply Finset.sum_eq_zero
-  intro f _
-  simp only [faceMixed, ← Finset.sum_mul, incidence_sum, zero_mul]
-
-theorem face_stratonovich_shift {n m : ℕ} (tail head : Fin m → Fin n) (w : State m)
-    (x : State n) (i : Fin n) : (∑ e, faceMixed tail head w x e e i) / 2 = 0 := by
-  simp [face_mixed_diagonal]
-
-private theorem mean_linear {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    {m : ℕ} (a : State m) (Z : Fin m → Ω → ℝ)
-    (hZ : ∀ e, Integrable (Z e) μ) (hm : ∀ e, ∫ ω, Z e ω ∂μ = 0) :
-    (∫ ω, (∑ e, a e * Z e ω) ∂μ) = 0 := by
-  rw [integral_finsetSum _ (fun e _ => (hZ e).const_mul (a e))]
-  simp only [integral_const_mul, hm, mul_zero, Finset.sum_const_zero]
-
-private theorem second_moment_linear {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    {m : ℕ} (a b : State m) (Z : Fin m → Ω → ℝ) (dt : ℝ)
-    (hI : ∀ e f, Integrable (fun ω => Z e ω * Z f ω) μ)
-    (hCov : ∀ e f, ∫ ω, Z e ω * Z f ω ∂μ = if e = f then dt else 0) :
-    (∫ ω, (∑ e, a e * Z e ω) * (∑ f, b f * Z f ω) ∂μ) = dt * ∑ e, a e * b e := by
-  have hTerm (e f) : Integrable (fun ω => (a e * b f) * (Z e ω * Z f ω)) μ :=
-    (hI e f).const_mul (a e * b f)
-  simp_rw [Finset.sum_mul, Finset.mul_sum,
-    show ∀ e f ω, (a e * Z e ω) * (b f * Z f ω) = (a e * b f) * (Z e ω * Z f ω) from
-      fun e f ω => by ring]
-  rw [integral_finsetSum _ (fun e _ => integrable_finsetSum _ (fun f _ => hTerm e f))]
-  apply Finset.sum_congr rfl
-  intro e _
-  rw [integral_finsetSum _ (fun f _ => hTerm e f)]
-  simp_rw [integral_const_mul, hCov, mul_ite, mul_zero, eq_comm (a := e)]
-  simp [mul_comm]
-
-theorem local_moments {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {n m : ℕ}
-    (A : NoiseMap n m) (x : State n) (Z : Fin m → Ω → ℝ) (dt : ℝ)
-    (hZ : ∀ e, Integrable (Z e) μ) (hI : ∀ e f, Integrable (fun ω => Z e ω * Z f ω) μ)
-    (hm : ∀ e, ∫ ω, Z e ω ∂μ = 0)
-    (hCov : ∀ e f, ∫ ω, Z e ω * Z f ω ∂μ = if e = f then dt else 0) :
-    (∀ i, ∫ ω, Real.sqrt (x i) * driverStep A (fun e => Z e ω) i ∂μ = 0) ∧
-      (∀ i j, ∫ ω, (Real.sqrt (x i) * driverStep A (fun e => Z e ω) i) *
-          (Real.sqrt (x j) * driverStep A (fun e => Z e ω) j) ∂μ =
-        (dt * driverCov A i j) * Real.sqrt (x i) * Real.sqrt (x j)) := by
+private lemma negative (x a h q : ℝ) (hx : 0 < x) (hh : 0 < h) (hq : 0 < q) :
+    0 < gaussianReal 0 (h*q).toNNReal {r | fullStep x a h q r < 0} ↔ a < q/4 := by
+  have completed (r : ℝ) : fullStep x a h q r = (Real.sqrt x+r/2)^2+h*(a-q/4) := by
+    unfold fullStep
+    nlinarith only [Real.sq_sqrt hx.le]
   constructor
-  · intro i
-    unfold driverStep
-    rw [integral_const_mul, mean_linear (A i) Z hZ hm, mul_zero]
-  · intro i j
-    unfold driverStep
-    simp_rw [show ∀ a b c d : ℝ, (a * c) * (b * d) = (a * b) * (c * d) from
-      fun a b c d => by ring]
-    rw [integral_const_mul, second_moment_linear (A i) (A j) Z dt hI hCov]
-    unfold driverCov
-    ring
+  · contrapose!
+    intro ha
+    have he : {r | fullStep x a h q r < 0} = ∅ := by
+      apply Set.eq_empty_iff_forall_notMem.mpr
+      intro r
+      change ¬ fullStep x a h q r < 0
+      rw [completed]
+      exact not_lt.mpr (add_nonneg (sq_nonneg _) (mul_nonneg hh.le (sub_nonneg.mpr ha)))
+    simp [he]
+  · intro ha
+    have hne : {r | fullStep x a h q r < 0}.Nonempty := by
+      refine ⟨-2*Real.sqrt x,?_⟩
+      change fullStep x a h q (-2*Real.sqrt x) < 0
+      rw [completed,show Real.sqrt x+(-2*Real.sqrt x)/2 = 0 by ring]
+      simpa using mul_neg_of_pos_of_neg hh (sub_neg.mpr ha)
+    have hop : IsOpen {r | fullStep x a h q r < 0} :=
+      isOpen_lt (by unfold fullStep; fun_prop) continuous_const
+    have hv : (h*q).toNNReal ≠ 0 := (Real.toNNReal_pos.mpr (mul_pos hh hq)).ne'
+    exact pos_iff_ne_zero.mpr fun hz =>
+      (hop.measure_pos volume hne).ne' (gaussianReal_absolutelyContinuous' 0 hv hz)
 
-theorem face_moments {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {n m : ℕ}
-    (tail head : Fin m → Fin n) (w : State m) (x : State n) (Z : Fin m → Ω → ℝ) (dt : ℝ)
-    (hV : ∀ e, 0 ≤ faceVariance tail head w x e) (hZ : ∀ e, Integrable (Z e) μ)
-    (hI : ∀ e f, Integrable (fun ω => Z e ω * Z f ω) μ)
-    (hm : ∀ e, ∫ ω, Z e ω ∂μ = 0)
-    (hCov : ∀ e f, ∫ ω, Z e ω * Z f ω ∂μ = if e = f then dt else 0) :
-    (∀ i, ∫ ω, faceStep tail head w x (fun e => Z e ω) i ∂μ = 0) ∧
-      (∀ i j, ∫ ω, faceStep tail head w x (fun e => Z e ω) i *
-          faceStep tail head w x (fun e => Z e ω) j ∂μ = dt * faceCov tail head w x i j) := by
-  constructor
-  · intro i
-    exact mean_linear (fun e => faceField tail head w x e i) Z hZ hm
-  · intro i j
-    unfold faceStep
-    let a : State m := fun e => faceField tail head w x e i
-    let b : State m := fun e => faceField tail head w x e j
-    rw [second_moment_linear a b Z dt hI hCov]
-    congr 1
-    unfold faceCov
-    apply Finset.sum_congr rfl
-    intro e _
-    dsimp [a, b, faceField]
-    rw [show ∀ a b r : ℝ, a * r * (b * r) = a * b * r ^ 2 from fun a b r => by ring,
-      Real.sq_sqrt (hV e)]
+end ThermalDensity
 
-theorem adjacent_faces_do_not_commute :
-    faceMixed (fun e : Fin 2 => e.castSucc) (fun e => e.succ) (fun _ => 1) (fun _ => 1/2)
-        0 1 0 ≠
-      faceMixed (fun e : Fin 2 => e.castSucc) (fun e => e.succ) (fun _ => 1) (fun _ => 1/2)
-        1 0 0 := by
-  norm_num [faceMixed, faceField, faceVariance, incidence, Fin.ext_iff]
+open MeasureTheory ProbabilityTheory Set OMA.S_mo_448123 ThermalDensity
 
-theorem single_face_step (u v z : ℝ) :
-    faceStep (fun _ : Fin 1 => (0 : Fin 2)) (fun _ => 1) (fun _ => 1)
-      (![u, v] : State 2) (fun _ => z) 0 = -Real.sqrt (u + v) * z := by
-  simp [faceStep, faceField, faceVariance, incidence]
-
-theorem single_face_negative_probability (u v drift : ℝ) (hu : 0 < u) (hv : 0 < v)
-    (dt : ℝ≥0) (hdt : dt ≠ 0) :
-    0 < gaussianReal 0 dt {z | u + drift +
-      faceStep (fun _ : Fin 1 => (0 : Fin 2)) (fun _ => 1) (fun _ => 1)
-        (![u, v] : State 2) (fun _ => z) 0 < 0} := by
-  have hroot : 0 < Real.sqrt (u + v) := Real.sqrt_pos.2 (add_pos hu hv)
-  have hset : {z | u + drift + faceStep (fun _ : Fin 1 => (0 : Fin 2))
-      (fun _ => 1) (fun _ => 1) (![u, v] : State 2) (fun _ => z) 0 < 0} =
-      Set.Ioi ((u + drift) / Real.sqrt (u + v)) := by
-    ext z
-    simp only [Set.mem_ofPred_eq, Set.mem_Ioi, single_face_step, div_lt_iff₀ hroot, neg_mul]
-    constructor <;> intro h <;> nlinarith
-  rw [hset]
-  apply pos_iff_ne_zero.2
-  intro heq
-  have hnull := (gaussianReal_absolutelyContinuous' 0 hdt) heq
-  rw [Real.volume_Ioi] at hnull
-  exact ENNReal.top_ne_zero hnull
-
-private theorem solution_impl : type_of% @main := by
-  refine ⟨?_, pointwise_square_identity, ?_, ?_, ?_, adjacent_faces_do_not_commute,
-    single_face_negative_probability⟩
-  · intro n m A x hx
-    refine ⟨fun e f i => ⟨local_directional A x hx e f i, ?_⟩,
-      local_milstein_formula A, local_stratonovich_shift A, raw_covariance_symmetry A x⟩
-    rw [localMixed, localMixed, mul_comm (A i e)]
-  · intro Ω _ μ n m A x Z dt hZ hI hm hCov
-    exact local_moments A x Z dt hZ hI hm hCov
-  · intro n m tail head w x
-    exact ⟨face_directional tail head w x, face_stratonovich_shift tail head w x,
-      face_step_conserves tail head w x, face_second_order_conserves tail head w x⟩
-  · intro Ω _ μ n m tail head w x Z dt hV hZ hI hm hCov
-    exact face_moments tail head w x Z dt hV hZ hI hm hCov
-
-end OMA.S_mo_448123
-
-theorem OMA.solution : type_of% @OMA.S_mo_448123.main :=
-  OMA.S_mo_448123.solution_impl
+theorem OMA.solution : type_of% @OMA.S_mo_448123.main := by
+  refine ⟨?_,?_,gaussianDrive,centered,negative,?_,?_⟩
+  · intro x p q hx
+    exact ⟨dir _ _ _ hx,by rw [dir _ _ _ hx, dir _ _ _ hx,mul_comm]⟩
+  · intro n b dw x h a hx
+    refine ⟨correct b dw x h hx,drift b x a hx,?_⟩
+    rw [correct b dw x h hx]
+    nlinarith only [Real.sq_sqrt hx.le]
+  · intro n K ρ hsym
+    constructor
+    · intro h i j hij
+      exact mul_right_cancel₀ hij (by simpa only [← hsym i j] using h i j)
+    · intro h i j
+      by_cases e : K i j = 0
+      · simp [← hsym i j,e]
+      · rw [← hsym i j,h i j e]
+  · intro n m D v hv hD
+    constructor
+    · intro z
+      unfold flux
+      rw [Finset.sum_comm]
+      apply Finset.sum_eq_zero
+      intro e he
+      rw [← Finset.sum_mul,← Finset.sum_mul,hD,zero_mul,zero_mul]
+    · intro u w
+      apply Finset.sum_congr rfl
+      intro e he
+      rw [← Finset.sum_mul,← Finset.sum_mul]
+      calc
+        _ = (Real.sqrt (v e))^2*(∑ i, u i*D i e)*(∑ i, w i*D i e) := by ring
+        _ = _ := by rw [Real.sq_sqrt (hv e)]

@@ -1,115 +1,74 @@
 import Mathlib
 
 /-!
-Milstein and Itô–Stratonovich corrections for two finite-dimensional noise
-models.
+# Milstein correction for a spatially colored square-root noise
+
 Source: https://mathoverflow.net/questions/448123
 Credit: @thomasharvey94
+
+After spatial discretization let B multiply independent Brownian drivers. In
+the proposed cellwise approximation the kth diffusion column at cell i is
+Bᵢₖ √ρᵢ. Each cell's derivative uses only its own state, so b below is its
+row of B. The commutative Milstein rule and the Itô-to-Stratonovich drift
+conversion are expressed via actual derivatives, evaluated at positive cell
+density. The exact one-step probability test concerns frozen drift and this
+cellwise approximation. The last two clauses treat the different model in
+which random fluxes live on faces and enter cells through a divergence D.
+
+Standard rules: Kloeden and Platen, Numerical Solution of Stochastic
+Differential Equations (1992), chapter 10, doi:10.1007/978-3-662-12616-5.
+Finite-volume context: Donev et al. (2010), arXiv:0906.2425.
 -/
 
-open Finset MeasureTheory ProbabilityTheory
-open scoped BigOperators NNReal ENNReal
-
 namespace OMA.S_mo_448123
+open MeasureTheory ProbabilityTheory
+open scoped NNReal
 
-abbrev State (n : ℕ) := Fin n → ℝ
-abbrev NoiseMap (n m : ℕ) := Fin n → Fin m → ℝ
+noncomputable def direction (x p q : ℝ) : ℝ :=
+  deriv (fun t : ℝ => q * Real.sqrt (x + t * (p * Real.sqrt x))) 0
 
-/-- The site's proposed pointwise scaling of a correlated additive driver. -/
-noncomputable def localField {n m : ℕ} (A : NoiseMap n m) (x : State n)
-    (e : Fin m) (i : Fin n) : ℝ := A i e * Real.sqrt (x i)
+noncomputable def rate {n : ℕ} (b : Fin n → ℝ) : ℝ := ∑ j, b j^2
 
-noncomputable def driverCov {n m : ℕ} (A : NoiseMap n m) (i j : Fin n) : ℝ :=
-  ∑ e, A i e * A j e
+noncomputable def drive {n : ℕ} (b dw : Fin n → ℝ) : ℝ := ∑ j, b j * dw j
 
-noncomputable def driverStep {n m : ℕ} (A : NoiseMap n m) (z : State m)
-    (i : Fin n) : ℝ := ∑ e, A i e * z e
+noncomputable def correction {n : ℕ} (x h : ℝ) (b dw : Fin n → ℝ) : ℝ :=
+  (∑ j, ∑ k, direction x (b j) (b k) *
+    (dw j*dw k - if j=k then h else 0)) / 2
 
-noncomputable def localMixed {n m : ℕ} (A : NoiseMap n m) (e f : Fin m)
-    (i : Fin n) : ℝ := A i e * A i f / 2
+noncomputable def stratonovichDrift {n : ℕ} (x a : ℝ) (b : Fin n → ℝ) : ℝ :=
+  a - (∑ j, direction x (b j) (b j)) / 2
 
-/-- The symmetric second-order increment, valid for commuting fields. -/
-noncomputable def localMilstein {n m : ℕ} (A : NoiseMap n m) (dt : ℝ)
-    (z : State m) (i : Fin n) : ℝ :=
-  (∑ e, ∑ f, localMixed A e f i * (z e * z f - if e = f then dt else 0)) / 2
+noncomputable def fullStep (x a h q r : ℝ) : ℝ :=
+  x+h*a+Real.sqrt x*r+(r^2-h*q)/4
 
-/-- Positive values enter the head cell and leave the tail cell. -/
-def incidence {n m : ℕ} (tail head : Fin m → Fin n) (i : Fin n) (e : Fin m) : ℝ :=
-  (if i = head e then 1 else 0) - (if i = tail e then 1 else 0)
+noncomputable def flux {n m : ℕ} (D : Matrix (Fin n) (Fin m) ℝ)
+    (v z : Fin m → ℝ) (i : Fin n) : ℝ := ∑ e, D i e * Real.sqrt (v e) * z e
 
-/-- The face variance is twice the arithmetic mean times the face weight. -/
-def faceVariance {n m : ℕ} (tail head : Fin m → Fin n) (w : State m)
-    (x : State n) (e : Fin m) : ℝ := w e * (x (tail e) + x (head e))
-
-noncomputable def faceField {n m : ℕ} (tail head : Fin m → Fin n) (w : State m)
-    (x : State n) (e : Fin m) (i : Fin n) : ℝ :=
-  incidence tail head i e * Real.sqrt (faceVariance tail head w x e)
-
-noncomputable def faceMixed {n m : ℕ} (tail head : Fin m → Fin n) (w : State m)
-    (x : State n) (e f : Fin m) (i : Fin n) : ℝ :=
-  incidence tail head i e * (w e / (2 * Real.sqrt (faceVariance tail head w x e))) *
-    (faceField tail head w x f (tail e) + faceField tail head w x f (head e))
-
-noncomputable def faceCov {n m : ℕ} (tail head : Fin m → Fin n) (w : State m)
-    (x : State n) (i j : Fin n) : ℝ :=
-  ∑ e, incidence tail head i e * incidence tail head j e * faceVariance tail head w x e
-
-noncomputable def faceStep {n m : ℕ} (tail head : Fin m → Fin n) (w : State m)
-    (x : State n) (z : State m) (i : Fin n) : ℝ :=
-  ∑ e, faceField tail head w x e i * z e
-
-noncomputable def faceSecondOrder {n m : ℕ} (tail head : Fin m → Fin n) (w : State m)
-    (x : State n) (J : Fin m → Fin m → ℝ) (i : Fin n) : ℝ :=
-  ∑ e, ∑ f, faceMixed tail head w x e f i * J f e
-
-/-- The pointwise correlated approximation has a centered, diagonal-variance
-Milstein term. The conservative finite-volume version has zero Stratonovich
-drift shift, with ordered cross-face terms in general. Positive initial density
-alone gives no positivity guarantee for a Gaussian timestep. -/
 theorem main :
-    (∀ (n m : ℕ) (A : NoiseMap n m) (x : State n), (∀ i, 0 < x i) →
-      (∀ e f i, HasDerivAt
-        (fun t : ℝ => localField A (fun j => x j + t * localField A x f j) e i)
-        (localMixed A e f i) 0 ∧ localMixed A e f i = localMixed A f e i) ∧
-      (∀ dt z i, localMilstein A dt z i = (driverStep A z i ^ 2 - dt * driverCov A i i) / 4) ∧
-      (∀ i, (∑ e, localMixed A e e i) / 2 = driverCov A i i / 4) ∧
-      (∀ i j, x i * driverCov A i j = x j * driverCov A j i ↔
-        (x i - x j) * driverCov A i j = 0)) ∧
-    (∀ (x r s : ℝ), 0 ≤ x →
-      x + Real.sqrt x * r + (r ^ 2 - s) / 4 = (Real.sqrt x + r / 2) ^ 2 - s / 4) ∧
-    (∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) (n m : ℕ)
-      (A : NoiseMap n m) (x : State n) (Z : Fin m → Ω → ℝ) (dt : ℝ),
-      (∀ e, Integrable (Z e) μ) →
-      (∀ e f, Integrable (fun ω => Z e ω * Z f ω) μ) →
-      (∀ e, ∫ ω, Z e ω ∂μ = 0) →
-      (∀ e f, ∫ ω, Z e ω * Z f ω ∂μ = if e = f then dt else 0) →
-        (∀ i, ∫ ω, Real.sqrt (x i) * driverStep A (fun e => Z e ω) i ∂μ = 0) ∧
-        (∀ i j, ∫ ω, (Real.sqrt (x i) * driverStep A (fun e => Z e ω) i) *
-            (Real.sqrt (x j) * driverStep A (fun e => Z e ω) j) ∂μ =
-          (dt * driverCov A i j) * Real.sqrt (x i) * Real.sqrt (x j))) ∧
-    (∀ (n m : ℕ) (tail head : Fin m → Fin n) (w : State m) (x : State n),
-      (∀ e f i, 0 < faceVariance tail head w x e → HasDerivAt
-        (fun t : ℝ => faceField tail head w (fun j => x j + t * faceField tail head w x f j) e i)
-        (faceMixed tail head w x e f i) 0) ∧
-      (∀ i, (∑ e, faceMixed tail head w x e e i) / 2 = 0) ∧
-      (∀ z, (∑ i, faceStep tail head w x z i) = 0) ∧
-      (∀ J, (∑ i, faceSecondOrder tail head w x J i) = 0)) ∧
-    (∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) (n m : ℕ)
-      (tail head : Fin m → Fin n) (w : State m) (x : State n) (Z : Fin m → Ω → ℝ) (dt : ℝ),
-      (∀ e, 0 ≤ faceVariance tail head w x e) → (∀ e, Integrable (Z e) μ) →
-      (∀ e f, Integrable (fun ω => Z e ω * Z f ω) μ) →
-      (∀ e, ∫ ω, Z e ω ∂μ = 0) →
-      (∀ e f, ∫ ω, Z e ω * Z f ω ∂μ = if e = f then dt else 0) →
-        (∀ i, ∫ ω, faceStep tail head w x (fun e => Z e ω) i ∂μ = 0) ∧
-        (∀ i j, ∫ ω, faceStep tail head w x (fun e => Z e ω) i *
-            faceStep tail head w x (fun e => Z e ω) j ∂μ = dt * faceCov tail head w x i j)) ∧
-    (faceMixed (fun e : Fin 2 => e.castSucc) (fun e => e.succ) (fun _ => 1) (fun _ => 1/2)
-        0 1 0 ≠
-      faceMixed (fun e : Fin 2 => e.castSucc) (fun e => e.succ) (fun _ => 1) (fun _ => 1/2)
-        1 0 0) ∧
-    (∀ (u v drift : ℝ), 0 < u → 0 < v → ∀ (dt : ℝ≥0), dt ≠ 0 →
-      0 < gaussianReal 0 dt {z | u + drift +
-        faceStep (fun _ : Fin 1 => (0 : Fin 2)) (fun _ => 1) (fun _ => 1)
-          (![u, v] : State 2) (fun _ => z) 0 < 0}) := by sorry
+    (∀ x p q : ℝ, 0 < x → direction x p q = p*q/2 ∧ direction x p q = direction x q p) ∧
+    (∀ {n : ℕ} (b dw : Fin n → ℝ) (x h a : ℝ), 0 < x →
+      correction x h b dw = ((drive b dw)^2-h*rate b)/4 ∧
+      stratonovichDrift x a b = a-rate b/4 ∧
+      x+h*a+Real.sqrt x*drive b dw+correction x h b dw =
+        (Real.sqrt x+drive b dw/2)^2+h*(a-rate b/4)) ∧
+    (∀ {n : ℕ} (b : Fin n → ℝ) (h : ℝ), 0 < h →
+      (stdGaussian (EuclideanSpace ℝ (Fin n))).map
+        (fun z => drive b (fun j => Real.sqrt h*z j)) =
+        gaussianReal 0 (h*rate b).toNNReal) ∧
+    (∀ (h q : ℝ), 0 ≤ h → 0 ≤ q →
+      (∫ r, (r^2-h*q)/4 ∂gaussianReal 0 (h*q).toNNReal) = 0 ∧
+      (∫ r, (r^2-h)/2 ∂gaussianReal 0 (h*q).toNNReal) = h*(q-1)/2) ∧
+    (∀ (x a h q : ℝ), 0 < x → 0 < h → 0 < q →
+      (0 < gaussianReal 0 (h*q).toNNReal {r | fullStep x a h q r < 0} ↔ a < q/4)) ∧
+    (∀ {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ) (ρ : Fin n → ℝ),
+      (∀ i j, K i j = K j i) →
+      ((∀ i j, ρ i*K i j = ρ j*K j i) ↔ ∀ i j, K i j ≠ 0 → ρ i = ρ j)) ∧
+    ∀ {n m : ℕ} (D : Matrix (Fin n) (Fin m) ℝ) (v : Fin m → ℝ),
+      (∀ e, 0 ≤ v e) → (∀ e, ∑ i, D i e = 0) →
+      (∀ z, ∑ i, flux D v z i = 0) ∧
+      ∀ u w : Fin n → ℝ,
+        (∑ e, (∑ i, u i*D i e*Real.sqrt (v e))*(∑ i, w i*D i e*Real.sqrt (v e))) =
+          ∑ e, v e*(∑ i, u i*D i e)*(∑ i, w i*D i e) := by
+  sorry
 
 end OMA.S_mo_448123
