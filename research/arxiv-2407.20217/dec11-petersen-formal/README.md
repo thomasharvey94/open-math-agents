@@ -4,6 +4,8 @@ The [computer-assisted proof of the full conjecture](../dec11-reliability-result
 
 | Component | Formal result |
 |---|---|
+| [Choosing which bridge to reroute](bridge-design.md) | Single moves and shared routes with exact gains under independent or correlated outages. Includes an exact planner and tests. |
+| [Testing outages on at most fifteen links](CutShift.md) | With five more links than sites and no bridges, compress any outage to a graph of at most ten vertices. A second construction arranges every series class into a chain. |
 | [Six sites with eleven distinct links](SixSimple.md) | Lean verifies all 1,365 simple networks. The optimal layout changes at survival probability 1 − √2/2. The case allowing parallel links remains separate. |
 | [Ten small-network profiles](small-profiles.md) | Physical outage counts for all ten candidate layouts on one through nine sites, the exact six-site crossover for independent links, and a probability comparison for correlated counts with uniform outage locations. |
 | [Arbitrary corridor endpoints](generic-kernels.md) | Given a physical network's representation on ten junctions and fifteen corridors, seven coefficients recover its reliability even with length-zero contractions. The relabeling proof handles reversal of each corridor independently. |

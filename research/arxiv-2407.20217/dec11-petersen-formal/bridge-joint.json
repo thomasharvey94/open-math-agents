@@ -1,0 +1,13 @@
+{
+  "sites": 6,
+  "links": {"a":[0,1], "b":[1,2], "c":[2,3], "d":[3,0], "cross":[0,2], "x":[4,0], "y":[5,2]},
+  "scenarios": [
+    {"failed":[], "weight":75},
+    {"failed":["a","b","x"], "weight":4},
+    {"failed":["d","y"], "weight":3},
+    {"failed":["a"], "weight":6},
+    {"failed":["b"], "weight":1},
+    {"failed":["c"], "weight":2},
+    {"failed":["cross"], "weight":9}
+  ]
+}
