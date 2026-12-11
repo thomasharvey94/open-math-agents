@@ -1,26 +1,10 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Logic.Relation
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Positivity
+import NetworkStatement
 
 /-! For the upstream 15 labeled Petersen edges, a single natural-number word
 holds one reachability bit for each of the 32,768 deletion sets. The graph
 interpretation, the exact histogram and both finite checks are kernel verified. -/
 
 namespace OMA.S_arxiv_2407_20217
-
-abbrev PetersenVertex := Bool × ZMod 5
-abbrev PetersenEdge := Fin 3 × ZMod 5
-
-def petersenEdge (e : PetersenEdge) : PetersenVertex × PetersenVertex :=
-  if e.1 = 0 then ((false, e.2), (false, e.2 + 1))
-  else if e.1 = 1 then ((true, e.2), (true, e.2 + 2))
-  else ((false, e.2), (true, e.2))
-
-def Endpoints {V : Type} (e : V × V) (a b : V) : Prop :=
-  e = (a, b) ∨ e = (b, a)
 
 namespace PetersenCounts
 open Finset

@@ -1,4 +1,5 @@
 """Build the H3 step file entirely from the independently checked local proofs."""
+import argparse
 from pathlib import Path
 
 
@@ -45,6 +46,14 @@ theorem OMA.solution : OMA.R_arxiv_2407_20217_R1.H3 := by
   congr!""",
 ]
 output = root / "proofs" / (problem + ".lean")
-output.parent.mkdir(exist_ok=True)
-output.write_text("\n\n".join(chunks) + "\n", encoding="utf-8", newline="\n")
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--check",action="store_true",help="Compare the assembled bytes with the checked source")
+args = parser.parse_args()
+assembled = ("\n\n".join(chunks) + "\n").encode("utf-8")
+if args.check:
+    if output.read_bytes() != assembled:
+        raise SystemExit("The assembled proof differs from the checked source.")
+else:
+    output.parent.mkdir(exist_ok=True)
+    output.write_bytes(assembled)
 print(f"{output.name}: {output.stat().st_size:,} UTF-8 bytes")

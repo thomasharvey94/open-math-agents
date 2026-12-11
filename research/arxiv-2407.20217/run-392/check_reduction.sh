@@ -2,7 +2,8 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 stage=${MATHLIB_PROJECT:-/var/tmp/lefttosolve-formal-9097e2f-$(id -u)/project}
-tools_root="$here/current-checker"
+tools_root="${OMA_CHECKER:-$here/current-checker}"
+tools_root=$(cd "$tools_root" && pwd)
 export PATH="$here/../lean/lean-4.33.1-linux/bin:$PATH"
 scratch=$(mktemp -d)
 export OMA_FC="$scratch/project"

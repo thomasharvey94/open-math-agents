@@ -88,9 +88,33 @@ def evaluate(corridors):
     return availability, importance
 
 
+def single_replacement_ratings(corridors, target):
+    """Return required survival per position, or None if one replacement cannot meet target."""
+    target = Fraction(target)
+    if not 0 <= target <= 1:
+        raise ValueError("The all-site target must lie in [0,1].")
+    corridors = [list(map(Fraction,row)) for row in corridors]
+    value, sensitivity = evaluate(corridors)
+    gain = max(Fraction(0),target-value)
+    ratings = []
+    for row, efforts in zip(corridors,sensitivity):
+        required = []
+        for p,eff in zip(row,efforts):
+            if gain == 0:
+                required.append(p)
+            elif eff * (1-p) < gain:
+                required.append(None)
+            else:
+                required.append(p + gain/eff)
+        ratings.append(required)
+    return ratings
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", help="JSON array of fifteen link-probability arrays")
+    parser.add_argument("--target",type=Fraction,
+                        help="Print the minimum replacement rating per link to meet this all-site target")
     args = parser.parse_args()
     with open(args.file, encoding="utf-8") as source:
         rows = json.load(source, parse_float=Fraction)
@@ -99,3 +123,8 @@ if __name__ == "__main__":
     for ends, row in zip(EDGES, values):
         if row:
             print(f"{ends}: " + ", ".join(str(p) for p in row))
+    if args.target is not None:
+        print("Required replacement survival at each position (unattainable means even a perfect part falls short):")
+        for ends,row in zip(EDGES,single_replacement_ratings(rows,args.target)):
+            if row:
+                print(f"{ends}: " + ", ".join("unattainable" if r is None else str(r) for r in row))

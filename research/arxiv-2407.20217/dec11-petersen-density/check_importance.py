@@ -2,7 +2,7 @@
 from fractions import Fraction as F
 from itertools import chain
 
-from link_importance import evaluate
+from link_importance import evaluate, single_replacement_ratings
 from planner import EDGES, layouts
 
 
@@ -79,3 +79,12 @@ if __name__ == "__main__":
               "upgrade gain", float(change*best[0]))
         print("least sensitive corridor(s)", [e for e,row in zip(EDGES,importance) if min(row)==worst[0]],
               "upgrade gain", float(change*worst[0]))
+        target = F(915,1000)
+        ratings = single_replacement_ratings(rows,target)
+        assert sum(r is not None for row in ratings for r in row) == 24
+        for i,row in enumerate(ratings):
+            for k,r in enumerate(row):
+                if r is None:
+                    assert value + (1-p)*importance[i][k] < target
+                else:
+                    assert p <= r <= 1 and value + (r-p)*importance[i][k] == target

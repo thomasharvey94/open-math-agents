@@ -4,6 +4,10 @@ The [computer-assisted proof of the full conjecture](../dec11-reliability-result
 
 | Component | Formal result |
 |---|---|
+| [Arbitrary corridor endpoints](generic-kernels.md) | Given a physical network's representation on ten junctions and fifteen corridors, seven coefficients recover its reliability even with length-zero contractions. The relabeling proof handles reversal of each corridor independently. |
+| [Two simultaneous outages](two-outages.md) | Every unbalanced allocation loses a connected two-outage state compared with any balanced allocation on a backbone tolerant of two corridor failures. The comparison extends to independent high-survival links. |
+| [Networks containing a loop](LoopDominance.lean) | At any size with two or more sites, rerouting a loop as a spare essential link increases all-site reliability for every interior common survival probability. |
+| [Rating and scheduling](../dec11-petersen-density/service.md) | Verified sensitivity bounds propagate component tolerances to network availability. The calculators identify minimum qualifying component ratings and compare simultaneous maintenance outages. |
 | [Contractions and mixed chain lengths](WeakReliability.lean) | For any actual labeled quotient network with retained or contracted Petersen corridors, seven exact coefficients give its all-site availability. Every balanced weak subdivision in the original statement has this formula. |
 | [Deletion counts for the original Petersen graph](petersen-counts.md) | Verified counts for zero through six deleted links are 1, 15, 105, 445, 1,230, 2,172, and 2,000. The check includes all 32,768 outage patterns. |
 | [One through four sites](SmallDominance.lean) | Every connected network in this range is a balanced weak subdivision or admits a single competitor with at least as many connected states at every survivor count and strictly more at one count. The [four-site proof](four-sites.md) identifies the nine-link optimal layout and includes loops and parallel links. |
