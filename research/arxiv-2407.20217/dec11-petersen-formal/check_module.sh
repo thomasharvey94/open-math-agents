@@ -16,6 +16,9 @@ import subprocess
 import sys
 root = Path(sys.argv[1])
 local = {path.stem:path for path in root.glob('*.lean')}
+six_site_comparison = root.parent / 'dec11-six-terminal' / 'Reliability.lean'
+if six_site_comparison.is_file():
+    local.setdefault('Reliability', six_site_comparison)
 requested = sys.argv[2:] or sorted(local)
 built = set()
 fingerprints = {}

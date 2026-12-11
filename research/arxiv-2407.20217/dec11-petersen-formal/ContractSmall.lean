@@ -10,14 +10,14 @@ private def parents : List (List ℕ) := [[0, 0, 1, 2, 3, 0, 8, 5, 5, 7], [0, 0,
 private def upEdges : List (List ℕ) := [[0, 0, 1, 2, 3, 10, 6, 5, 8, 7], [0, 0, 1, 2, 0, 5, 11, 7, 8, 14], [0, 0, 1, 2, 0, 0, 9, 5, 8, 14], [0, 0, 1, 0, 3, 0, 0, 5, 6, 7], [0, 0, 0, 2, 0, 0, 0, 5, 6, 14], [0, 0, 0, 2, 0, 0, 0, 5, 0, 9], [0, 0, 0, 2, 0, 0, 0, 5, 6, 0], [0, 0, 0, 0, 0, 0, 0, 0, 13, 7], [0, 0, 0, 0, 0, 0, 0, 0, 13, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
 private def depths : List (List ℕ) := [[0, 1, 2, 3, 4, 1, 3, 2, 2, 3], [0, 1, 2, 3, 0, 3, 2, 2, 4, 1], [0, 1, 2, 3, 0, 0, 2, 1, 1, 1], [0, 1, 2, 0, 1, 0, 0, 1, 1, 2], [0, 1, 0, 1, 0, 0, 0, 1, 1, 1], [0, 1, 0, 1, 0, 0, 0, 1, 0, 1], [0, 1, 0, 1, 0, 0, 0, 1, 1, 0], [0, 1, 0, 0, 0, 0, 0, 0, 1, 1], [0, 1, 0, 0, 0, 0, 0, 0, 1, 0], [0, 1, 0, 0, 0, 0, 0, 0, 0, 0]]
 private def sides : List (List ℕ) := [[993, 995, 999, 1007, 0, 383, 64, 511, 320, 0, 31, 0, 0, 0, 0], [1, 67, 71, 0, 0, 288, 0, 416, 256, 0, 0, 15, 0, 0, 16], [1, 3, 7, 0, 0, 288, 0, 0, 256, 528, 0, 0, 0, 0, 16], [1, 3, 0, 8, 0, 32, 64, 160, 0, 0, 0, 0, 0, 0, 0], [1, 0, 4, 0, 0, 32, 64, 0, 0, 0, 0, 0, 0, 0, 16], [1, 0, 4, 0, 0, 32, 0, 0, 0, 512, 0, 0, 0, 0, 0], [1, 0, 4, 0, 0, 32, 64, 0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0, 0, 128, 0, 0, 0, 0, 0, 8, 0], [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0], [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
-private def sites (k : Fin 10) : ℕ := 1 + (if k.val ≤ 5 then k.val else k.val-1)
+def sites (k : Fin 10) : ℕ := 1 + (if k.val ≤ 5 then k.val else k.val-1)
 private def datum (table : List (List ℕ)) (k : Fin 10) (i : ℕ) : ℕ :=
   (table.getD k.val []).getD i 0
 private def vi (v : PetersenVertex) : ℕ := (if v.1 then 5 else 0) + v.2.val
 private def ei (e : PetersenEdge) : ℕ := 5*e.1.val + e.2.val
 private def vertex (v : ℕ) : PetersenVertex := (decide (v ≥ 5), (v : ZMod 5))
 private def edge (e : ℕ) : PetersenEdge := (Fin.ofNat 3 (e/5),(e : ZMod 5))
-private def len (k : Fin 10) (e : PetersenEdge) : ℕ :=
+def len (k : Fin 10) (e : PetersenEdge) : ℕ :=
   if (datum zeroMasks k 0).testBit (ei e) then 0 else 1
 private def label (k : Fin 10) (a : PetersenVertex) : Fin (sites k) :=
   ⟨datum labels k (vi a) % sites k, Nat.mod_lt _ (by unfold sites; omega)⟩
@@ -54,11 +54,14 @@ noncomputable def template (k : Fin 10) : MultiGraph (sites k) (sites k+5) :=
 /-- All ten optimal contraction templates used in the nine small budgets admit
 the precise upstream balanced-weak-subdivision witness. The separate enumeration
 compares their reliability to that of all other graphs. -/
-theorem small_witness (k : Fin 10) : BalancedWeakSubdivision (template k) := by
+theorem small_fixed (k : Fin 10) : HasLengths (template k) (len k) := by
   obtain ⟨bounded, preserves, climbs, roots, crossing, closed, onto, size⟩ := checked k
   let t : Trees (len k) (label k) :=
     ⟨parent k,up k,dep k,side k,preserves,climbs,roots,crossing,closed⟩
-  exact forestGraph_balanced bounded t onto size
+  exact forestGraph_fixed bounded t onto size
+
+theorem small_witness (k : Fin 10) : BalancedWeakSubdivision (template k) :=
+  ⟨len k,small_fixed k⟩
 
 /-- Full one-terminal case of the upstream conjecture, with arbitrary link labels. -/
 theorem one_terminal (G : MultiGraph 1 6) : BalancedWeakSubdivision G := by
@@ -108,7 +111,7 @@ theorem template_endpointCount (k : Fin 10) (a b : Fin (sites k)) :
       Finset.univ.filter (fun i => Endpoints (template k i) a b) := by
     ext i
     obtain ⟨j,rfl⟩ := e.surjective i
-    simp [originalBundle,Endpoints,template,forestGraph,e,size]
+    simp [originalBundle,Endpoints,template,forestGraph,e]
   unfold MultiGraphRelabel.endpointCount templateMultiplicity
   rw [← image,Finset.card_map]
 

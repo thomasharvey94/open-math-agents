@@ -90,15 +90,23 @@ noncomputable def forestGraph {n m : ℕ} {l : PetersenEdge → ℕ}
     let j := (Fintype.equivFinOfCardEq size).symm i
     (label (petersenEdge j.1).1, label (petersenEdge j.1).2)
 
-/-- The upstream predicate for an explicitly certified forest of zero chains. -/
-theorem forestGraph_balanced {n m : ℕ} {l : PetersenEdge → ℕ} {label : PetersenVertex → Fin n}
+/-- Physical labeling and endpoint conditions with the length vector kept explicit. -/
+def HasLengths {n m : ℕ} (G : MultiGraph n m) (l : PetersenEdge → ℕ) : Prop :=
+  ∃ (v : RawVertex l → Fin n) (edge : NewEdge l ≃ Fin m),
+    (∀ e f, l e ≤ l f + 1) ∧
+    (∀ e, l e = 0 → ¬ ConnectedByZeroEdges l (some e) (petersenEdge e).1 (petersenEdge e).2) ∧
+    Function.Surjective v ∧
+    (∀ x y, v x = v y ↔ x = y ∨ ∃ a b, x = .inl a ∧ y = .inl b ∧ ConnectedByZeroEdges l none a b) ∧
+    ∀ j, Endpoints (G (edge j)) (v (chainVertex l j.1 j.2.val)) (v (chainVertex l j.1 (j.2.val+1)))
+
+theorem forestGraph_fixed {n m : ℕ} {l : PetersenEdge → ℕ} {label : PetersenVertex → Fin n}
     (h : ∀ e, l e ≤ 1) (t : Trees l label) (onto : Function.Surjective label)
     (size : Fintype.card (NewEdge l) = m) :
-    BalancedWeakSubdivision (forestGraph label size) := by
+    HasLengths (forestGraph label size) l := by
   classical
   let v : RawVertex l → Fin n := label ∘ original h
   let edge : NewEdge l ≃ Fin m := Fintype.equivFinOfCardEq size
-  refine ⟨l,v,edge,?_,fun _ he => t.forest he,?_,?_,?_⟩
+  refine ⟨v,edge,?_,fun _ he => t.forest he,?_,?_,?_⟩
   · intro a b
     have := h a
     omega
@@ -121,6 +129,12 @@ theorem forestGraph_balanced {n m : ℕ} {l : PetersenEdge → ℕ} {label : Pet
       label (petersenEdge (edge.symm (edge j)).1).2) = _
     rw [edge.symm_apply_apply,zero]
     simp [v,chainVertex,one,original]
+
+/-- The upstream predicate for an explicitly certified forest of zero chains. -/
+theorem forestGraph_balanced {n m : ℕ} {l : PetersenEdge → ℕ} {label : PetersenVertex → Fin n}
+    (h : ∀ e, l e ≤ 1) (t : Trees l label) (onto : Function.Surjective label)
+    (size : Fintype.card (NewEdge l) = m) :
+    BalancedWeakSubdivision (forestGraph label size) := ⟨l,forestGraph_fixed h t onto size⟩
 
 end ForestContractions
 end OMA.S_arxiv_2407_20217
