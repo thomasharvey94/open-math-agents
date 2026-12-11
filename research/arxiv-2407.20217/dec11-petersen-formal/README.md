@@ -4,6 +4,7 @@ The [computer-assisted proof of the full conjecture](../dec11-reliability-result
 
 | Component | Formal result |
 |---|---|
+| [Six sites with eleven distinct links](SixSimple.md) | Lean verifies all 1,365 simple networks. The optimal layout changes at survival probability 1 − √2/2. The case allowing parallel links remains separate. |
 | [Ten small-network profiles](small-profiles.md) | Physical outage counts for all ten candidate layouts on one through nine sites, the exact six-site crossover for independent links, and a probability comparison for correlated counts with uniform outage locations. |
 | [Arbitrary corridor endpoints](generic-kernels.md) | Given a physical network's representation on ten junctions and fifteen corridors, seven coefficients recover its reliability even with length-zero contractions. The relabeling proof handles reversal of each corridor independently. |
 | [Two simultaneous outages](two-outages.md) | Every unbalanced allocation loses a connected two-outage state compared with any balanced allocation on a backbone tolerant of two corridor failures. The comparison extends to independent high-survival links. |
