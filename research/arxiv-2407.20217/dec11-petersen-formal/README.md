@@ -4,6 +4,7 @@ The [computer-assisted proof of the full conjecture](../dec11-reliability-result
 
 | Component | Formal result |
 |---|---|
+| [Optimal two-link maintenance schedules](pair-design.md) | Sharp safe-pair bound and equality test over every connected network on at least ten sites with five more links than sites. Includes an exact high-survival comparison and a calculator. |
 | [Choosing which bridge to reroute](bridge-design.md) | Single moves and shared routes with exact gains under independent or correlated outages. Includes an exact planner and tests. |
 | [Testing outages on at most fifteen links](CutShift.md) | With five more links than sites and no bridges, compress any outage to a graph of at most ten vertices. A second construction arranges every series class into a chain. |
 | [Six sites with eleven distinct links](SixSimple.md) | Lean verifies all 1,365 simple networks. The optimal layout changes at survival probability 1 − √2/2. The case allowing parallel links remains separate. |
