@@ -61,7 +61,7 @@ def split_box(lo,hi,i,v):
     return [(lo,h1),(l2,hi)]
 
 
-def verify_tree(tree,family,k,m,lo,hi,target):
+def verify_tree(tree,family,k,m,lo,hi,target,exception=None):
     box=reduce_box(lo,hi,m)
     if box is None:
         assert tree=='empty'
@@ -69,25 +69,27 @@ def verify_tree(tree,family,k,m,lo,hi,target):
     lo,hi=box
     if tree=='point':
         assert lo==hi
-        assert sum(prod(lo[i] for i in b) for b in family)<=target
+        value=sum(prod(lo[i] for i in b) for b in family)
+        assert value<=target or (exception is not None and exception(lo,value))
         return 1
     if len(tree)==15:
         assert certify_leaf(family,k,tree,m,lo,hi,target)
         return 1
     i,v,*children=tree
     assert len(children)==2
-    return sum(verify_tree(t,family,k,m,a,b,target) for t,(a,b) in
+    return sum(verify_tree(t,family,k,m,a,b,target,exception) for t,(a,b) in
                zip(children,split_box(lo,hi,i,v)))
 
 
-def find_tree(family,k,m,lo,hi,target,data):
+def find_tree(family,k,m,lo,hi,target,data,exception=None):
     import numpy as np
     from scipy.optimize import minimize
     box=reduce_box(lo,hi,m)
     if box is None: return 'empty'
     lo,hi=box
     if lo==hi:
-        assert sum(prod(lo[i] for i in b) for b in family)<=target, (k,m,lo,target)
+        value=sum(prod(lo[i] for i in b) for b in family)
+        assert value<=target or (exception is not None and exception(lo,value)), (k,m,lo,target)
         return 'point'
     def obj(x):
         u=np.maximum(x,1e-10)
@@ -108,7 +110,7 @@ def find_tree(family,k,m,lo,hi,target,data):
     i=max((i for i in range(15) if lo[i]<hi[i]),
           key=lambda i:(min(x[i]-int(x[i]),int(x[i])+1-x[i]),hi[i]-lo[i]))
     v=min(hi[i]-1,max(lo[i],int(x[i])))
-    return [i,v,*[find_tree(family,k,m,l,h,target,data) for l,h in split_box(lo,hi,i,v)]]
+    return [i,v,*[find_tree(family,k,m,l,h,target,data,exception) for l,h in split_box(lo,hi,i,v)]]
 
 
 def first_q(k,sign,U):
