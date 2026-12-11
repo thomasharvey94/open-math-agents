@@ -2,7 +2,7 @@
 
 For $m=15q+r$ with $2\le r\le13$, a balanced Petersen network assigns length $q+1$ to $r$ kernel edges and $q$ to the other edges. This certificate checks small positive $q$ for which a continuous bound allowing arbitrary real lengths can be too loose. Each reported upper bound for an imbalanced integer allocation is the **componentwise minimum** of the indicated one or two actual balanced profiles. Thus the same balanced layout can be used across all checked degrees, including residues where the pointwise-best balanced design changes with the survival probability.
 
-The separate radial proof covers every $q\ge2$ using a single comparison design per residue, and covers degrees 2, 3 and 6 at $q=1$. At $q=1$ this search checks degrees 4 and 5 for all twelve residues. It also supports a longer independent replay of degrees 2 through 6 at every smaller positive $q$ from the original radial cutoff table. Degree zero and degree one are constant at fixed total. The nearer sizes $r=0,1,14$ have their own certificates.
+The separate radial proof covers every $q\ge2$ using a single comparison design per residue, and covers degrees 2, 3 and 6 at $q=1$. At $q=1$ this search checks degrees 4 and 5 for all twelve residues. The extended replay also passed all 160 comparisons of degrees 2 through 6 in the 32 residue and size pairs below the original radial cutoff, including the componentwise-minimum comparisons at the two-profile residues. Degree zero and degree one are constant at fixed total. The nearer sizes $r=0,1,14$ have their own certificates.
 
 ## Exact finite search
 
