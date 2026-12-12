@@ -1,8 +1,8 @@
 # A finite check for the assignment transform
 
-**Scope.** For each integer $1\le k\le 24$ and all positive integer dimensions $m,n\ge k$, the [division-free recurrence](AssignmentTable.lean) from [equation (41)](https://arxiv.org/pdf/2602.07563#page=31) off the diagonal and [Theorem 8, equation (30)](https://arxiv.org/pdf/2602.07563#page=23) on the diagonal has $L_{kk}\ne0$ throughout $|z|<mn/k$. This is a computer-assisted argument about the recurrence. It combines a mathematical bound, exact integer computations and a separate [Lean proof of transposition](AssignmentTranspose.lean). Its interpretation as a result about the random assignment problem uses the paper's identification of the transform. It leaves larger $k$ open in general. No claim of priority or of a complete Lean proof is intended.
+**Scope.** For each integer $1\le k\le 25$ and all positive integer dimensions $m,n\ge k$, the [division-free recurrence](AssignmentTable.lean) from [equation (41)](https://arxiv.org/pdf/2602.07563#page=31) off the diagonal and [Theorem 8, equation (30)](https://arxiv.org/pdf/2602.07563#page=23) on the diagonal has $L_{kk}\ne0$ throughout $|z|<mn/k$. This is a computer-assisted argument about the recurrence. It combines a mathematical bound, exact integer computations and a separate [Lean proof of transposition](AssignmentTranspose.lean). Its interpretation as a result about the random assignment problem uses the paper's identification of the transform. It leaves larger $k$ open in general. No claim of priority or of a complete Lean proof is intended.
 
-There are 672,390 finite triples in this check. Two independent arithmetic implementations cover all 84,626 of them with $2\le k\le16$. The rational bound below is common to both checks. The reports record coverage and arithmetic precision. Verification requires replaying the computation, since the reports alone do not certify every row. The special case $k=1$ gives $L_{11}=mn/(mn-z)$ directly.
+There are 827,793 finite triples in this check. Two independent arithmetic implementations cover all 84,626 of them with $2\le k\le16$. The rational bound below is common to both checks. The reports record coverage and arithmetic precision. Verification requires replaying the computation, since the reports alone do not certify every row. The special case $k=1$ gives $L_{11}=mn/(mn-z)$ directly.
 
 ## Bounding the unbounded part
 
@@ -85,8 +85,8 @@ python3 disk_batch.py {2..16} --workers 4 --verify
 mkdir -p build
 g++ -std=c++17 -O3 -fopenmp disk_exact.cpp -lgmpxx -lgmp -o build/disk_exact
 g++ -std=c++17 -O3 -fopenmp cross_disk.cpp -lgmpxx -lgmp -o build/cross_disk
-python3 replay_exact.py 2 24 --threads 4 --verify
-python3 check_disk.py --last 24 --cpp
+python3 replay_exact.py 2 25 --threads 4 --verify
+python3 check_disk.py --last 25 --cpp
 ~~~
 
 The last command checks inventory totals, recomputes all envelope cutoffs and compares 49 representative polynomials with the direct recurrence at 1,516 rational arguments. It also compares the two implementations coefficient by coefficient on those inputs and checks the half-plane transformation at $d+1$ points each. Some comparison inputs intentionally lie beyond the claimed complete range.
