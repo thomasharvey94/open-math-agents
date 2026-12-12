@@ -1,0 +1,64 @@
+{
+  "absences": 1,
+  "minutes": 19,
+  "tests": {
+    "Pump inspection": {
+      "base": {
+        "Pump inspection": "Alex",
+        "Meter reading": "Charlie",
+        "Filter service": "Dev",
+        "Panel check": "Em"
+      },
+      "duplicates": [
+        "Blair"
+      ]
+    },
+    "Meter reading": {
+      "base": {
+        "Pump inspection": "Alex",
+        "Meter reading": "Blair",
+        "Filter service": "Dev",
+        "Panel check": "Em"
+      },
+      "duplicates": [
+        "Charlie"
+      ]
+    },
+    "Filter service": {
+      "base": {
+        "Pump inspection": "Alex",
+        "Meter reading": "Blair",
+        "Filter service": "Charlie",
+        "Panel check": "Em"
+      },
+      "duplicates": [
+        "Dev"
+      ]
+    },
+    "Panel check": {
+      "base": {
+        "Pump inspection": "Alex",
+        "Meter reading": "Blair",
+        "Filter service": "Charlie",
+        "Panel check": "Dev"
+      },
+      "duplicates": [
+        "Em"
+      ]
+    }
+  },
+  "blocked_at": 18,
+  "obstruction": {
+    "jobs": [
+      "Meter reading",
+      "Pump inspection"
+    ],
+    "eligible": [
+      "Alex",
+      "Blair"
+    ],
+    "absent": [
+      "Alex"
+    ]
+  }
+}

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Shift cover · Response time planner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#222d39;font:15px/1.54 system-ui,sans-serif}main,header{max-width:1190px;margin:auto;padding:0 24px}header,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-block:20px;border-bottom:1px solid #d5d8cf}.mark{font-weight:760;letter-spacing:-.5px;font-size:20px}.mark span{border-radius:10px;padding:6px 11px;margin-right:8px;background:#273e4c;color:#ebca87}button,select,input{font:inherit;color:inherit}button,select{border:1px solid #c3c9c5;background:white;border-radius:8px;padding:8px 13px;font-weight:550;cursor:pointer}button:hover{background:#fff6df}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #bb6813;outline-offset:2px}button:disabled{opacity:.45;cursor:default}button.primary{background:#214a43;color:white}button.primary:hover{background:#103e38}h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.05em;line-height:1.13;margin:31px 0 12px}p{color:#56636f;max-width:820px}.intro{margin-bottom:24px}h2{font-size:19px;letter-spacing:-.02em}h3{font-size:15px;margin-top:18px}small,.muted{font-size:13px;color:#5c686d}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr);gap:18px;margin-bottom:18px}.panel{border:1px solid #dddeda;background:white;border-radius:17px;padding:22px;min-width:0}.hero{display:flex;flex-direction:column;color:#f5f8f7;background:#183740;border:none}.hero p,.hero .muted{color:#c4d9d8}.hero .badge{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;font-weight:650;color:#f9d394}.hero strong{font-size:38px;letter-spacing:-1px;margin:5px 0}.hero b{color:#fff}.hero hr{width:100%;border:0;border-top:1px solid #436069;margin:20px 0}.scroll{overflow:auto;padding:4px 0;margin:10px 0}table{width:100%;border-collapse:collapse}th,td{padding:6px;text-align:left}th{font-size:13px;font-weight:640;overflow-wrap:anywhere}td{text-align:center}thead th{text-align:center}thead th:first-child{text-align:left}tbody tr{border-top:1px solid #eceee8}td input{width:100%;min-width:50px;border:1px solid #e1e5df;background:#f9faf8;border-radius:7px;text-align:center;padding:7px 0;font-variant-numeric:tabular-nums}td input.pass{background:#d8f3e6;border-color:#b6ddcc;color:#12553f}td input.critical{background:#ffe4b4;border-color:#deae68;color:#693c00;font-weight:690}td input.empty{background:#f1f1ef}td input.invalid{border-color:#bd332a}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#5c686d}.legend i{display:inline-block;width:13px;height:13px;vertical-align:middle;border-radius:3px;margin-right:5px}.sep{border-top:1px solid #e5e7e3;margin:18px 0}.controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.controls button{font-size:14px;padding:7px 10px}.hero button{color:#183740}#model,.chip{overflow-wrap:anywhere}.chip{padding:7px 12px;background:#f5f7f7;border:1px solid #dadfdc;border-radius:20px;font-size:14px;cursor:pointer}.chip:has(input:checked){background:#ffecd3;border-color:#dca254}.chip input{accent-color:#a4590d;vertical-align:middle}#people{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.line{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 82px;gap:10px;padding:9px 0;border-bottom:1px solid #e8ebe5;overflow-wrap:anywhere}.line b{font-weight:620}.line span:last-child{text-align:right;font-variant-numeric:tabular-nums}#why{font-size:15px}#what{margin-top:12px}.brief{font-size:13px;color:#526369;margin:7px 0}details{margin-top:14px}summary{font-weight:620;cursor:pointer}details p{margin:10px 0}#err{color:#b63426;font-weight:630}.sample{background:#f6f7f3;padding:11px 14px;border-radius:8px;margin-top:15px}footer{margin:20px 0 40px;font-size:13px}#import{display:none}#time{overflow-wrap:anywhere}h3+p{margin-top:5px}p,li{overflow-wrap:anywhere}
+@media(max-width:900px){.grid{grid-template-columns:1fr}main,header{padding-inline:14px}.panel{padding:16px}.hero strong{font-size:34px}th,td{padding:5px 3px}.hero{grid-row:1}.scroll th:first-child{min-width:94px;position:sticky;left:0;background:white;max-width:125px}.scroll th{font-size:12px}.controls{font-size:13px}h1{margin-top:22px}}@media print{button{display:none}.panel{break-inside:avoid}.grid{display:block}.hero{background:#fff;color:#183740}.hero p,.hero .badge,.hero b{color:#183740}}
+</style>
+<header><div class="mark"><span>↔</span>Shift cover</div><div class="controls"><span class="muted">Works offline</span><button id="reset">Reset example</button><button id="load">Open JSON</button><input id="import" type="file" accept="application/json,.json"><button class="primary" id="save">Save matrix</button></div></header>
+<main><h1>How fast can every job be covered?</h1>
+<p class="intro">Plan for simultaneous jobs when some people may be unavailable. Everyone gets at most one job. You can reassign after you learn who is absent.</p>
+<div class="grid">
+<section class="panel">
+<div class="flex"><h2>Response times</h2><label>Allow up to <select id="q" aria-label="Maximum absences"></select> absent</label></div>
+<p class="brief">Edit the minutes in any cell. Leave a cell empty if that person cannot take the job.</p>
+<div class="scroll"><table id="matrix"></table></div>
+<div class="legend"><span><i style="background:#d8f3e6"></i>Within guarantee</span><span><i style="background:#ffe4b4"></i>At the limit</span><span><i style="background:#eee"></i>Unavailable</span></div>
+<div class="sep"></div>
+<div class="flex"><span id="model" class="muted">Fictional example</span><button id="report">Save certificate</button></div>
+<p role="alert" id="err"></p>
+</section>
+<section class="panel hero" aria-live="polite"><div class="badge">Shortest guaranteed time</div><strong id="time"></strong><p id="what"></p><hr><h2 id="title"></h2><p id="why"></p><div id="demo" style="margin-top:14px"><button id="try">Try these absences</button></div></section>
+</div>
+<div class="grid">
+<section class="panel"><div class="flex"><h2>Try a dispatch</h2><button id="clear">Everyone present</button></div>
+<p class="brief">Tick the people who are away. Try a different combination to see how the assignments change.</p>
+<div id="people"></div><div id="schedule" aria-live="polite"></div><div class="sample" id="result"></div></section>
+<section class="panel"><h2>What extra cover buys</h2>
+<p class="brief">Compare the fewest minutes needed under different absence limits.</p>
+<div id="levels"></div>
+<details><summary>How the test works</summary>
+<p>Take one job and make an extra copy for every allowed absence. Check whether all the jobs and copies can be assigned to different people. Repeat for each job.</p>
+<p>If all tests pass, every group of jobs has enough qualified people plus the requested reserve. If any test fails, the planner shows a group where absences can leave too few people.</p></details></section>
+</div>
+<footer><p>Use integer minutes from 0 to 100,000. The downloadable example shows the JSON format. Data stay on this device. The planner assumes known response times, fixed eligibility and full reassignment before dispatch. It does not account for travel between jobs or work already underway.</p></footer></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const element=(type,value,cls)=>{
+ const node=document.createElement(type);
+ if(value!==undefined)node.textContent=value;
+ if(cls)node.className=cls;
+ return node;
+};
+const compare=(a,b)=>{
+ const aa=Array.from(a),bb=Array.from(b);
+ for(let i=0;i<Math.min(aa.length,bb.length);i++){
+  const d=aa[i].codePointAt(0)-bb[i].codePointAt(0);
+  if(d!==0)return d;
+ }
+ return aa.length-bb.length;
+};
+const uniq=arr=>Array.from(new Set(arr)).sort(compare);
+function test(table,q,minutes,off){
+ const names=Object.keys(table), links=new Map(),tests=Object.create(null);
+ for(const j of names)links.set(j,Object.keys(table[j]).filter(w=>table[j][w]<=minutes&&!off.has(w)));
+ for(const anchor of names){
+  const slots=names.concat(Array(q).fill(anchor)),workers=new Map(),positions=[];
+  for(let i=0;i<slots.length;i++){
+   const reached=new Set([i]), parent=new Map();
+   let end;
+   search:for(const r of reached)for(const w of links.get(slots[r])){
+    if(parent.has(w))continue;
+    parent.set(w,r);
+    if(!workers.has(w)){end=w;break search;}
+    reached.add(workers.get(w));
+   }
+   if(end===undefined){
+    const jobs=uniq([...reached].map(r=>slots[r]));
+    const eligible=uniq(jobs.flatMap(j=>links.get(j)));
+    const absent=eligible.slice(0,Math.max(0,eligible.length-jobs.length+1));
+    return {obstruction:{jobs,eligible,absent}};
+   }
+   while(end!==undefined){
+    const s=parent.get(end), old=positions[s];
+    workers.set(end,s);positions[s]=end;end=old;
+   }
+  }
+  tests[anchor]={base:Object.fromEntries(names.map((j,i)=>[j,positions[i]])),duplicates:positions.slice(names.length)};
+  if(q===0)break;
+ }
+ return {tests};
+}
+function solve(table,q,off=new Set()){
+ const a=Array.from(new Set(Object.values(table).flatMap(row=>Object.values(row)))).sort((x,y)=>x-y);
+ let i=-1,j=a.length,tests=null;
+ while(j-i>1){
+  const mid=(i+j)>>1, trial=test(table,q,a[mid],off);
+  if(!trial.tests){i=mid;continue;}
+  j=mid;tests=trial.tests;
+ }
+ const minutes=a[j]??null;
+ const blocked_at=minutes===null?(a.at(-1)??0):minutes-1;
+ return {absences:q,minutes,tests,blocked_at,obstruction:test(table,q,blocked_at,off).obstruction};
+}
+let table,people,checks,fields,report;
+const unit=t=>t===null?"No cover":t+" min";
+function showDispatch(){
+ const off=new Set(people.filter((w,i)=>checks[i].checked));
+ const plan=solve(table,0,off);
+ $("schedule").replaceChildren();
+ if(!plan.tests){
+  const obs=plan.obstruction;
+  $("result").textContent="No complete dispatch. "+obs.jobs.join(", ")+" need "+obs.jobs.length+" people and only "+obs.eligible.length+" qualify among those present.";
+  return;
+ }
+ for(const [j,w] of Object.entries(Object.values(plan.tests)[0].base)){
+  const line=element("div",undefined,"line");
+  line.append(element("b",j),element("span",w),element("span",unit(table[j][w])));
+  $("schedule").append(line);
+ }
+ $("result").textContent="With "+off.size+" away, the quickest full dispatch takes "+unit(plan.minutes)+"."+(off.size>report.absences?" This selection exceeds the planned absence limit.":"");
+}
+function choose(list){
+ checks.forEach((input,i)=>input.checked=list.includes(people[i]));
+ showDispatch();
+}
+function refresh(){
+ let invalid=false;
+ for(const [j,w,input] of fields){
+  const v=input.value.trim(),bad=v!==""&&(!/^\d+$/.test(v)||Number(v)>100000);
+  invalid||=bad;
+  input.setAttribute("aria-invalid",String(bad));
+  input.className=bad?"invalid":v===""?"empty":"";
+  if(!v||bad)delete table[j][w];else table[j][w]=Number(v);
+ }
+ $("err").textContent=invalid?"Use whole minutes from 0 to 100,000 or leave the cell empty.":"";
+ for(const id of ["save","report","clear"])$(id).disabled=invalid;
+ checks.forEach(x=>x.disabled=invalid);
+ if(invalid){
+  for(const id of ["time","what","title","why","schedule","result","levels"])$(id).replaceChildren();
+  $("time").textContent="Check inputs";$("demo").hidden=true;return;
+ }
+ const q=Number($("q").value);
+ report=solve(table,q);
+ const {minutes:t,blocked_at:b,obstruction:o}=report;
+ $("time").textContent=unit(t);
+ $("what").textContent=t===null?"Some allowed absences leave jobs uncovered even without a time limit.":"All "+Object.keys(table).length+" jobs can be covered within "+unit(t)+" with up to "+q+" "+(q===1?"person":"people")+" away.";
+ $("title").textContent=t===0?"At the minimum":t===null?"Why coverage fails":"Why "+unit(b)+" falls short";
+ $("why").textContent=t===0?"All jobs can start immediately for every allowed absence.":(o.absent.length?"With "+o.absent.join(", ")+" away, ":"Even with everyone present, ")+o.jobs.length+(o.jobs.length===1?" job has":" jobs have")+" only "+(o.eligible.length-o.absent.length)+" eligible people between them. Affected jobs include "+o.jobs.join(", ")+".";
+ $("demo").hidden=t===0;
+ $("try").textContent=o.absent.length?"Try these absences":"Try everyone present";
+ for(const [j,w,input] of fields){
+  const v=table[j][w];
+  if(t!==null&&v<=t)input.className=v===t?"critical":"pass";
+ }
+ $("levels").replaceChildren();
+ for(const h of new Set([0,1,2,3,q].filter(x=>x<=Math.max(people.length,q)))){
+  const line=element("div",undefined,"line");
+  line.append(element("b",h+" away"),element("span",h===q?"Selected":""),element("span",unit(h===q?t:solve(table,h).minutes)));
+  $("levels").append(line);
+ }
+ showDispatch();
+}
+function openMatrix(data,name){
+ const dict=x=>x&&typeof x==="object"&&!Array.isArray(x);
+ const label=x=>x.trim()&&x.length<=64;
+ if(!dict(data)||!Object.keys(data).length||Object.keys(data).length>20||Object.entries(data).some(([j,row])=>!label(j)||!dict(row)||Object.entries(row).some(([w,v])=>!label(w)||!Number.isInteger(v)||v<0||v>100000)))throw Error("Expected 1–20 named jobs, each with names up to 64 characters and integer minutes from 0 to 100,000.");
+ const pool=uniq(Object.values(data).flatMap(Object.keys));
+ if(pool.length>30)throw Error("The planner supports up to 30 people.");
+ people=pool;table=Object.create(null);fields=[];
+ $("model").textContent=name;
+ $("q").replaceChildren(...Array.from({length:Math.max(1,pool.length)+1},(_,i)=>new Option(i,i)));
+ $("q").value="1";
+ $("matrix").replaceChildren();
+ const head=$("matrix").createTHead().insertRow();
+ head.append(element("th","Job"),...people.map(w=>element("th",w)));
+ const body=$("matrix").createTBody();
+ for(const [j,row] of Object.entries(data)){
+  table[j]=Object.create(null);
+  const tr=body.insertRow(),th=element("th",j);th.scope="row";tr.append(th);
+  for(const w of people){
+   const input=element("input");input.inputMode="numeric";input.autocomplete="off";
+   input.setAttribute("aria-label",j+" · "+w+" (minutes)");
+   input.value=Object.hasOwn(row,w)?row[w]:"";
+   input.addEventListener("input",()=>{$("model").textContent="Edited matrix";refresh();});
+   fields.push([j,w,input]);tr.insertCell().append(input);
+  }
+ }
+ $("people").replaceChildren();
+ checks=people.map(w=>{
+  const label=element("label",undefined,"chip"),box=element("input");
+  box.type="checkbox";box.onchange=showDispatch;
+  label.append(box," "+w);$("people").append(label);return box;
+ });
+ refresh();
+}
+function save(name,data){
+ const a=element("a");
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json"}));
+ a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+$("save").onclick=()=>save("response-times.json",table);
+$("report").onclick=()=>save("reserve-certificate.json",report);
+$("load").onclick=()=>$("import").click();
+$("import").onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ e.target.value="";
+ try{
+  if(file.size>131072)throw Error("Choose a JSON file smaller than 128 KB.");
+  openMatrix(JSON.parse(await file.text()),file.name);
+ }catch(error){$("err").textContent="Could not open matrix. "+error.message;}
+};
+$("clear").onclick=()=>choose([]);
+$("try").onclick=()=>{choose(report.obstruction.absent);$("schedule").scrollIntoView({block:"center"});};
+$("q").onchange=refresh;
+$("reset").onclick=()=>openMatrix({
+  "Pump inspection": {"Alex": 12, "Blair": 18, "Charlie": 28, "Dev": 35},
+  "Meter reading": {"Alex": 14, "Blair": 16, "Charlie": 19, "Em": 32},
+  "Filter service": {"Charlie": 10, "Dev": 17, "Em": 23, "Fran": 38},
+  "Panel check": {"Blair": 29, "Dev": 11, "Em": 13, "Fran": 26}
+},"Fictional example");
+$("reset").click();
+</script>
+</html>

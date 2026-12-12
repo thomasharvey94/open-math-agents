@@ -1,0 +1,6 @@
+{
+  "Pump inspection": {"Alex": 12, "Blair": 18, "Charlie": 28, "Dev": 35},
+  "Meter reading": {"Alex": 14, "Blair": 16, "Charlie": 19, "Em": 32},
+  "Filter service": {"Charlie": 10, "Dev": 17, "Em": 23, "Fran": 38},
+  "Panel check": {"Blair": 29, "Dev": 11, "Em": 13, "Fran": 26}
+}

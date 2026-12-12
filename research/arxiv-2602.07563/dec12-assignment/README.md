@@ -1,5 +1,7 @@
 # How much might the cheapest matching cost?
 
+For known travel times and possible absences, see the [interactive dispatch planner](coverage.html) and [its verified staffing example](reserve.md). That calculation requires no distributional assumptions.
+
 [Calculator](matching_cost.py) · [Tests](check_cost.py) · [Lean reduction](../dec12-assignment-official/README.md) · [Cubic bound](wide.md) · [Quadratic bound on paper](quadratic.md)
 
 A planner can use this model to benchmark a matching algorithm or choose an illustrative cost threshold before seeing the quotes. Choose $k$ pairs between groups of $m$ and $n$ members. No member may be reused. All quotes must be available when choosing, every pairing must be possible, and all costs are independent exponential random variables with the same mean. These assumptions are often too strong for real procurement. The calculator is a benchmark for that model.
