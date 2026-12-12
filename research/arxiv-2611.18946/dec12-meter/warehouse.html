@@ -27,6 +27,12 @@
 <div id="note" class="note"></div>
 <details><summary>What the comparison can tell us</summary><p>This requires synchronized battery and grid measurements. The trigger tells the controller when to act. It cannot enforce a hard limit on the next reading. A late spike can arrive while the battery is recharging or after it has run down.</p><p>We assume 30 kWh of usable capacity, 15 kWh at each day's start and end, 20 kW each way and 90% efficiency in each direction. Deferred control reserves the last four hours for even replenishment. Immediate control also preserves enough time for the end charge. We checked for exports at every interval for all five settings.</p><p>These are retrospective simulations of a hypothetical additional battery on the recorded import trace. Inside each interval the model uses constant power. Faster peaks, changing tariffs, capital cost, degradation and operating constraints are outside this comparison. The timing change was explored after observing the rebound. It has no independent validation.</p></details>
 </section>
+<section>
+<h2>What an hourly meter hides</h2>
+<p>On 28 May, the lowest attainable peak was 87.124 kW using quarter-hour data. Averaging those same readings by hour gave 65.814 kW. Both benchmarks assume the whole day is known in advance.</p>
+<div class="bar"><button id="may">View 28 May</button><span class="sub">The chart above uses delayed control.</span></div>
+<p>Across 284 days the median gap was 0.61 kW. On 11 days the gap was at least 10 kW. A model using the wrong interval can therefore understate the power requirement even when the equipment assumptions match.</p>
+</section>
 <footer><p>Source · <a href="https://data.open-power-system-data.org/household_data/2020-04-15/">Open Power System Data, Household Data, version 2020-04-15</a> · CoSSMic industrial warehouse meter, southern Germany · CC BY. We differenced the cumulative energy values into quarter-hour increments.</p>
 <p><a href="README.md">Methods and limitations</a> · <a href="lag.csv">Exact daily results</a> · <a href="../dec12-energy/battery.html">Battery sizing planner</a></p></footer>
 </main>
@@ -115,6 +121,7 @@ function refresh(){
 }
 rows.forEach(([d],i)=>$("day").add(new Option(d,i)));
 [60,70,80,90,100].forEach(v=>$("goal").add(new Option(v+" kW",v)));
+$("may").onclick=()=>{$("day").value=rows.findIndex(r=>r[0]==="2017-05-28");day();$("cards").scrollIntoView({block:"center"});};
 $("prev").onclick=()=>{$("day").selectedIndex--;day();};
 $("next").onclick=()=>{$("day").selectedIndex++;day();};
 $("day").onchange=day;$("goal").onchange=refresh;

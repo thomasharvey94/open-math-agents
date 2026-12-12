@@ -45,6 +45,14 @@ Two controls meet the same perfect-foresight limits. Compared with choosing the 
 
 [DayAhead.lean](DayAhead.lean) separately proves the fixed-command feasibility test. Replace each forecast interval by its upper endpoint and raise its grid floor by the forecast width. Then the existing backward test applies. The extra instantaneous constraint for a zero floor is that the cap must cover the forecast width. [The energy project](../dec12-energy/README.md) gives the underlying viability and sizing algorithms.
 
+### Why averaging can hide a constraint
+
+In the historical replay, 28 May gives the largest discrepancy. The lowest attainable quarter-hour peak was 87.124 kW. With hourly averages the calculated optimum was about 65.8144 kW. The median gap was 0.6112 kW, and 11 days had a gap of at least 10 kW. [aggregate.py](aggregate.py) also constructs a legal hourly schedule from each quarter-hour dispatch, checking 6,816 blocks.
+
+[Aggregate.lean](Aggregate.lean) proves the underlying block inequality. Assume a known load profile, nonnegative demands, constant efficiencies and the same charge, discharge and import bounds in every subinterval. Replace the subinterval demands by their duration-weighted mean. Choose one coarser command that removes exactly the same net energy from the battery over the block. The draw function is increasing and convex, so the replacement command is at least the average original command. It remains within the equipment limits. Also each original draw is bounded above by what discharging at that subinterval's entire demand would draw. This ensures the replacement cannot cause export at the averaged demand.
+
+The new import is therefore between zero and the old cap. Since each block preserves both endpoint charges and the constant command moves monotonically between them, concatenating blocks preserves the energy limits and terminal charge. In this model a coarser known-load optimum cannot exceed the finer one. There is no reverse guarantee that a plan obtained from averages works on finer measurements. The argument concerns a known profile and does not grant a controller access to future observations.
+
 ## Reproduce the results
 
 Keep the sibling dec12-energy directory. Use Python 3.10 or later. The primary replay uses the standard library and rational arithmetic. The optional HiGHS linear-program comparison requires SciPy. The web test needs Chrome and Python Playwright.
@@ -56,9 +64,10 @@ python ahead.py --verify
 python lag.py --verify
 python records.py --verify
 python build_html.py --verify
+python aggregate.py
 python crosscheck.py
 python test_web.py
-bash check_module.sh Gentle DayAhead Night NightRecords
+bash check_module.sh Gentle DayAhead Night NightRecords Aggregate
 ~~~
 
 Set MATHLIB_PROJECT to the pinned Mathlib checkout. The direct LP checks use boundary energies as variables and both supporting lines of the charge/discharge function as constraints. An auxiliary absolute-change variable per interval gives the movement optimum at fixed peak. All 824 LP comparisons passed within 0.000001. Desktop and mobile checks compared the chart's 245,760 simulated grid values with exact Python values to within 0.00000001 kW.

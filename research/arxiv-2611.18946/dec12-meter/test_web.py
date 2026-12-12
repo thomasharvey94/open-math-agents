@@ -20,6 +20,9 @@ with sync_playwright() as engine:
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert "115.124" in page.text_content("#cards")
         assert "10.124" in page.text_content("#story")
+        page.click("#may")
+        assert page.locator("#day option:checked").text_content()=="2017-05-28"
+        page.click("#reset")
         page.click("#prev")
         assert page.text_content("#focus")
         page.click("#next")
