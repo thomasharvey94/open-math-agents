@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Corner walk • Binary image lab</title>
+<style>
+:root{font:15px/1.5 system-ui,sans-serif;color:#13313d;background:#f3f4f1;--blue:#006965;--amber:#904209;--rule:#d8dfdb}
+*{box-sizing:border-box}main{max-width:1180px;margin:auto;padding:0 24px 28px}
+h1,h2,h3,p,summary{margin:0}h1{font-size:clamp(30px,4.3vw,49px);line-height:1.13;letter-spacing:-.05em;margin:24px 0 12px}
+h2{font-size:19px;letter-spacing:-.03em}h3{font-size:16px;letter-spacing:-.015em}
+p{max-width:875px;color:#53636a}a{color:var(--blue)}summary{cursor:pointer;font-weight:650}summary:hover{text-decoration:underline}
+header,.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+header{border-bottom:1px solid var(--rule);padding:20px 0}.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:750;letter-spacing:-.6px}
+.logo{padding:2px 10px;background:#163c43;color:#ffe0a5;border-radius:9px;font-size:24px}
+small,.note{font-size:13px;color:#59696f}.controls{display:flex;flex-wrap:wrap;gap:8px;margin:19px 0}
+button,select,input{font:inherit;border-radius:8px;padding:7px 11px;border:1px solid #bbc8c5;background:white;color:inherit}
+button,select{font-weight:590;cursor:pointer}button:hover{background:#e2f3ee}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #005e6b;outline-offset:2px}
+button.on{background:#125450;color:white;border-color:#125450}.controls button{font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr);gap:16px;margin-bottom:16px}
+.card{padding:21px;background:white;border-radius:16px;border:1px solid var(--rule);min-width:0}
+.images{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:18px}.img{min-width:0}
+label{font-size:14px;font-weight:600}input{max-width:100%}input[type=text]{font-variant-numeric:tabular-nums}
+.pixels{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;background:#edeeeb;border:1px solid #dfe6e4;padding:3px;border-radius:8px;margin:12px 0 5px;aspect-ratio:1}
+.pixel{padding:0;border:1px solid #dde5e2;border-radius:3px;position:relative;min-width:0;min-height:0}
+.pixel.axis{border-color:#99b1ae}.pixel.out{background:#e4e6e3;color:transparent}
+.pixel[aria-pressed=true]{background:#007970;border-color:#007970}
+#b .pixel[aria-pressed=true]{background:#aa4d12;border-color:#aa4d12}
+.pixel[aria-pressed=true].out{opacity:.48}.pixel.start::after{content:"";position:absolute;inset:28%;border-radius:50%;background:#354b58;box-shadow:0 0 0 1px white}
+.pixel:hover{outline:2px solid #466975;z-index:2}#loc{margin-top:12px}
+.tag{display:inline-block;background:#dbf2e9;color:#006155;font-weight:750;padding:2px 8px;border-radius:6px;margin-right:6px}
+.orange{background:#fce5d1;color:#873d0e}.img button:not(.pixel){padding:5px 9px;font-size:13px}
+.hero{background:#183840;color:white;border:none}.hero h2,.hero p,.hero small{color:#cee1de}.hero b{color:#ffe0a5}.hero hr{border:none;border-top:1px solid #466169;margin:16px 0}
+.hero label{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:12px 0}.hero input,.hero select{color:#172e39;max-width:52%}
+#headline{font-size:29px;letter-spacing:-1.1px;line-height:1.13;margin:8px 0;font-weight:750;color:#b8f6da}
+#headline.bad{color:#ffd1aa}#safe{font-size:28px;line-height:1.25;font-weight:680;word-break:break-word;letter-spacing:-.6px;margin-top:4px}
+#outcome,#why,#tips,#notice{font-size:14px;margin:7px 0}.hero button{font-size:13px;background:transparent;color:#fff;border-color:#73918e;margin-top:6px}
+.hero button:hover{background:#2b535c}p,td,div{overflow-wrap:anywhere}
+.scroll{overflow:auto;margin:10px 0 8px}table{border-collapse:collapse;font-size:14px;width:100%;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid #e4e8e5;padding:9px 7px;text-align:right;white-space:nowrap}
+td:first-child,th:first-child{text-align:left}th{font-weight:650;color:#42555b}
+td.a{color:var(--blue);font-weight:600}td.b{color:var(--amber);font-weight:600}tr.selected{background:#f5f4e7}
+#scan{max-height:380px}#scan button{padding:2px 11px;font-size:13px}details{margin-top:14px}
+details p,details ul{margin:10px 0 3px}footer{margin-top:20px}#err{color:#ffdeb8}
+@media(max-width:930px){.grid{grid-template-columns:minmax(0,1fr)}main{padding:0 15px 20px}.card{padding:16px}.images{gap:12px}}
+@media(max-width:620px){.images{grid-template-columns:1fr;gap:22px}.pixels{max-height:430px;max-width:430px;margin-inline:auto}.hero label{font-size:15px}.controls button{padding:6px 9px}}
+</style>
+<main>
+<header><div class="brand"><span class="logo">◩</span>Corner walk</div><small>Binary image lab · Works offline</small></header>
+<h1>Can a sensor tell two patterns apart?</h1>
+<p>Compare two binary images with a simulated sensor at the lower left. Each reading counts marked pixels visited on one walk from the sensor and back. The sensor keeps a histogram and discards the paths.</p>
+<div class="controls" id="presets">
+<button id="sharp">Two marks</button><button id="delay">One mark versus three</button>
+<button id="mixed">Mixed orientations</button><button id="five">Radius five</button><button id="reflect">Mirror images</button>
+</div>
+<div class="grid">
+<section class="card"><div class="bar"><h2>Edit the patterns</h2><label>Grid size <select id="size"></select></label></div>
+<p class="note" style="margin-top:8px">Select cells to mark or erase them. The dot is the sensor. Faded cells are beyond the selected walk length. Outside this grid the walk continues over unmarked cells.</p>
+<div class="images">
+<div class="img"><div class="bar"><h3><span class="tag">A</span><span id="counta"></span></h3><button id="cleara">Clear A</button></div><div class="pixels" id="a"></div><div class="bar note"><span>(0, 0)</span><span id="edgea"></span></div></div>
+<div class="img"><div class="bar"><h3><span class="tag orange">B</span><span id="countb"></span></h3><button id="clearb">Clear B</button></div><div class="pixels" id="b"></div><div class="bar note"><span>(0, 0)</span><span id="edgeb"></span></div></div>
+</div>
+<div class="bar" style="margin-top:15px"><span class="note" id="loc">Columns increase to the right. Rows increase upwards.</span><div><button id="copy">A → B</button> <button id="mirror">Reflect B</button></div></div>
+<p id="notice"></p><p id="tips"></p>
+</section>
+<section class="card hero">
+<h2>Separation test</h2>
+<label>Steps per return<select id="length"></select></label>
+<label>Changes allowed<input id="errors" type="text" value="1399" inputmode="numeric" maxlength="48" aria-label="Maximum substituted readings"></label>
+<div id="err" role="alert"></div><div aria-live="polite"><div id="headline"></div><p id="outcome"></p></div>
+<hr><small>Largest safe number of changes</small><div id="safe"></div>
+<p id="why"></p>
+<button id="break">Try the first unsafe count</button>
+<hr><p id="best"></p>
+</section>
+</div>
+<div class="grid">
+<section class="card">
+<h2 id="histtitle">Reading counts</h2>
+<p class="note" id="explain"></p>
+<div class="scroll"><table><thead id="head"></thead><tbody id="hist"></tbody></table></div>
+<p id="sample"></p>
+<details><summary>How to interpret these counts</summary>
+<p>Each walk takes one step up, down, left or right on the nonnegative grid. All ordered returns of the chosen length count once. The sensor includes the starting point, the ending point and every repeat visit. A length-zero walk contributes one visit.</p>
+<p>A change replaces one reading with another. For equal-sized histograms A and B, the distance D is the sum of the excesses of A over B across bins. This is also the minimum number of changes to turn A into B. Two error budgets of k each can overlap precisely when 2k is at least D. The shared column gives an explicit possible observation.</p>
+</details>
+</section>
+<section class="card">
+<h2>Compare lengths</h2><p class="note">Select a step count to inspect that histogram. The distance is measured in individual readings.</p>
+<div class="scroll" id="scan"><table><thead><tr><th>Steps</th><th>Distance</th><th>Safe changes</th></tr></thead><tbody id="lengths"></tbody></table></div>
+</section>
+</div>
+<footer><p class="note">Mathematical model of two specified patterns and complete counts. Real sensors can sample only some paths and introduce other errors. This demonstration gives no performance guarantee for a physical scanner. <a href="https://mathoverflow.net/questions/462058">Original question</a> · <a href="README.md">Proofs and replay notes</a></p></footer>
+</main>
+<script>
+"use strict";
+const get=id=>document.getElementById(id);
+const el=(tag,text,cls="")=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n;};
+const key=(x,y)=>x*100+y;
+const flip=s=>new Set([...s].map(p=>key(p%100,Math.floor(p/100))));
+const same=(s,t)=>s.size===t.size&&[...s].every(x=>t.has(x));
+const fmt=x=>x.toLocaleString("en-GB");
+const times=n=>n===1?"1 mark":n+" marks";
+const cap=18;
+let masks={a:new Set(),b:new Set()},grid=8,rows=[],preset;
+const cases={
+ five:[6,[[0,2],[0,5],[1,2],[2,4],[2,5],[3,0],[3,1]],[[0,2],[1,2],[2,4],[2,5],[3,0],[3,1],[5,0]],14,0,
+ "A mark within radius five has switched sides. All histograms up to 14 steps agree. At 16 steps, 470 changes separate them. Try setting the error budget to 234, then 235."],
+ sharp:[8,[[7,0],[4,3]],[[7,0],[3,4]],20,1399,
+ "These two patterns agree on every shorter walk length. At 20 steps a return can visit both marks of A, but cannot visit both marks of B."],
+ delay:[11,[[6,8]],[[4,10],[5,9],[9,5]],28,0,
+ "At 28 steps the patterns look identical, even though B has two more marks. Select 30 steps to see their first difference."],
+ mixed:[6,[[1,0],[0,2],[4,1]],[[1,0],[0,2],[1,4]],10,0,
+ "Two opposite contributions cancel at 10 steps. At 12 steps the patterns separate, even though every reflected pair count agrees."],
+ reflect:[7,[[1,0],[2,1],[4,4],[3,6]],[[0,1],[1,2],[4,4],[6,3]],20,0,
+ "Reflecting the entire image exchanges the two axes. Each return has a reflected partner with the same reading, at every length."]
+};
+function series(s,limit){
+ let front=new Map([[0,new Map([[0,1n]])]]),all=[];
+ for(let n=0;n<=limit;n++){
+  const result=new Array(2*n+2).fill(0n);
+  const next=new Map();
+  for(const [p,items] of front){
+   const bit=Number(s.has(p));
+   for(const [a,u] of items)for(const [b,v] of items)result[a+b+bit]+=u*v;
+   if(n===limit)continue;
+   for(const w of [p+100,p+1,...(p>=100?[p-100]:[]),...(p%100?[p-1]:[])]){
+    if(!next.has(w))next.set(w,new Map());
+    const out=next.get(w);
+    for(const [t,c] of items)out.set(t+bit,(out.get(t+bit)||0n)+c);
+   }
+  }
+  all.push(result);front=next;
+ }
+ return all;
+}
+function detail(a,b){
+ const total=a.reduce((p,q)=>p+q,0n);
+ const distance=a.reduce((sum,x,i)=>sum+(x>b[i]?x-b[i]:0n),0n);
+ const safe=distance?(distance-1n)/2n:null;
+ let l=distance/2n,r=distance-l;
+ const shared=a.map((x,i)=>{
+  const y=b[i];
+  let u=x>y?x-y:0n,v=y>x?y-x:0n;
+  if(u>l)u=l;
+  if(v>r)v=r;
+  l-=u;r-=v;
+  return (x<y?x:y)+u+v;
+ });
+ return {a,b,total,distance,safe,shared};
+}
+function draw(){
+ for(const id of ["a","b"]){
+  const target=get(id);target.style.setProperty("--n",grid);
+  target.replaceChildren();get("edge"+id).textContent="("+(grid-1)+", 0)";
+  for(let y=grid-1;y>=0;y--)for(let x=0;x<grid;x++){
+   const p=key(x,y),button=el("button","");
+   const name=id.toUpperCase()+" ("+x+", "+y+")";
+   button.dataset.x=x;button.dataset.y=y;
+   button.setAttribute("aria-label",name);button.title=name;
+   button.onmouseenter=button.onfocus=()=>{get("loc").textContent=name+" · "+2*(x+y)+" steps to visit and return";};
+   button.onclick=()=>{
+    if(!masks[id].delete(p))masks[id].add(p);
+    preset=null;update();
+   };
+   target.append(button);
+  }
+ }
+}
+function mark(half){
+ for(const id of ["a","b"]){
+  get("count"+id).textContent=times(masks[id].size);
+  for(const b of get(id).children){
+   const x=+b.dataset.x,y=+b.dataset.y;
+   b.className="pixel"+(x===y?" axis":"")+(x+y>half?" out":"")+(!x&&!y?" start":"");
+   b.setAttribute("aria-pressed",String(masks[id].has(key(x,y))));
+  }
+ }
+}
+function update(){
+ const x=series(masks.a,cap),y=series(masks.b,cap);
+ rows=x.map((a,i)=>detail(a,y[i]));
+ get("notice").textContent="";
+ get("tips").textContent=cases[preset]?.[5]||"";
+ for(const id of Object.keys(cases))get(id).classList.toggle("on",id===preset);
+ get("lengths").replaceChildren();
+ rows.forEach(({distance,safe},i)=>{
+  const tr=el("tr",""),td=el("td",""),button=el("button",String(i*2));
+  button.onclick=()=>{get("length").value=String(2*i);render();get("headline").scrollIntoView({block:"center"});};
+  button.setAttribute("aria-label","Inspect "+2*i+" steps");
+  td.append(button);tr.append(td,el("td",fmt(distance)),el("td",safe===null?"None":fmt(safe)));get("lengths").append(tr);
+ });
+ render();
+}
+function render(){
+ const n=Number(get("length").value)/2;
+ mark(n);
+ Array.from(get("lengths").children).forEach((tr,i)=>tr.classList.toggle("selected",n===i));
+ const {a,b,total,distance,safe,shared}=rows[n];
+ const valid=/^\d{1,48}$/.test(get("errors").value.trim());
+ const k=valid?BigInt(get("errors").value.trim()):0n,overlap=valid&&2n*k>=distance;
+ get("errors").setAttribute("aria-invalid",String(!valid));
+ get("err").textContent=valid?"":"Enter a nonnegative whole number.";
+ get("headline").textContent=!valid?"Check the error budget":distance===0n?"Identical readings":overlap?"Ambiguity possible":"Patterns distinguishable";
+ get("headline").className=overlap?"bad":"";
+ get("outcome").textContent=!valid?"":overlap?"Some observations fit either pattern within this budget.":"No observation can fit both patterns after that many changes per histogram.";
+ get("safe").textContent=safe===null?"None":fmt(safe);
+ get("why").textContent=distance?"The two histograms differ by "+fmt(distance)+" substitutions across "+fmt(total)+" readings.":"Even a perfect measurement at this length cannot separate these patterns.";
+ get("break").disabled=!distance;get("break").hidden=!distance;
+ get("break").onclick=()=>{get("errors").value=String(safe+1n);render();};
+ const first=rows.findIndex(row=>row.distance>0n),robust=rows.findIndex(row=>row.distance>2n*k);
+ get("best").textContent=first<0?
+  (same(masks.a,masks.b)?"The inputs are the same.":same(masks.a,flip(masks.b))?"Global reflection makes these patterns indistinguishable at all lengths.":"No difference through 36 steps. Longer walks remain untested."):
+  "First difference at "+2*first+" steps."+(valid?(robust<0?" No length through 36 steps tolerates that many changes.":" Earliest safe return at this budget is "+2*robust+" steps."):"");
+ get("histtitle").textContent="Reading counts at "+2*n+" steps";
+ get("explain").textContent=fmt(total)+" return walks. Each row counts the walks with that many marked visits.";
+ const head=el("tr","");head.append(el("th","Visits"),el("th","Pattern A"),el("th","Pattern B"),el("th","A − B"));
+ if(overlap)head.append(el("th","Shared"));
+ get("head").replaceChildren(head);get("hist").replaceChildren();
+ a.forEach((v,i)=>{
+  if(!v&&!b[i])return;
+  const tr=el("tr","");tr.append(el("td",i),el("td",fmt(v),"a"),el("td",fmt(b[i]),"b"),el("td",fmt(v-b[i])));
+  if(overlap)tr.append(el("td",fmt(shared[i])));
+  get("hist").append(tr);
+ });
+ get("sample").textContent=overlap?"The shared histogram is within "+fmt(distance-distance/2n)+" changes of A and "+fmt(distance/2n)+" of B.":"";
+}
+function choose(id){
+ preset=id;
+ const [size,a,b,len,err]=cases[id];
+ grid=size;
+ get("size").value=String(size);
+ get("length").value=String(len);get("errors").value=String(err);
+ get("loc").textContent="Columns increase to the right. Rows increase upwards.";
+ masks={a:new Set(a.map(p=>key(...p))),b:new Set(b.map(p=>key(...p)))};
+ draw();update();
+}
+for(let n=0;n<=cap;n++)get("length").append(new Option(2*n+" steps",String(2*n)));
+for(let n=3;n<=14;n++)get("size").append(new Option(n+" × "+n,String(n)));
+get("size").onchange=()=>{
+ const n=+get("size").value;
+ if([...masks.a,...masks.b].some(p=>Math.floor(p/100)>=n||p%100>=n)){
+  get("notice").textContent="Clear marks outside the new square before reducing the grid.";
+  get("size").value=grid;return;
+ }
+ grid=n;draw();update();
+};
+for(const id of Object.keys(cases))get(id).onclick=()=>choose(id);
+for(const id of ["a","b"])get("clear"+id).onclick=()=>{masks[id].clear();preset=null;update();};
+get("mirror").onclick=()=>{masks.b=flip(masks.b);preset=null;update();};
+get("copy").onclick=()=>{masks.b=new Set(masks.a);preset=null;update();};
+get("length").onchange=render;get("errors").oninput=render;
+choose("sharp");
+</script>
+</html>
