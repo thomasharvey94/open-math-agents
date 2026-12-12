@@ -1,0 +1,245 @@
+{
+  "Baseline": {
+    "worst_disconnect": "3/10000",
+    "base_price": "0",
+    "prices": {
+      "Common duct": "0",
+      "Road works": "0",
+      "NE fault": "0",
+      "ES fault": "1",
+      "SW fault": "0",
+      "WN fault": "0",
+      "NS fault": "1",
+      "EW fault": "1"
+    },
+    "adverse": [
+      {
+        "events": [
+          "Common duct",
+          "NS fault"
+        ],
+        "mass": "1/10000"
+      },
+      {
+        "events": [
+          "NE fault",
+          "ES fault",
+          "SW fault",
+          "WN fault"
+        ],
+        "mass": "1/10000"
+      },
+      {
+        "events": [
+          "Road works",
+          "EW fault"
+        ],
+        "mass": "1/10000"
+      }
+    ]
+  },
+  "Work on NS": {
+    "worst_disconnect": "33/10000",
+    "base_price": "0",
+    "prices": {
+      "Common duct": "1",
+      "Road works": "0",
+      "NE fault": "1",
+      "ES fault": "1",
+      "SW fault": "0",
+      "WN fault": "0",
+      "NS fault": "0",
+      "EW fault": "1"
+    },
+    "adverse": [
+      {
+        "events": [
+          "Common duct"
+        ],
+        "mass": "3/1000"
+      },
+      {
+        "events": [
+          "ES fault",
+          "SW fault"
+        ],
+        "mass": "1/10000"
+      },
+      {
+        "events": [
+          "NE fault",
+          "WN fault"
+        ],
+        "mass": "1/10000"
+      },
+      {
+        "events": [
+          "Road works",
+          "EW fault"
+        ],
+        "mass": "1/10000"
+      }
+    ]
+  },
+  "Work on EW": {
+    "worst_disconnect": "13/10000",
+    "base_price": "0",
+    "prices": {
+      "Common duct": "0",
+      "Road works": "1",
+      "NE fault": "0",
+      "ES fault": "1",
+      "SW fault": "1",
+      "WN fault": "0",
+      "NS fault": "1",
+      "EW fault": "0"
+    },
+    "adverse": [
+      {
+        "events": [
+          "Road works"
+        ],
+        "mass": "1/1000"
+      },
+      {
+        "events": [
+          "Common duct",
+          "NS fault"
+        ],
+        "mass": "1/10000"
+      },
+      {
+        "events": [
+          "SW fault",
+          "WN fault"
+        ],
+        "mass": "1/10000"
+      },
+      {
+        "events": [
+          "NE fault",
+          "ES fault"
+        ],
+        "mass": "1/10000"
+      }
+    ]
+  },
+  "Work on NE": {
+    "worst_disconnect": "3/10000",
+    "base_price": "0",
+    "prices": {
+      "Common duct": "0",
+      "Road works": "0",
+      "NE fault": "0",
+      "ES fault": "1",
+      "SW fault": "0",
+      "WN fault": "0",
+      "NS fault": "1",
+      "EW fault": "1"
+    },
+    "adverse": [
+      {
+        "events": [
+          "ES fault",
+          "SW fault",
+          "WN fault"
+        ],
+        "mass": "1/10000"
+      },
+      {
+        "events": [
+          "Road works",
+          "EW fault"
+        ],
+        "mass": "1/10000"
+      },
+      {
+        "events": [
+          "Road works",
+          "NS fault"
+        ],
+        "mass": "1/10000"
+      }
+    ]
+  },
+  "Work on SW": {
+    "worst_disconnect": "3/10000",
+    "base_price": "0",
+    "prices": {
+      "Common duct": "0",
+      "Road works": "0",
+      "NE fault": "0",
+      "ES fault": "1",
+      "SW fault": "0",
+      "WN fault": "0",
+      "NS fault": "1",
+      "EW fault": "1"
+    },
+    "adverse": [
+      {
+        "events": [
+          "Common duct",
+          "NS fault"
+        ],
+        "mass": "1/10000"
+      },
+      {
+        "events": [
+          "Road works",
+          "EW fault"
+        ],
+        "mass": "1/10000"
+      },
+      {
+        "events": [
+          "NE fault",
+          "ES fault",
+          "WN fault"
+        ],
+        "mass": "1/10000"
+      }
+    ]
+  },
+  "Both diagonals": {
+    "worst_disconnect": "21/5000",
+    "base_price": "0",
+    "prices": {
+      "Common duct": "1",
+      "Road works": "1",
+      "NE fault": "1/2",
+      "ES fault": "1/2",
+      "SW fault": "1/2",
+      "WN fault": "1/2",
+      "NS fault": "0",
+      "EW fault": "0"
+    },
+    "adverse": [
+      {
+        "events": [
+          "Common duct"
+        ],
+        "mass": "3/1000"
+      },
+      {
+        "events": [
+          "Road works"
+        ],
+        "mass": "1/1000"
+      },
+      {
+        "events": [
+          "ES fault",
+          "SW fault"
+        ],
+        "mass": "1/10000"
+      },
+      {
+        "events": [
+          "NE fault",
+          "WN fault"
+        ],
+        "mass": "1/10000"
+      }
+    ]
+  }
+}

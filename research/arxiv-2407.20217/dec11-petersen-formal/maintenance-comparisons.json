@@ -1,0 +1,670 @@
+{
+  "Work on NS": {
+    "Work on EW": {
+      "worst_excess": "2/625",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "1",
+        "Road works": "0",
+        "NE fault": "1",
+        "ES fault": "1",
+        "SW fault": "0",
+        "WN fault": "0",
+        "NS fault": "0",
+        "EW fault": "0"
+      },
+      "adverse": [
+        {
+          "events": [
+            "Common duct"
+          ],
+          "mass": "3/1000"
+        },
+        {
+          "events": [
+            "ES fault",
+            "SW fault"
+          ],
+          "mass": "1/10000"
+        },
+        {
+          "events": [
+            "NE fault",
+            "WN fault"
+          ],
+          "mass": "1/10000"
+        }
+      ]
+    },
+    "Work on NE": {
+      "worst_excess": "2/625",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "1",
+        "Road works": "0",
+        "NE fault": "1",
+        "ES fault": "1",
+        "SW fault": "0",
+        "WN fault": "0",
+        "NS fault": "0",
+        "EW fault": "0"
+      },
+      "adverse": [
+        {
+          "events": [
+            "Common duct"
+          ],
+          "mass": "3/1000"
+        },
+        {
+          "events": [
+            "NE fault",
+            "WN fault"
+          ],
+          "mass": "1/10000"
+        },
+        {
+          "events": [
+            "ES fault",
+            "SW fault"
+          ],
+          "mass": "1/10000"
+        }
+      ]
+    },
+    "Work on SW": {
+      "worst_excess": "2/625",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "1",
+        "Road works": "0",
+        "NE fault": "1",
+        "ES fault": "1",
+        "SW fault": "0",
+        "WN fault": "0",
+        "NS fault": "0",
+        "EW fault": "0"
+      },
+      "adverse": [
+        {
+          "events": [
+            "Common duct"
+          ],
+          "mass": "3/1000"
+        },
+        {
+          "events": [
+            "NE fault",
+            "WN fault"
+          ],
+          "mass": "1/10000"
+        },
+        {
+          "events": [
+            "ES fault",
+            "SW fault"
+          ],
+          "mass": "1/10000"
+        }
+      ]
+    },
+    "Both diagonals": {
+      "worst_excess": "0",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "0",
+        "Road works": "0",
+        "NE fault": "0",
+        "ES fault": "0",
+        "SW fault": "0",
+        "WN fault": "0",
+        "NS fault": "0",
+        "EW fault": "0"
+      },
+      "adverse": []
+    }
+  },
+  "Work on EW": {
+    "Work on NS": {
+      "worst_excess": "3/2500",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "0",
+        "Road works": "1",
+        "NE fault": "1",
+        "ES fault": "0",
+        "SW fault": "0",
+        "WN fault": "1",
+        "NS fault": "0",
+        "EW fault": "0"
+      },
+      "adverse": [
+        {
+          "events": [
+            "Road works"
+          ],
+          "mass": "1/1000"
+        },
+        {
+          "events": [
+            "NE fault",
+            "ES fault"
+          ],
+          "mass": "1/20000"
+        },
+        {
+          "events": [
+            "SW fault",
+            "WN fault"
+          ],
+          "mass": "1/20000"
+        },
+        {
+          "events": [
+            "ES fault",
+            "WN fault",
+            "NS fault"
+          ],
+          "mass": "1/20000"
+        },
+        {
+          "events": [
+            "NE fault",
+            "SW fault",
+            "NS fault"
+          ],
+          "mass": "1/20000"
+        }
+      ]
+    },
+    "Work on NE": {
+      "worst_excess": "3/2500",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "0",
+        "Road works": "1",
+        "NE fault": "0",
+        "ES fault": "1",
+        "SW fault": "1",
+        "WN fault": "0",
+        "NS fault": "0",
+        "EW fault": "0"
+      },
+      "adverse": [
+        {
+          "events": [
+            "Road works"
+          ],
+          "mass": "1/1000"
+        },
+        {
+          "events": [
+            "NE fault",
+            "ES fault"
+          ],
+          "mass": "1/10000"
+        },
+        {
+          "events": [
+            "SW fault",
+            "WN fault"
+          ],
+          "mass": "1/10000"
+        }
+      ]
+    },
+    "Work on SW": {
+      "worst_excess": "3/2500",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "0",
+        "Road works": "1",
+        "NE fault": "1",
+        "ES fault": "0",
+        "SW fault": "1",
+        "WN fault": "0",
+        "NS fault": "0",
+        "EW fault": "0"
+      },
+      "adverse": [
+        {
+          "events": [
+            "Road works"
+          ],
+          "mass": "1/1000"
+        },
+        {
+          "events": [
+            "NE fault",
+            "ES fault"
+          ],
+          "mass": "1/10000"
+        },
+        {
+          "events": [
+            "SW fault",
+            "WN fault"
+          ],
+          "mass": "1/10000"
+        }
+      ]
+    },
+    "Both diagonals": {
+      "worst_excess": "0",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "0",
+        "Road works": "0",
+        "NE fault": "0",
+        "ES fault": "0",
+        "SW fault": "0",
+        "WN fault": "0",
+        "NS fault": "0",
+        "EW fault": "0"
+      },
+      "adverse": []
+    }
+  },
+  "Work on NE": {
+    "Work on NS": {
+      "worst_excess": "1/5000",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "0",
+        "Road works": "0",
+        "NE fault": "0",
+        "ES fault": "1",
+        "SW fault": "0",
+        "WN fault": "0",
+        "NS fault": "1",
+        "EW fault": "0"
+      },
+      "adverse": [
+        {
+          "events": [
+            "ES fault",
+            "EW fault"
+          ],
+          "mass": "1/10000"
+        },
+        {
+          "events": [
+            "WN fault",
+            "NS fault"
+          ],
+          "mass": "1/10000"
+        }
+      ]
+    },
+    "Work on EW": {
+      "worst_excess": "1/5000",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "0",
+        "Road works": "0",
+        "NE fault": "0",
+        "ES fault": "1",
+        "SW fault": "0",
+        "WN fault": "0",
+        "NS fault": "1",
+        "EW fault": "0"
+      },
+      "adverse": [
+        {
+          "events": [
+            "ES fault",
+            "EW fault"
+          ],
+          "mass": "1/10000"
+        },
+        {
+          "events": [
+            "WN fault",
+            "NS fault"
+          ],
+          "mass": "1/10000"
+        }
+      ]
+    },
+    "Work on SW": {
+      "worst_excess": "1/5000",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "0",
+        "Road works": "0",
+        "NE fault": "0",
+        "ES fault": "1",
+        "SW fault": "0",
+        "WN fault": "0",
+        "NS fault": "1",
+        "EW fault": "0"
+      },
+      "adverse": [
+        {
+          "events": [
+            "ES fault",
+            "EW fault"
+          ],
+          "mass": "1/10000"
+        },
+        {
+          "events": [
+            "WN fault",
+            "NS fault"
+          ],
+          "mass": "1/10000"
+        }
+      ]
+    },
+    "Both diagonals": {
+      "worst_excess": "1/5000",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "0",
+        "Road works": "0",
+        "NE fault": "0",
+        "ES fault": "1",
+        "SW fault": "0",
+        "WN fault": "0",
+        "NS fault": "1",
+        "EW fault": "0"
+      },
+      "adverse": [
+        {
+          "events": [
+            "ES fault",
+            "EW fault"
+          ],
+          "mass": "1/10000"
+        },
+        {
+          "events": [
+            "WN fault",
+            "NS fault"
+          ],
+          "mass": "1/10000"
+        }
+      ]
+    }
+  },
+  "Work on SW": {
+    "Work on NS": {
+      "worst_excess": "1/5000",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "0",
+        "Road works": "0",
+        "NE fault": "0",
+        "ES fault": "0",
+        "SW fault": "0",
+        "WN fault": "1",
+        "NS fault": "1",
+        "EW fault": "0"
+      },
+      "adverse": [
+        {
+          "events": [
+            "ES fault",
+            "NS fault"
+          ],
+          "mass": "1/10000"
+        },
+        {
+          "events": [
+            "WN fault",
+            "EW fault"
+          ],
+          "mass": "1/10000"
+        }
+      ]
+    },
+    "Work on EW": {
+      "worst_excess": "1/5000",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "0",
+        "Road works": "0",
+        "NE fault": "0",
+        "ES fault": "1",
+        "SW fault": "0",
+        "WN fault": "0",
+        "NS fault": "0",
+        "EW fault": "1"
+      },
+      "adverse": [
+        {
+          "events": [
+            "ES fault",
+            "NS fault"
+          ],
+          "mass": "1/10000"
+        },
+        {
+          "events": [
+            "WN fault",
+            "EW fault"
+          ],
+          "mass": "1/10000"
+        }
+      ]
+    },
+    "Work on NE": {
+      "worst_excess": "1/5000",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "0",
+        "Road works": "0",
+        "NE fault": "0",
+        "ES fault": "1",
+        "SW fault": "0",
+        "WN fault": "0",
+        "NS fault": "0",
+        "EW fault": "1"
+      },
+      "adverse": [
+        {
+          "events": [
+            "ES fault",
+            "NS fault"
+          ],
+          "mass": "1/10000"
+        },
+        {
+          "events": [
+            "WN fault",
+            "EW fault"
+          ],
+          "mass": "1/10000"
+        }
+      ]
+    },
+    "Both diagonals": {
+      "worst_excess": "1/5000",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "0",
+        "Road works": "0",
+        "NE fault": "0",
+        "ES fault": "0",
+        "SW fault": "0",
+        "WN fault": "1",
+        "NS fault": "1",
+        "EW fault": "0"
+      },
+      "adverse": [
+        {
+          "events": [
+            "ES fault",
+            "NS fault"
+          ],
+          "mass": "1/10000"
+        },
+        {
+          "events": [
+            "WN fault",
+            "EW fault"
+          ],
+          "mass": "1/10000"
+        }
+      ]
+    }
+  },
+  "Both diagonals": {
+    "Work on NS": {
+      "worst_excess": "3/2500",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "0",
+        "Road works": "1",
+        "NE fault": "1",
+        "ES fault": "0",
+        "SW fault": "0",
+        "WN fault": "1",
+        "NS fault": "0",
+        "EW fault": "0"
+      },
+      "adverse": [
+        {
+          "events": [
+            "Road works"
+          ],
+          "mass": "1/1000"
+        },
+        {
+          "events": [
+            "NE fault",
+            "SW fault"
+          ],
+          "mass": "1/10000"
+        },
+        {
+          "events": [
+            "ES fault",
+            "WN fault"
+          ],
+          "mass": "1/10000"
+        }
+      ]
+    },
+    "Work on EW": {
+      "worst_excess": "2/625",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "1",
+        "Road works": "0",
+        "NE fault": "1",
+        "ES fault": "1",
+        "SW fault": "0",
+        "WN fault": "0",
+        "NS fault": "0",
+        "EW fault": "0"
+      },
+      "adverse": [
+        {
+          "events": [
+            "Common duct"
+          ],
+          "mass": "3/1000"
+        },
+        {
+          "events": [
+            "ES fault",
+            "SW fault"
+          ],
+          "mass": "1/10000"
+        },
+        {
+          "events": [
+            "NE fault",
+            "WN fault"
+          ],
+          "mass": "1/10000"
+        }
+      ]
+    },
+    "Work on NE": {
+      "worst_excess": "21/5000",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "1",
+        "Road works": "1",
+        "NE fault": "1/2",
+        "ES fault": "1/2",
+        "SW fault": "1/2",
+        "WN fault": "1/2",
+        "NS fault": "0",
+        "EW fault": "0"
+      },
+      "adverse": [
+        {
+          "events": [
+            "Common duct"
+          ],
+          "mass": "3/1000"
+        },
+        {
+          "events": [
+            "Road works"
+          ],
+          "mass": "1/1000"
+        },
+        {
+          "events": [
+            "ES fault",
+            "SW fault"
+          ],
+          "mass": "1/10000"
+        },
+        {
+          "events": [
+            "NE fault",
+            "WN fault"
+          ],
+          "mass": "1/10000"
+        }
+      ]
+    },
+    "Work on SW": {
+      "worst_excess": "21/5000",
+      "base_price": "0",
+      "prices": {
+        "Common duct": "1",
+        "Road works": "1",
+        "NE fault": "1/2",
+        "ES fault": "1/2",
+        "SW fault": "1/2",
+        "WN fault": "1/2",
+        "NS fault": "0",
+        "EW fault": "0"
+      },
+      "adverse": [
+        {
+          "events": [
+            "Common duct"
+          ],
+          "mass": "3/1000"
+        },
+        {
+          "events": [
+            "Road works"
+          ],
+          "mass": "1/1000"
+        },
+        {
+          "events": [
+            "ES fault",
+            "SW fault"
+          ],
+          "mass": "1/10000"
+        },
+        {
+          "events": [
+            "NE fault",
+            "WN fault"
+          ],
+          "mass": "1/10000"
+        }
+      ]
+    }
+  }
+}

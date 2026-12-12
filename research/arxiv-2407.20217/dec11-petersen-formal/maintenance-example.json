@@ -1,0 +1,25 @@
+{
+  "sites": ["North", "East", "South", "West"],
+  "links": {
+    "NE": ["North", "East"], "ES": ["East", "South"],
+    "SW": ["South", "West"], "WN": ["West", "North"],
+    "NS": ["North", "South"], "EW": ["East", "West"]
+  },
+  "events": {
+    "Common duct": {"upper": "3/1000", "links": ["NE", "WN"]},
+    "Road works": {"upper": "1/1000", "links": ["WN", "SW"]},
+    "NE fault": {"upper": "1/10000", "links": ["NE"]},
+    "ES fault": {"upper": "1/10000", "links": ["ES"]},
+    "SW fault": {"upper": "1/10000", "links": ["SW"]},
+    "WN fault": {"upper": "1/10000", "links": ["WN"]},
+    "NS fault": {"upper": "1/10000", "links": ["NS"]},
+    "EW fault": {"upper": "1/10000", "links": ["EW"]}
+  },
+  "plans": {
+    "Work on NS": ["NS"],
+    "Work on EW": ["EW"],
+    "Work on NE": ["NE"],
+    "Work on SW": ["SW"],
+    "Both diagonals": ["NS", "EW"]
+  }
+}

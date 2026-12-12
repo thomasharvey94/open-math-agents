@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Maintenance lab · Four-site network</title>
+<style>
+:root{
+  --ink:#112c36;--muted:#4e666e;--teal:#006b5d;--surface:#fff;--line:#dce5e3;
+  --tint:#e1f4eb;--well:#102f39;--valid:#53e1b8;--work:#cfb1ff;--fault:#ffa082;
+  color-scheme:light;font-family:"Segoe UI",system-ui,sans-serif;line-height:1.45;
+  background:#f1f5f3;color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+button,input,select{font:inherit;color:inherit}
+button,select,summary,input[type=range]{cursor:pointer}
+button{border:0;padding:0;background:none}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{
+  outline:3px solid #d77705;outline-offset:3px
+}
+button:disabled{cursor:default;opacity:.55}
+button:not(:disabled):active{transform:translateY(1px)}
+svg{display:block}
+header{border-bottom:1px solid var(--line);background:#fff}
+.wrap{width:min(1160px,calc(100% - 60px));margin:auto}
+.top,.row,.labelrow,.brand,.key,.actions{display:flex;align-items:center}
+.top,.row,.labelrow{justify-content:space-between;gap:12px}
+.top{height:70px}
+.brand{gap:13px}
+.logo{background:var(--teal);color:white;padding:8px;border-radius:12px}
+h1{font-size:21px;letter-spacing:-.65px;font-weight:700}
+.context{font-size:14px;color:var(--muted);border-left:1px solid var(--line);padding-left:16px;margin-left:5px}
+.actions{gap:20px}
+.offline{font-size:13px;display:inline-flex;align-items:center;gap:7px;color:var(--muted)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal)}
+#reset,.outline{display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:8px 14px;border:1px solid #c8d8d4;border-radius:10px;background:#fff;font-size:14px;font-weight:600}
+#reset:hover,.outline:hover:not(:disabled){border-color:var(--teal);color:var(--teal)}
+main.wrap{padding:23px 0 34px}
+.intro{display:flex;align-items:baseline;gap:18px;margin:0 0 20px}
+.intro h2{font-size:26px;letter-spacing:-.9px}
+.intro p{color:var(--muted);font-size:15px}
+.board{display:grid;grid-template-columns:1.13fr 1fr;gap:18px;grid-template-areas:"network controls" "replay ranking"}
+.card{border:1px solid var(--line);border-radius:19px;box-shadow:0 2px 3px #11352b04;min-width:0;padding:23px 25px;background:white}
+h2{font-size:20px;font-weight:660;letter-spacing:-.5px;line-height:1.25}
+.small{font-size:13px;color:var(--muted);line-height:1.45}
+.network{grid-area:network;background:var(--well);color:#fff;border-color:transparent;overflow:hidden;position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:18px}
+.network:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#98c9b932 .76px,transparent .86px) 0 0/17px 17px;mask-image:linear-gradient(transparent 2%,#000 28%,#000 70%,transparent 90%)}
+.network h2{font-size:18px}
+#status{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:650;color:#99f9db;background:#154b47;padding:5px 12px;border-radius:20px}
+#status:before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%}
+#status.down{background:#5d3934;color:#ffb99f}
+#diagram{width:100%;max-height:298px;margin:auto;overflow:visible}
+#diagram text{font:600 15px "Segoe UI",sans-serif;fill:#f0f6f5}
+#diagram .code{font-size:13.5px;fill:currentColor;letter-spacing:.3px;font-weight:700}
+#diagram .siteCode{font-size:15px;fill:var(--well);font-weight:800}
+.link{color:var(--valid)}
+.link .wire{fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round}
+.link .halo{fill:none;stroke:var(--well);stroke-width:12}
+.link.planned{color:var(--work)}.planned .wire{stroke-dasharray:8 7}
+.link.failed{color:var(--fault)}.failed .wire{stroke-dasharray:1 7;stroke-width:4}
+.node{fill:#d9fff1;stroke:var(--well);stroke-width:3}
+.node.cutoff{fill:var(--fault)}
+.key{display:flex;justify-content:center;gap:21px;color:#cee3e3;font-size:13px;margin:8px 0 13px}
+.key span{display:inline-flex;gap:7px;align-items:center}
+.key span:before{content:"";display:inline-block;width:23px;border-top:3px solid var(--valid);border-radius:1px}
+.key .work:before{border-color:var(--work);border-style:dashed;border-width:3px 0 0}
+.key .failed:before{border-color:var(--fault);border-style:dotted;border-width:3px 0 0}
+#state{padding-top:12px;border-top:1px solid #ffffff24;text-align:center;font-size:14px;color:#e1efef}
+.controls{grid-area:controls}
+select{border:1px solid #c1d3cf;border-radius:9px;background:white;padding:9px 30px 9px 12px;font-weight:600;max-width:100%}
+#job{min-width:176px}
+.metric{border-radius:13px;background:linear-gradient(105deg,#e0f3ec,#eff8f4);padding:16px 18px;margin:16px 0 20px}
+.metric .what{font-size:14px;font-weight:600;color:#246458}
+.primary{display:flex;align-items:baseline;gap:14px;margin:3px 0 6px}
+#probability{font-size:43px;line-height:1.2;letter-spacing:-1.6px;font-weight:660;color:#075b4d}
+#units{font-size:16px;color:#226254;font-weight:600}
+.metric .small{color:#356458}
+.controls h3{font-size:15px;font-weight:650}
+.cap{margin:11px 0 0}
+.cap label{display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:14px}
+.cap label span{margin-left:7px;font-size:13px;font-weight:400;color:var(--muted)}
+.cap output{color:#005e52;background:#eef5f1;border-radius:6px;min-width:36px;text-align:center;padding:2px 7px;font-weight:700}
+.cap input{display:block;width:100%;margin:0;height:25px;accent-color:var(--teal)}
+.note{margin-top:6px}
+.replay{grid-area:replay}.ranking{grid-area:ranking}
+.subtitle{margin:6px 0 12px;font-size:14px;color:var(--muted)}
+#against{font-size:14px;padding:7px 25px 7px 10px;min-width:166px}
+#against:disabled{cursor:default;opacity:.72}
+.compare{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+.compare label{font-weight:600}
+.value{margin:10px 0;color:var(--teal);font-size:14px;font-weight:600}
+#rows,#jobs{display:grid;gap:4px}
+.choice{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;width:100%;border-radius:9px;padding:9px 11px;font-size:14px;min-height:40px;border:1px solid transparent;background:#f5f8f7}
+.choice:hover{background:#eef5f1}
+.choice[aria-pressed=true]{color:#035c4f;background:var(--tint);border-color:#98d6bd}
+.choice .rowname{flex:1;line-height:1.3}
+.choice svg{width:19px;height:19px;flex-shrink:0;color:var(--teal)}
+.choice strong{font-weight:650}
+#rest{margin:12px 0 0}
+#jobs{margin-top:18px}
+.jobrow{display:grid;align-items:center;grid-template-columns:119px 1fr 48px}
+.track{height:8px;overflow:hidden;background:#dce7e4;border-radius:6px}
+.bar{display:block;height:100%;background:#73a7a0;border-radius:6px}
+.jobrow[aria-pressed=true] .bar{background:var(--teal)}
+.jobrow strong{text-align:right}
+.ranking .small{margin-top:16px}
+details{margin-top:18px;border-radius:13px;padding:14px 20px;background:#f9fbfa;border:1px solid var(--line);font-size:14px}
+summary{font-weight:620;color:#234c4e}
+details p{margin-top:8px;color:#395861;max-width:1040px}
+#check{color:var(--teal);font-weight:600}
+.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+@media(max-width:1010px){
+ .wrap{width:calc(100% - 36px)}.board{grid-template-columns:1fr 1fr;gap:14px}.card{padding:18px}
+ .intro{display:block}.intro p{margin-top:4px}.primary{gap:10px}#probability{font-size:37px}
+ .controls .row{align-items:flex-start;flex-wrap:wrap}.cap label span{display:block;margin:1px 0}
+ .actions{gap:12px}.context{display:none}.metric{padding:13px}.key{gap:12px}
+}
+@media(max-width:820px){
+ .board{grid-template-columns:1fr;grid-template-areas:"controls" "network" "replay" "ranking"}
+ .wrap{width:min(570px,calc(100% - 28px))}.top{height:62px}.offline{display:none}h1{font-size:19px}
+ .intro h2{font-size:23px}.intro p{font-size:14px}main.wrap{padding-top:15px}.intro{margin-bottom:14px}
+ .cap label span{display:inline;margin-left:6px}.controls .row{align-items:center}
+ #diagram{max-height:280px;margin-top:7px}#diagram .code{font-size:16px}
+ #diagram text{font-size:17px}#diagram .siteCode{font-size:18px}
+ .network{scroll-margin:10px}.jobrow{grid-template-columns:113px 1fr 37px}.choice{min-height:43px}
+}
+@media(max-width:450px){
+ .wrap{width:calc(100% - 20px)}.brand{gap:8px}.logo{width:34px;height:34px;padding:6px}
+ .card{padding:15px}.network{padding:15px 11px}.network .row{padding:0 4px}
+ .intro{padding-left:4px;padding-right:4px}.row{gap:8px}h2{font-size:18px}#job{min-width:0;font-size:14px;padding:9px}
+ .primary{flex-wrap:wrap;gap:2px 12px}#probability{font-size:35px}#units{font-size:14px}.metric{margin:12px 0 14px}
+ .labelrow small{max-width:105px;text-align:right}.key{font-size:12px;gap:10px}.key span{gap:5px}
+ .key span:before{width:17px}#state{font-size:13px}.cap label span{display:block;margin:0}
+ .compare{flex-wrap:wrap}#against{padding-right:10px;min-width:0}.outline,#reset{padding:7px 10px}
+ .jobrow{grid-template-columns:108px 1fr 32px;gap:9px}.choice{font-size:13.5px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <svg class="logo" width="38" height="38" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3 21 12 12 21 3 12Z M3 12H21" stroke="currentColor" stroke-width="1.7" fill="none"/>
+        <g fill="currentColor"><circle cx="12" cy="3" r="2.6"/><circle cx="3" cy="12" r="2.6"/><circle cx="12" cy="21" r="2.6"/><circle cx="21" cy="12" r="2.6"/></g>
+      </svg>
+      <h1>Maintenance lab</h1><span class="context">Fictional example · 4 sites · 6 links</span>
+    </div>
+    <div class="actions"><span class="offline"><span class="dot"></span>Works offline</span>
+      <button id="reset"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a7 7 0 1 1 1 7M3 3v5h5"/></svg>Reset</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro"><h2>Plan a maintenance window</h2><p>An outage means at least two sites can no longer reach each other.</p></div>
+  <noscript>Enable JavaScript to explore and verify this example. No internet connection is needed.</noscript>
+  <div class="board">
+    <section class="card controls" aria-labelledby="controls-heading">
+      <div class="row"><h2 id="controls-heading"><label for="job">Planned work</label></h2><select id="job"></select></div>
+      <div class="metric" aria-live="polite">
+        <p class="what">Worst-case outage probability</p>
+        <div class="primary"><span id="probability"></span><span id="units"></span></div>
+        <p class="small">This is the highest possible risk within the limits below. Events can occur together.</p>
+      </div>
+      <div class="labelrow"><h3>Shared event limits</h3><small class="small">Per 10,000 windows</small></div>
+      <div class="cap">
+        <label for="duct"><b>Common duct <span>NE and WN fail</span></b><output id="ductOut" for="duct"></output></label>
+        <input type="range" id="duct" min="0" max="40" step="1" value="30">
+      </div>
+      <div class="cap">
+        <label for="road"><b>Road works <span>WN and SW fail</span></b><output id="roadOut" for="road"></output></label>
+        <input type="range" id="road" min="0" max="40" step="1" value="10">
+      </div>
+      <p class="small note">Each of the six single-link faults has a fixed limit of 1 per 10,000.</p>
+    </section>
+    <section class="card network" id="network" aria-labelledby="network-heading">
+      <div class="row"><h2 id="network-heading">Network state</h2><span id="status" role="status"></span></div>
+      <svg id="diagram" viewBox="0 0 500 286" role="img" aria-labelledby="diagramTitle"></svg>
+      <div class="key"><span>In service</span><span class="work">Planned work</span><span class="failed">Fault</span></div>
+      <div id="state" aria-live="polite"></div>
+    </section>
+    <section class="card replay">
+      <div class="row"><h2>Replay an outage</h2><button id="clear" class="outline">Clear faults</button></div>
+      <p class="subtitle">Select a row to see the links lost in one possible worst case.</p>
+      <div class="compare"><label for="against">Compare with</label><select id="against"></select></div>
+      <p class="value" aria-live="polite"><span id="caption"></span> <strong id="mass"></strong> outages per 10,000</p>
+      <div id="rows"></div>
+      <p id="rest" class="small"></p>
+    </section>
+    <section class="card ranking">
+      <h2>Compare plans</h2>
+      <p class="subtitle">Worst-case outages per 10,000 windows. Select a plan to inspect it.</p>
+      <div id="jobs"></div>
+      <p class="small">Baseline means no planned work. Each plan can have a different worst case. Use “Compare with” to measure the gap under the same events.</p>
+    </section>
+  </div>
+  <details>
+    <summary>Why these bounds are exact</summary>
+    <p>This is a four-site example with eight possible events. A shared failure can affect several links. The crossing of NS and EW is not a site. The time window is the same for all limits.</p>
+    <p>For the selected plan, each outage must include events with a combined weight of at least 1. Multiplying each event’s weight by its limit and adding gives an upper bound. The replay rows attain it without exceeding any limit. The remaining probability goes to a window without faults.</p>
+    <p>In a comparison, only outages that the other plan avoids need to be covered. The replay rows then give the exact largest increase in risk under one shared distribution. A zero means the selected plan can never be worse under these limits.</p>
+    <p id="weights"></p>
+    <p id="check"></p>
+  </details>
+</main>
+<script id="data" type="application/json">{"model":{"sites":["North","East","South","West"],"links":{"NE":["North","East"],"ES":["East","South"],"SW":["South","West"],"WN":["West","North"],"NS":["North","South"],"EW":["East","West"]},"events":{"Common duct":{"upper":"3/1000","links":["NE","WN"]},"Road works":{"upper":"1/1000","links":["WN","SW"]},"NE fault":{"upper":"1/10000","links":["NE"]},"ES fault":{"upper":"1/10000","links":["ES"]},"SW fault":{"upper":"1/10000","links":["SW"]},"WN fault":{"upper":"1/10000","links":["WN"]},"NS fault":{"upper":"1/10000","links":["NS"]},"EW fault":{"upper":"1/10000","links":["EW"]}},"plans":{"Work on NS":["NS"],"Work on EW":["EW"],"Work on NE":["NE"],"Work on SW":["SW"],"Both diagonals":["NS","EW"]}},"templates":[{"0":[[2,2,1,1,1,1,0,0],[[88,1],[176,1],[140,1],[100,1]]],"1":[[2,2,1,1,1,1,0,0],[[24,2],[36,2]]],"1:2":[[2,0,2,2,0,0,0,0],[[24,2],[36,2]]],"1:3":[[2,0,2,2,0,0,0,0],[[36,2],[24,2]]],"1:4":[[2,0,2,2,0,0,0,0],[[36,2],[24,2]]],"1:5":[[0,0,0,0,0,0,0,0],[]],"2":[[2,2,1,1,1,1,0,0],[[88,1],[48,1],[12,1],[100,1]]],"2:1":[[0,2,2,0,0,2,0,0],[[12,1],[48,1],[104,1],[84,1]]],"2:3":[[2,2,2,0,2,0,0,0],[[12,2],[48,2]]],"2:4":[[0,2,2,0,2,0,0,0],[[12,2],[48,2]]],"2:5":[[0,0,0,0,0,0,0,0],[]],"3":[[1,1,0,1,0,1,1,1],[[176,1],[96,1],[88,1],[136,1]]],"3:1":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:2":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:4":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:5":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"4":[[1,1,0,1,0,1,1,1],[[72,2],[160,2]]],"4:1":[[0,0,0,0,0,2,2,0],[[72,2],[160,2]]],"4:2":[[2,0,0,0,0,2,2,0],[[72,2],[160,2]]],"4:3":[[2,0,0,0,0,2,2,0],[[72,2],[160,2]]],"4:5":[[0,0,0,0,0,2,2,0],[[72,2],[160,2]]],"5":[[2,2,1,1,1,1,0,0],[[24,2],[36,2]]],"5:1":[[0,2,2,0,0,2,0,0],[[20,2],[40,2]]],"5:2":[[2,0,2,2,0,0,0,0],[[24,2],[36,2]]],"5:3":[[2,2,1,1,1,1,0,0],[[24,2],[36,2]]],"5:4":[[2,2,1,1,1,1,0,0],[[24,2],[36,2]]]},{"0":[[1,0,1,1,0,0,1,2],[[88,1],[60,1],[100,1],[130,2]]],"1":[[2,2,1,1,1,1,0,0],[[130,2],[24,2],[36,2]]],"1:2":[[2,0,2,2,0,0,0,0],[[24,2],[36,2]]],"1:3":[[2,0,2,2,0,0,0,0],[[36,2],[24,2]]],"1:4":[[2,0,2,2,0,0,0,0],[[36,2],[24,2]]],"1:5":[[0,0,0,0,0,0,0,0],[]],"2":[[2,2,1,1,1,1,0,0],[[2,2],[88,1],[48,1],[12,1],[100,1]]],"2:1":[[0,2,2,0,0,2,0,0],[[2,2],[12,1],[48,1],[104,1],[84,1]]],"2:3":[[2,2,2,0,2,0,0,0],[[2,2],[12,2],[48,2]]],"2:4":[[0,2,2,0,2,0,0,0],[[2,2],[12,2],[48,2]]],"2:5":[[0,0,0,0,0,0,0,0],[]],"3":[[1,1,0,1,0,1,1,1],[[56,1],[130,2],[96,1],[88,1]]],"3:1":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:2":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:4":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:5":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"4":[[1,1,0,1,0,1,1,1],[[72,1],[100,1],[130,2],[44,1]]],"4:1":[[0,0,0,0,0,2,2,0],[[72,2],[160,2]]],"4:2":[[2,0,0,0,0,2,2,0],[[72,2],[160,2]]],"4:3":[[2,0,0,0,0,2,2,0],[[72,2],[160,2]]],"4:5":[[0,0,0,0,0,2,2,0],[[72,2],[160,2]]],"5":[[2,2,1,1,1,1,0,0],[[2,2],[24,2],[36,2]]],"5:1":[[0,2,2,0,0,2,0,0],[[2,2],[20,2],[40,2]]],"5:2":[[2,0,2,2,0,0,0,0],[[24,2],[36,2]]],"5:3":[[2,2,1,1,1,1,0,0],[[2,2],[24,2],[36,2]]],"5:4":[[2,2,1,1,1,1,0,0],[[2,2],[24,2],[36,2]]]},{"0":[[1,0,1,1,0,0,1,2],[[88,1],[60,1],[100,1],[130,2]]],"1":[[2,0,2,2,0,0,0,2],[[24,2],[36,2],[130,2]]],"1:2":[[2,0,2,2,0,0,0,0],[[24,2],[36,2]]],"1:3":[[2,0,2,2,0,0,0,0],[[36,2],[24,2]]],"1:4":[[2,0,2,2,0,0,0,0],[[36,2],[24,2]]],"1:5":[[0,0,0,0,0,0,0,0],[]],"2":[[2,2,1,1,1,1,0,0],[[2,4],[88,1],[48,1],[12,1],[100,1]]],"2:1":[[0,2,2,0,0,2,0,0],[[2,4],[12,1],[48,1],[104,1],[84,1]]],"2:3":[[2,2,2,0,2,0,0,0],[[2,4],[12,2],[48,2]]],"2:4":[[0,2,2,0,2,0,0,0],[[2,4],[12,2],[48,2]]],"2:5":[[0,0,0,0,0,0,0,0],[]],"3":[[0,0,0,2,0,0,2,2],[[56,2],[130,2],[66,2]]],"3:1":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:2":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:4":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:5":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"4":[[1,0,1,1,0,0,1,2],[[72,1],[100,1],[130,2],[44,1]]],"4:1":[[0,0,0,0,0,2,2,0],[[72,2],[160,2]]],"4:2":[[2,0,0,0,0,2,2,0],[[72,2],[160,2]]],"4:3":[[2,0,0,0,0,2,2,0],[[72,2],[160,2]]],"4:5":[[0,0,0,0,0,2,2,0],[[72,2],[160,2]]],"5":[[2,2,1,1,1,1,0,0],[[2,4],[24,2],[36,2]]],"5:1":[[0,2,2,0,0,2,0,0],[[2,4],[20,2],[40,2]]],"5:2":[[2,0,2,2,0,0,0,0],[[24,2],[36,2]]],"5:3":[[2,2,1,1,1,1,0,0],[[2,4],[24,2],[36,2]]],"5:4":[[2,2,1,1,1,1,0,0],[[2,4],[24,2],[36,2]]]},{"0":[[0,1,0,1,1,0,2,1],[[60,1],[176,1],[140,1],[65,2]]],"1":[[2,2,1,1,1,1,0,0],[[1,2],[24,2],[36,2]]],"1:2":[[2,0,2,2,0,0,0,0],[[1,2],[24,2],[36,2]]],"1:3":[[2,0,2,2,0,0,0,0],[[1,2],[36,2],[24,2]]],"1:4":[[2,0,2,2,0,0,0,0],[[1,2],[36,2],[24,2]]],"1:5":[[0,0,0,0,0,0,0,0],[]],"2":[[0,2,0,2,2,0,2,0],[[65,2],[48,2],[12,2]]],"2:1":[[0,2,2,0,0,2,0,0],[[12,1],[48,1],[104,1],[84,1]]],"2:3":[[0,2,0,2,2,0,0,0],[[12,2],[48,2]]],"2:4":[[0,2,2,0,2,0,0,0],[[12,2],[48,2]]],"2:5":[[0,0,0,0,0,0,0,0],[]],"3":[[0,1,0,1,1,0,2,1],[[56,1],[176,1],[65,2],[136,1]]],"3:1":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:2":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:4":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:5":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"4":[[1,1,0,1,0,1,1,1],[[100,1],[72,1],[129,2],[44,1]]],"4:1":[[0,0,0,0,0,2,2,0],[[72,2],[160,2]]],"4:2":[[0,0,0,2,0,0,0,2],[[72,2],[160,2]]],"4:3":[[0,0,0,2,0,0,0,2],[[72,2],[160,2]]],"4:5":[[0,0,0,0,0,2,2,0],[[72,2],[160,2]]],"5":[[2,2,1,1,1,1,0,0],[[1,2],[24,2],[36,2]]],"5:1":[[0,2,2,0,0,2,0,0],[[20,2],[40,2]]],"5:2":[[2,0,2,2,0,0,0,0],[[1,2],[24,2],[36,2]]],"5:3":[[2,2,1,1,1,1,0,0],[[1,2],[24,2],[36,2]]],"5:4":[[2,2,1,1,1,1,0,0],[[1,2],[24,2],[36,2]]]},{"0":[[0,0,0,2,0,0,2,2],[[65,2],[60,2],[130,2]]],"1":[[2,2,1,1,1,1,0,0],[[1,2],[130,2],[24,2],[36,2]]],"1:2":[[2,0,2,2,0,0,0,0],[[1,2],[24,2],[36,2]]],"1:3":[[2,0,2,2,0,0,0,0],[[1,2],[36,2],[24,2]]],"1:4":[[2,0,2,2,0,0,0,0],[[1,2],[36,2],[24,2]]],"1:5":[[0,0,0,0,0,0,0,0],[]],"2":[[0,2,0,2,2,0,2,0],[[2,2],[65,2],[48,2],[12,2]]],"2:1":[[0,2,2,0,0,2,0,0],[[2,2],[12,1],[48,1],[104,1],[84,1]]],"2:3":[[0,2,0,2,2,0,0,0],[[2,2],[12,2],[48,2]]],"2:4":[[0,2,2,0,2,0,0,0],[[2,2],[12,2],[48,2]]],"2:5":[[0,0,0,0,0,0,0,0],[]],"3":[[0,0,0,2,0,0,2,2],[[56,2],[130,2],[65,2]]],"3:1":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:2":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:4":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:5":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"4":[[0,0,0,2,0,0,2,2],[[65,2],[130,2],[44,2]]],"4:1":[[0,0,0,0,0,2,2,0],[[72,2],[160,2]]],"4:2":[[0,0,0,2,0,0,0,2],[[72,2],[160,2]]],"4:3":[[0,0,0,2,0,0,0,2],[[72,2],[160,2]]],"4:5":[[0,0,0,0,0,2,2,0],[[72,2],[160,2]]],"5":[[2,2,1,1,1,1,0,0],[[1,2],[2,2],[24,2],[36,2]]],"5:1":[[0,2,2,0,0,2,0,0],[[2,2],[20,2],[40,2]]],"5:2":[[2,0,2,2,0,0,0,0],[[1,2],[24,2],[36,2]]],"5:3":[[2,2,1,1,1,1,0,0],[[1,2],[2,2],[24,2],[36,2]]],"5:4":[[2,2,1,1,1,1,0,0],[[1,2],[2,2],[24,2],[36,2]]]},{"0":[[0,0,0,2,0,0,2,2],[[65,2],[60,2],[130,2]]],"1":[[2,0,2,2,0,0,0,2],[[1,2],[24,2],[36,2],[130,2]]],"1:2":[[2,0,2,2,0,0,0,0],[[1,2],[24,2],[36,2]]],"1:3":[[2,0,2,2,0,0,0,0],[[1,2],[36,2],[24,2]]],"1:4":[[2,0,2,2,0,0,0,0],[[1,2],[36,2],[24,2]]],"1:5":[[0,0,0,0,0,0,0,0],[]],"2":[[0,2,0,2,2,0,2,0],[[2,4],[65,2],[48,2],[12,2]]],"2:1":[[0,2,2,0,0,2,0,0],[[2,4],[12,1],[48,1],[104,1],[84,1]]],"2:3":[[0,2,0,2,2,0,0,0],[[2,4],[12,2],[48,2]]],"2:4":[[0,2,2,0,2,0,0,0],[[2,4],[12,2],[48,2]]],"2:5":[[0,0,0,0,0,0,0,0],[]],"3":[[0,0,0,2,0,0,2,2],[[56,2],[130,2],[66,2]]],"3:1":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:2":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:4":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:5":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"4":[[0,0,0,2,0,0,2,2],[[65,2],[130,2],[44,2]]],"4:1":[[0,0,0,0,0,2,2,0],[[72,2],[160,2]]],"4:2":[[0,0,0,2,0,0,0,2],[[72,2],[160,2]]],"4:3":[[0,0,0,2,0,0,0,2],[[72,2],[160,2]]],"4:5":[[0,0,0,0,0,2,2,0],[[72,2],[160,2]]],"5":[[2,2,1,1,1,1,0,0],[[1,2],[2,4],[24,2],[36,2]]],"5:1":[[0,2,2,0,0,2,0,0],[[2,4],[20,2],[40,2]]],"5:2":[[2,0,2,2,0,0,0,0],[[1,2],[24,2],[36,2]]],"5:3":[[2,2,1,1,1,1,0,0],[[1,2],[2,4],[24,2],[36,2]]],"5:4":[[2,2,1,1,1,1,0,0],[[1,2],[2,4],[24,2],[36,2]]]},{"0":[[0,1,0,1,1,0,2,1],[[60,1],[176,1],[140,1],[65,2]]],"1":[[2,2,1,1,1,1,0,0],[[1,4],[24,2],[36,2]]],"1:2":[[2,0,2,2,0,0,0,0],[[1,4],[24,2],[36,2]]],"1:3":[[2,0,2,2,0,0,0,0],[[1,4],[36,2],[24,2]]],"1:4":[[2,0,2,2,0,0,0,0],[[1,4],[36,2],[24,2]]],"1:5":[[0,0,0,0,0,0,0,0],[]],"2":[[0,2,0,2,2,0,2,0],[[65,2],[48,2],[12,2]]],"2:1":[[0,2,2,0,0,2,0,0],[[12,1],[48,1],[104,1],[84,1]]],"2:3":[[0,2,0,2,2,0,0,0],[[12,2],[48,2]]],"2:4":[[0,2,2,0,2,0,0,0],[[12,2],[48,2]]],"2:5":[[0,0,0,0,0,0,0,0],[]],"3":[[0,1,0,1,1,0,2,1],[[56,1],[176,1],[65,2],[136,1]]],"3:1":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:2":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:4":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:5":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"4":[[0,0,0,2,0,0,2,2],[[65,2],[129,2],[44,2]]],"4:1":[[0,0,0,0,0,2,2,0],[[72,2],[160,2]]],"4:2":[[0,0,0,2,0,0,0,2],[[72,2],[160,2]]],"4:3":[[0,0,0,2,0,0,0,2],[[72,2],[160,2]]],"4:5":[[0,0,0,0,0,2,2,0],[[72,2],[160,2]]],"5":[[2,2,1,1,1,1,0,0],[[1,4],[24,2],[36,2]]],"5:1":[[0,2,2,0,0,2,0,0],[[20,2],[40,2]]],"5:2":[[2,0,2,2,0,0,0,0],[[1,4],[24,2],[36,2]]],"5:3":[[2,2,1,1,1,1,0,0],[[1,4],[24,2],[36,2]]],"5:4":[[2,2,1,1,1,1,0,0],[[1,4],[24,2],[36,2]]]},{"0":[[0,0,0,2,0,0,2,2],[[65,2],[60,2],[130,2]]],"1":[[2,2,1,1,1,1,0,0],[[1,4],[130,2],[24,2],[36,2]]],"1:2":[[2,0,2,2,0,0,0,0],[[1,4],[24,2],[36,2]]],"1:3":[[2,0,2,2,0,0,0,0],[[1,4],[36,2],[24,2]]],"1:4":[[2,0,2,2,0,0,0,0],[[1,4],[36,2],[24,2]]],"1:5":[[0,0,0,0,0,0,0,0],[]],"2":[[0,2,0,2,2,0,2,0],[[2,2],[65,2],[48,2],[12,2]]],"2:1":[[0,2,2,0,0,2,0,0],[[2,2],[12,1],[48,1],[104,1],[84,1]]],"2:3":[[0,2,0,2,2,0,0,0],[[2,2],[12,2],[48,2]]],"2:4":[[0,2,2,0,2,0,0,0],[[2,2],[12,2],[48,2]]],"2:5":[[0,0,0,0,0,0,0,0],[]],"3":[[0,0,0,2,0,0,2,2],[[56,2],[130,2],[65,2]]],"3:1":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:2":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:4":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:5":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"4":[[0,0,0,2,0,0,2,2],[[65,2],[130,2],[44,2]]],"4:1":[[0,0,0,0,0,2,2,0],[[72,2],[160,2]]],"4:2":[[0,0,0,2,0,0,0,2],[[72,2],[160,2]]],"4:3":[[0,0,0,2,0,0,0,2],[[72,2],[160,2]]],"4:5":[[0,0,0,0,0,2,2,0],[[72,2],[160,2]]],"5":[[2,2,1,1,1,1,0,0],[[1,4],[2,2],[24,2],[36,2]]],"5:1":[[0,2,2,0,0,2,0,0],[[2,2],[20,2],[40,2]]],"5:2":[[2,0,2,2,0,0,0,0],[[1,4],[24,2],[36,2]]],"5:3":[[2,2,1,1,1,1,0,0],[[1,4],[2,2],[24,2],[36,2]]],"5:4":[[2,2,1,1,1,1,0,0],[[1,4],[2,2],[24,2],[36,2]]]},{"0":[[0,0,0,2,0,0,2,2],[[65,2],[60,2],[130,2]]],"1":[[2,0,2,2,0,0,0,2],[[1,4],[24,2],[36,2],[130,2]]],"1:2":[[2,0,2,2,0,0,0,0],[[1,4],[24,2],[36,2]]],"1:3":[[2,0,2,2,0,0,0,0],[[1,4],[36,2],[24,2]]],"1:4":[[2,0,2,2,0,0,0,0],[[1,4],[36,2],[24,2]]],"1:5":[[0,0,0,0,0,0,0,0],[]],"2":[[0,2,0,2,2,0,2,0],[[2,4],[65,2],[48,2],[12,2]]],"2:1":[[0,2,2,0,0,2,0,0],[[2,4],[12,1],[48,1],[104,1],[84,1]]],"2:3":[[0,2,0,2,2,0,0,0],[[2,4],[12,2],[48,2]]],"2:4":[[0,2,2,0,2,0,0,0],[[2,4],[12,2],[48,2]]],"2:5":[[0,0,0,0,0,0,0,0],[]],"3":[[0,0,0,2,0,0,2,2],[[56,2],[130,2],[66,2]]],"3:1":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:2":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:4":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"3:5":[[0,0,0,2,0,0,2,0],[[136,2],[96,2]]],"4":[[0,0,0,2,0,0,2,2],[[65,2],[130,2],[44,2]]],"4:1":[[0,0,0,0,0,2,2,0],[[72,2],[160,2]]],"4:2":[[0,0,0,2,0,0,0,2],[[72,2],[160,2]]],"4:3":[[0,0,0,2,0,0,0,2],[[72,2],[160,2]]],"4:5":[[0,0,0,0,0,2,2,0],[[72,2],[160,2]]],"5":[[2,2,1,1,1,1,0,0],[[1,4],[2,4],[24,2],[36,2]]],"5:1":[[0,2,2,0,0,2,0,0],[[2,4],[20,2],[40,2]]],"5:2":[[2,0,2,2,0,0,0,0],[[1,4],[24,2],[36,2]]],"5:3":[[2,2,1,1,1,1,0,0],[[1,4],[2,4],[24,2],[36,2]]],"5:4":[[2,2,1,1,1,1,0,0],[[1,4],[2,4],[24,2],[36,2]]]}]}</script>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const DATA = JSON.parse($("data").textContent);
+const {sites,links,events,plans} = DATA.model;
+const labels = Object.keys(links), names = Object.keys(events);
+const jobs = ["Baseline", ...Object.keys(plans)];
+const bits = (items, universe) => items.reduce((a,v) => a | (1 << universe.indexOf(v)), 0);
+const chosen = (list,mask) => list.filter((_,i) => mask & (1<<i));
+const work = jobs.map(name => bits(plans[name] || [],labels));
+const hits = names.map(e => bits(events[e].links,labels));
+const byEvent = Array.from({length:256}, (_,mask) =>
+  chosen(hits,mask).reduce((a,v) => a|v,0));
+
+// Find all connected components, keeping isolated sites in the result.
+function groups(down) {
+  const left = new Set(sites), parts = [];
+  while(left.size) {
+    const root = left.values().next().value, part = [root];
+    left.delete(root);
+    for(const site of part) {
+      labels.forEach((label,i) => {
+        if(down & (1<<i)) return;
+        const [a,b] = links[label];
+        const other = a === site ? b : b === site ? a : null;
+        if(left.delete(other)) part.push(other);
+      });
+    }
+    parts.push(part);
+  }
+  return parts.sort((a,b)=>b.length-a.length);
+}
+const parts = Array.from({length:64}, (_,mask)=>groups(mask));
+const fails = work.map(planned => byEvent.map(down => parts[planned|down].length > 1));
+const adverse = {};
+for(const key of Object.keys(DATA.templates[0])) {
+  const [a,b] = key.split(":").map(Number);
+  adverse[key] = fails[a].map((bad,m) => bad && (b === undefined || !fails[b][m]));
+}
+function check(condition) {
+  if(!condition) throw new Error("Certificate verification failed");
+}
+
+// All arithmetic in the checks is integral. Prices are in halves and mass
+// in 1/20,000 units. Nine templates cover both sliders at 0, 1, and 2.
+// Above 2 an event either has zero price or a singleton witness of price 1.
+// In the latter case give its row exactly the additional available mass.
+function certificate(key,duct,road) {
+  check([duct,road].every(v=>Number.isInteger(v) && v>=0 && v<=40));
+  const caps = [duct,road,1,1,1,1,1,1];
+  const block = DATA.templates[Math.min(2,duct)*3+Math.min(2,road)];
+  const [price,template] = block[key];
+  const rows = template.map(([mask,mass]) => [mask,mass]);
+  for(let i=0;i<2;i++) {
+    if(caps[i]<=2 || !price[i]) continue;
+    const singleton = rows.find(([mask]) => mask===(1<<i));
+    check(price[i]===2 && singleton && singleton[1]===4);
+    singleton[1] += (caps[i]-2)*2;
+  }
+  check(price.length===8 && price.every(x=>Number.isInteger(x) && x>=0 && x<=2));
+  const bad = adverse[key], usage = Array(8).fill(0);
+  let total=0;
+  for(const [mask,mass] of rows) {
+    check(bad[mask] && Number.isInteger(mass) && mass>0);
+    total += mass;
+    for(let i=0;i<8;i++) if(mask & (1<<i)) usage[i]+=mass;
+  }
+  check(!bad[0] && total <= 20000 && usage.every((m,i)=>m<=2*caps[i]));
+  check(total===price.reduce((cost,x,i)=>cost+x*caps[i],0));
+  // Every scenario is checked directly, independently of the table generator.
+  for(let mask=0;mask<256;mask++) {
+    if(!bad[mask]) continue;
+    let cover=0;
+    for(let i=0;i<8;i++) if(mask & (1<<i)) cover+=price[i];
+    check(cover>=2);
+  }
+  return {rows,price,total};
+}
+
+const xy=[[250,47],[415,143],[250,239],[85,143]];
+const paths=[
+  "M250 47L415 143","M415 143L250 239","M250 239L85 143",
+  "M85 143L250 47","M250 47V239","M85 143H240A10 10 0 0 1 260 143H415"
+];
+const tags=[[333,95],[333,191],[167,191],[167,95],[250,94],[334,143]];
+const titleXY=[[250,16],[461,148],[250,279],[40,148]];
+let replay=0;
+function diagram() {
+  const index=Number($("job").value), other=$("against").value;
+  const planned=work[index], fault=byEvent[replay], down=planned|fault;
+  const components=parts[down], connected=components.length===1;
+  const title=jobs[index]+". "+(replay?chosen(names,replay).join(", "):"No faults")+
+    ". Sites grouped by connectivity. "+components.map(p=>p.join(", ")).join(" / ");
+  let svg='<title id="diagramTitle">'+title+'</title>';
+  labels.forEach((name,i)=>{
+    const [x,y]=tags[i], line=paths[i], bit=1<<i;
+    const cls=planned&bit ? "planned" : fault&bit ? "failed" : "up";
+    svg+='<g class="link '+cls+'"><path class="halo" d="'+line+'"/><path class="wire" d="'+line+'"/>'+
+      '<rect x="'+(x-20)+'" y="'+(y-12)+'" width="40" height="24" rx="7" fill="#102f39" stroke="currentColor"/>'+
+      '<text class="code" x="'+x+'" y="'+(y+5)+'" text-anchor="middle">'+name+'</text></g>';
+  });
+  sites.forEach((name,i)=>{
+    const [x,y]=xy[i], [tx,ty]=titleXY[i];
+    const isolated=components.some(part=>part.length===1 && part[0]===name);
+    svg+='<circle class="node'+(isolated?" cutoff":"")+'" r="19" cx="'+x+'" cy="'+y+'"/>'+
+      '<text text-anchor="middle" class="siteCode" x="'+x+'" y="'+(y+5)+'">'+name[0]+'</text>'+
+      '<text text-anchor="middle" x="'+tx+'" y="'+ty+'">'+name+'</text>';
+  });
+  $("diagram").innerHTML=svg;
+  $("status").textContent=connected?"Connected":"Disconnected";
+  $("status").classList.toggle("down",!connected);
+  const cut=components.filter(p=>p.length===1);
+  let message;
+  if(!replay) {
+    message=(planned ? chosen(labels,planned).join(" and ")+" offline for work." : "All links in service.")+
+      " All four sites can communicate.";
+  } else {
+    const split=cut.length ? cut.map(p=>p[0]).join(" and ")+" isolated." :
+      components.map(p=>p.map(s=>s[0]).join(" + ")).join(" apart from ")+".";
+    message=chosen(names,replay).join(" + ")+" · "+split;
+    if(other!=="") message+=" "+jobs[Number(other)]+" stays connected.";
+  }
+  $("state").textContent=message;
+  $("clear").disabled=!replay;
+  document.querySelectorAll("#rows button").forEach(btn=>
+    btn.setAttribute("aria-pressed",String(Number(btn.dataset.mask)===replay)));
+}
+
+const massText = n=>(n/2).toLocaleString("en-US",{maximumFractionDigits:1});
+function render() {
+  const selected=Number($("job").value), other=$("against").value;
+  const key=String(selected)+(other===""?"":":"+other);
+  const a=Number($("duct").value), b=Number($("road").value);
+  $("ductOut").textContent=a; $("roadOut").textContent=b;
+  const totals=jobs.map((_,i)=>certificate(String(i),a,b).total);
+  const peak=Math.max(...totals);
+  $("probability").textContent=Number((totals[selected]/200).toFixed(3))+"%";
+  $("units").textContent=massText(totals[selected])+" per 10,000";
+  [...$("jobs").children].forEach((btn,i)=>{
+    btn.setAttribute("aria-pressed",String(i===selected));
+    btn.querySelector(".bar").style.width=(100*totals[i]/peak)+"%";
+    btn.querySelector("strong").textContent=massText(totals[i]);
+  });
+  const {rows,price,total}=certificate(key,a,b);
+  $("caption").textContent=other===""?"This mix causes":"The selected job can add up to";
+  $("mass").textContent=massText(total);
+  $("rows").replaceChildren();
+  if(!rows.length) $("rows").textContent="No extra outage is possible within these limits.";
+  for(const [mask,mass] of rows) {
+    const button=document.createElement("button");
+    button.type="button";button.className="choice";button.dataset.mask=mask;
+    const eventText=chosen(names,mask).join(" + ");
+    button.innerHTML='<svg aria-hidden="true" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9.5" fill="none" stroke="currentColor" stroke-width="1.35"/><path d="M9 6.8 15.4 11 9 15.2Z" fill="currentColor"/></svg>'+
+      '<span class="rowname">'+eventText+'</span><strong>'+massText(mass)+'</strong>';
+    button.setAttribute("aria-label","Replay "+eventText+", "+massText(mass)+" per 10,000");
+    button.onclick=()=>{
+      replay=replay===mask?0:mask;
+      diagram();
+      $("network").scrollIntoView({block:"nearest"});
+    };
+    $("rows").append(button);
+  }
+  $("rest").textContent=massText(20000-total)+" per 10,000 windows have no faults in this example mix."+
+    (other!=="" && rows.length?" "+jobs[Number(other)]+" avoids every outage above.":"");
+  const terms=price.map((v,i)=>v?names[i]+" × "+v/2:"").filter(Boolean);
+  $("weights").textContent=terms.length?"The weighted total uses "+terms.join(", ")+
+    ". Unlisted events have weight zero.":"Every event has weight zero in this comparison.";
+  $("check").textContent="All 256 event combinations checked. The upper bound and the replay agree.";
+  replay=0;
+  diagram();
+}
+function selectJob(i) {
+  $("job").value=String(i);
+  $("against").replaceChildren(new Option("No comparison",""));
+  $("against").disabled=!i;
+  if(i) jobs.forEach((name,j)=>{if(j && j!==i) $("against").add(new Option(name,j))});
+  render();
+}
+jobs.forEach((name,i)=>{
+  $("job").add(new Option(name,i));
+  const button=document.createElement("button");
+  button.type="button";button.className="choice jobrow";
+  button.innerHTML='<span>'+name+'</span><span class="track"><span class="bar"></span></span><strong></strong>';
+  button.onclick=()=>{
+    selectJob(i);
+    if(matchMedia("(max-width:820px)").matches) $("controls-heading").scrollIntoView({block:"start"});
+  };
+  $("jobs").append(button);
+});
+$("job").onchange=()=>selectJob(Number($("job").value));
+$("against").onchange=render;
+$("duct").oninput=render;
+$("road").oninput=render;
+$("clear").onclick=()=>{replay=0;diagram()};
+$("reset").onclick=()=>{
+  $("duct").value="30";$("road").value="10";
+  selectJob(1);
+};
+selectJob(1);
+</script>
+</body>
+</html>

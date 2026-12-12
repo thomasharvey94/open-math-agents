@@ -1,5 +1,7 @@
 # Lean proofs for the network reliability calculation
 
+For planned work with shared failures, start with the [four-site lab and exact calculator](maintenance.md). For independent equal-probability links, the [six-site design rule](SixMulti.md) now covers all multigraphs on eleven links. The [structural proof H1](../dec12-reliability-official-h1/README.md) passed the project checker locally, alongside H3. H2 and the full H4 remain open.
+
 Download the [offline outage planner](outage-planner.html) and open it in a browser to select a site count, compare route lengths, test simultaneous failures and export a network. No installation or network connection is required. [Proof and calculator guide](triple-design.md)
 
 The [computer-assisted proof of the full conjecture](../dec11-reliability-result/README.md) uses exact external computations and published graph and matroid theorems. The [formal reduction](../run-392/reduction.md) identifies four proof obligations. Left to Solve received it as [receipt 80005](https://lefttosolve.com/api/submissions/d6b1b447a799d5f72d651331). Its positive-chain realization step has a [standalone proof and local checker verdict](../dec11-reliability-official-h3/README.md). The following results use the upstream labeled multigraph definitions.
@@ -11,7 +13,7 @@ The [computer-assisted proof of the full conjecture](../dec11-reliability-result
 | [Optimal two-link maintenance schedules](pair-design.md) | Sharp safe-pair bound and equality test over every connected network on at least ten sites with five more links than sites. Includes an exact high-survival comparison and a calculator. |
 | [Choosing which bridge to reroute](bridge-design.md) | Single moves and shared routes with exact gains under independent or correlated outages. Includes an exact planner and tests. |
 | [Testing outages on at most fifteen links](CutShift.md) | With five more links than sites and no bridges, compress any outage to a graph of at most ten vertices. A second construction arranges every series class into a chain. |
-| [Six sites with eleven distinct links](SixSimple.md) | Lean verifies all 1,365 simple networks. The optimal layout changes at survival probability 1 − √2/2. The case allowing parallel links remains separate. |
+| [Six sites with eleven distinct links](SixSimple.md) | Lean verifies all 1,365 simple networks. The optimal layout changes at survival probability 1 − √2/2. [The general theorem](SixMulti.md) includes parallel links and loops. |
 | [Ten small-network profiles](small-profiles.md) | Physical outage counts for all ten candidate layouts on one through nine sites, the exact six-site crossover for independent links, and a probability comparison for correlated counts with uniform outage locations. |
 | [Arbitrary corridor endpoints](generic-kernels.md) | Given a physical network's representation on ten junctions and fifteen corridors, seven coefficients recover its reliability even with length-zero contractions. The relabeling proof handles reversal of each corridor independently. |
 | [Two simultaneous outages](two-outages.md) | Every unbalanced allocation loses a connected two-outage state compared with any balanced allocation on a backbone tolerant of two corridor failures. The comparison extends to independent high-survival links. |
