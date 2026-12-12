@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Transect • Route survey planner</title>
+<style>
+:root{font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#102e35;background:#f1f5f3;--teal:#056b65;--muted:#48636b;--edge:#cededb;--rust:#aa411b;--paper:#fff;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0}
+main,header{max-width:1192px;padding:0 24px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:19px;border-bottom:1px solid var(--edge)}
+header strong{display:inline-flex;align-items:center;gap:10px;font-size:20px;letter-spacing:-.5px}
+header small,.kicker{font-size:11px;font-weight:730;line-height:1.35;letter-spacing:1.3px;text-transform:uppercase}
+header small{color:var(--muted);text-align:right}
+h1,h2,h3,p{margin:0}
+h1{font:500 clamp(28px,4vw,44px)/1.12 Georgia,serif;letter-spacing:-1.1px}
+.intro{padding:28px 0 18px}
+.intro p{margin-top:9px;color:var(--muted);max-width:880px;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2.08fr) minmax(300px,1fr);gap:18px;align-items:start}
+.panel{background:white;border:1px solid var(--edge);border-radius:15px;overflow:hidden}
+.pad{padding:21px}
+.kicker{color:var(--teal)}
+h2{font-size:19px;line-height:1.3;letter-spacing:-.45px}
+h3{font-size:15px;line-height:1.4}
+label{display:block;font-size:13px;font-weight:620;color:#2b484d}
+input,button,textarea{font:inherit;color:inherit;max-width:100%}
+button,summary{cursor:pointer}
+button{border:1px solid #b8ceca;background:#fff;border-radius:8px;padding:9px 12px;font-size:14px;line-height:1.35;font-weight:620}
+button:hover{background:#edf7f4;border-color:var(--teal)}
+button:focus-visible,input:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #ab530d;outline-offset:3px}
+button[aria-pressed=true],.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+.primary:hover,button[aria-pressed=true]:hover{background:#07504f}
+button:disabled{cursor:default;opacity:.55}
+input,textarea{display:block;margin-top:5px;border:1px solid #abc3bf;background:white;border-radius:7px;padding:9px 10px;font-size:15px;width:100%;font-weight:480;font-variant-numeric:tabular-nums}
+textarea{font-family:var(--mono);font-size:14px}
+.strip{display:grid;grid-template-columns:1.65fr repeat(3,minmax(120px,1fr));gap:18px;align-items:end;background:#e3eeeb;border-radius:13px;padding:16px 18px;margin-bottom:18px}
+.strip label,.label{color:#1a4646;font-size:13px;font-weight:630}
+.pills{display:flex;gap:3px;background:#fff;padding:3px;border-radius:9px;border:1px solid #abc3bf;margin-top:5px}
+.pills button{flex:1;padding:7px 6px;border:0;font-size:13px;white-space:nowrap;border-radius:6px}
+.metric{font-size:43px;line-height:1.07;letter-spacing:-2px;font-weight:630;font-variant-numeric:tabular-nums}
+.metric small{font-size:19px;letter-spacing:-.3px;font-weight:450;color:var(--muted)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.muted,.note{color:var(--muted);font-size:13px}
+.note{font-size:14px;line-height:1.55}
+.badge{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--rust);background:#fff0e9;padding:7px 12px;border-radius:20px;font-size:13px;font-weight:670;line-height:1.3}
+.badge.ok{color:#05635a;background:#dcf4eb}
+.metricline{margin:6px 0 9px;flex-wrap:wrap}
+.chart{display:block;width:100%;height:auto;margin:12px auto 0}
+.legend{display:flex;align-items:center;gap:8px 16px;font-size:12px;color:#405f63;flex-wrap:wrap}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--teal)}
+.cross{color:var(--rust);font-size:19px;line-height:12px;font-weight:700}
+.line{width:18px;height:3px;background:var(--teal)}
+.diamond{width:9px;height:9px;transform:rotate(45deg);background:#64529a}
+.callout{background:#fbf6ef;padding:14px 18px;border-top:1px solid #ecdfd1;line-height:1.55;font-size:14px}
+.callout.quiet{background:#ecf7f3;border-color:#d3e6df}
+.callout strong{display:block;margin-bottom:3px}
+.plan{border-top:4px solid var(--teal)}
+.plan h2{margin:8px 0;font-size:23px;letter-spacing:-.6px}
+.steps{display:flex;flex-direction:column;gap:7px;margin:15px 0}
+.step{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:7px;text-align:left;font-weight:600;padding:10px 11px}
+.step b{font-size:12px;padding:5px;background:#edf5f3;color:#275d56;text-align:center;border-radius:50%}
+.step em{font-size:15px;font-style:normal;font-variant-numeric:tabular-nums}
+.rule{border-top:1px solid var(--edge);padding-top:16px;margin-top:17px}
+#stops{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#stops button{padding:8px;font-size:13px}
+.inline{border:0;text-decoration:underline;text-underline-offset:3px;color:var(--teal);padding:4px;background:transparent;font-size:13px}
+details{margin-top:16px;background:#fff;border:1px solid var(--edge);border-radius:11px}
+summary{padding:16px 19px;font-size:15px;font-weight:650}
+details[open] summary{border-bottom:1px solid var(--edge)}
+.scroll{overflow-x:auto}
+table{font-size:14px;border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+td,th{white-space:nowrap;padding:10px 16px;border-bottom:1px solid #e4eeec}
+td:first-child,th:first-child{text-align:left}
+th{font-size:12px;background:#f6faf9}
+tr.bad{color:#8e2d12;background:#fff1eb}
+.edit{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.edit p,.edit label,.edit button{margin-top:10px}
+.edit p:first-child{margin-top:0}
+.fields{display:flex;gap:12px}
+.fields label{flex:1}
+footer{font-size:13px;color:var(--muted);margin:22px 0 35px;max-width:980px}
+#err{padding:14px 16px;color:#8e2d12;background:#fff1eb;border-radius:10px;margin-bottom:15px}
+#result[hidden]{display:none}
+sup{vertical-align:top}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.plan{order:-1}.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.step{font-size:13px}.step em{font-size:13px}}
+@media(max-width:550px){main,header{padding-inline:13px}header small{font-size:10px;letter-spacing:.7px}header strong{font-size:17px}.intro{padding:19px 1px 14px}.intro p{font-size:14px}.pad{padding:15px}.strip{padding:12px;gap:12px 10px}.strip label,.label{font-size:12px}.pills button{font-size:12px}.grid{gap:12px}.steps,.edit{grid-template-columns:1fr}.plan{order:0}.metric{font-size:35px}.badge{font-size:12px;padding:6px 9px}.legend{gap:7px 11px}.chart{width:calc(100% + 14px);margin-left:-7px}.metricline{gap:9px}.step b{padding:4px}}
+@media print{body{background:#fff}.grid{display:block}.panel,.strip{break-inside:avoid}header{padding-block:8px}#edit,.inline{display:none}.chart{max-height:280px}.plan{margin-top:16px}details{break-inside:avoid}}
+.cash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin:16px 0}
+#costinfo{padding:14px;background:#edf6f2;margin:14px 0;border-radius:9px}
+#comparecost{display:flex;gap:6px;flex-wrap:wrap}
+#comparecost button{display:flex;flex-direction:column;gap:4px;align-items:center;padding:8px 10px;min-width:68px}
+#comparecost span{font-size:12px}
+.cash .row{flex-wrap:wrap}.cash label{min-width:0}
+#timebox{margin-top:0;margin-bottom:16px}
+#timebox label{margin:10px 0}
+#timebox p{margin:8px 0}
+#timepanel{border-radius:10px;padding:15px;background:#edf6f2}
+#breakrate,#price{overflow-wrap:anywhere}
+#budget textarea{margin-top:6px}
+#budget p{margin:8px 0;overflow-wrap:anywhere}
+#costerror{background:#fff1eb;color:#8e2d12;padding:10px;border-radius:8px}
+#costresults[hidden],#costerror[hidden]{display:none}
+@media(max-width:760px){.cash{grid-template-columns:minmax(0,1fr)}}
+@media print{#export,#restoreCost{display:none}}
+</style>
+</head>
+<body>
+<header><strong><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#056b65"/><path d="M5 13Q11 6 16 12T27 11M5 21Q11 14 16 20T27 19" stroke="#e3fbf0" fill="none" stroke-width="2.2"/></svg>Transect</strong><small>Synthetic survey · Offline planning tool</small></header>
+<main>
+<section class="intro"><h1>Where could a peak go unseen?</h1>
+<p>Explore a river survey with uncertain sample locations. Find the highest signal the readings allow and choose where to check again. All measurements are illustrative, with no regulatory interpretation.</p></section>
+<div class="strip">
+<div><div class="label" id="loglabel">Movement log</div><div class="pills" role="group" aria-labelledby="loglabel"><button id="missing" aria-pressed="true">Missing</button><button id="logged" aria-pressed="false">Verified</button></div></div>
+<label>Faulty readings allowed<input type="number" id="faults" value="1" min="0" max="13" step="1"></label>
+<label>Threshold (FU)<input type="number" id="threshold" value="6" min="0" step="0.25"></label>
+<label>Follow-up cap (FU)<input type="number" id="follow" value="3" min="0" step="0.25"></label>
+</div>
+<details id="timebox"><summary id="timehead">Account for changes over time</summary>
+<div class="pad">
+<p class="note">Choose the time you want to assess. For each reading, enter the number of hours before or after that time as a positive distance. The field may change by up to the hourly rate in either direction. A zero rate keeps the field fixed.</p>
+<div class="cash">
+<div>
+<div class="fields"><label>Rate (FU per hour)<input type="number" min="0" max="100" id="drift" value="0" step="0.01"></label><label>Follow-up hours<input id="gap" type="number" value="0" min="0" max="240" step="0.1"></label></div>
+<label>Hours from target time, one per original reading<input id="ages" value="" placeholder="Blank assumes all at target time"></label>
+<p class="muted">Use up to 240 hours with two decimal places. The follow-up offset applies to exact stops and is the default for costed checks.</p>
+<button id="timedemo" class="primary">Load timed example</button> <button id="timeclear">Use fixed field</button>
+</div>
+<div id="timepanel" aria-live="polite"><div class="kicker">First hourly rate that allows the threshold</div><div id="breakrate" class="metric"></div>
+<p class="note" id="sensitivity"></p></div>
+</div></div></details>
+<div id="err" role="alert" hidden></div>
+<div id="result">
+<div class="grid">
+<section class="panel">
+<div class="pad">
+<div class="kicker" id="kpi">Highest possible signal</div>
+<div class="row metricline"><div class="metric" id="peak"></div><div id="status" class="badge"></div></div>
+<div class="note" id="explain" aria-live="polite"></div>
+<svg class="chart" id="plot" role="img" aria-label="A feasible worst-case field and its sample locations"></svg>
+<div class="legend"><span><i class="line"></i>Possible field</span><span><i class="swatch"></i>Reading cap</span><span><i class="cross">×</i>Allowed fault</span><span><i class="diamond"></i>Trusted cap</span></div>
+</div>
+<div class="callout" id="risk"></div>
+</section>
+<aside class="panel plan"><div class="pad">
+<div class="kicker">Follow-up plan</div>
+<h2 id="headline"></h2><p id="why" class="note"></p>
+<div class="steps" id="steps"></div>
+<p class="muted" id="assumption"></p>
+<div class="rule"><div class="row"><h3>Try your own stops</h3><button class="inline" id="clear">Clear</button></div>
+<div id="stops" aria-label="Confirmed locations"></div>
+<p class="muted" id="compare"></p></div>
+</div></aside>
+</div>
+<details><summary>Inspect the worst-case readings</summary><div class="scroll"><table><thead><tr><th>Reading</th><th>Location window (km)</th><th>Possible km</th><th>Cap (FU)</th><th>Field (FU)</th><th>Status</th></tr></thead><tbody id="readings"></tbody></table></div>
+<p class="note pad">This is one pattern consistent with the assumptions. An allowed fault means the model could disregard that reading. The display cannot diagnose an instrument.</p></details>
+<details id="budget"><summary>Compare costs with uncertain locations and lost follow-ups</summary>
+<div class="pad">
+<p class="note">Start from the original survey and threshold. This alternative plan uses its own list of checks, location ranges and upper caps. It ignores the exact stops selected above. Allow some checks to fail even if all the original faults also occur.</p>
+<div class="cash">
+<div>
+<div class="row"><label>Lost follow-ups allowed<input type="number" id="lost" min="0" max="15" step="1" value="1"></label><button id="export" class="primary">Save inputs</button></div>
+<div id="costinfo" aria-live="polite">
+<div class="kicker">Minimum spend</div>
+<div class="metric" id="price"></div>
+<p id="costdetail" class="note"></p>
+</div>
+<p class="muted">Compare prices by loss allowance</p><div id="comparecost"></div>
+</div>
+<div>
+<h3>Costed checks</h3>
+<p class="muted">List a unique name, low km, high km, upper cap (FU) and cost for each check. A sixth entry can override the follow-up time in hours. Use up to 16 rows. Costs exclude travel and shared setup.</p>
+<label>Name, low km, high km, cap, cost<textarea spellcheck="false" rows="10" id="offers">West pier,0,0.2,3,4
+West path,1.8,2.2,3,7
+West mooring,0.5,1,3.1,6
+Upper bridge,4,4.4,3,5
+Buoy,5.75,6.25,3,11
+Midpoint pier,5.9,6.1,3.2,6
+Lower bridge,7.6,8,3,5
+East ferry,10,10.3,3.1,8
+East landing,10.7,11.1,3,5
+East pier,11.9,12,3,4</textarea></label>
+<button id="restoreCost" class="inline">Restore example checks</button>
+</div></div>
+<p role="alert" id="costerror" hidden></p>
+<div id="costresults">
+<div class="scroll"><table><thead><tr><th>Selected check</th><th>Location (km)</th><th>Cap (FU)</th><th>Cost</th></tr></thead><tbody id="bought"></tbody></table></div>
+<p id="costsupport" class="muted"></p>
+</div>
+<p class="note">Each successful check must confirm its input cap or lower at the measurement time. Results show caps adjusted to the target time. Every possible threshold location needs one more blocking check than the number that can fail. Save the inputs for a separate cost certificate with field_checks.py.</p>
+</div></details>
+</div>
+<details id="edit"><summary>Edit survey data and follow-up locations</summary>
+<div class="edit pad">
+<div><p class="note">Enter one row per reading in travel order. Supply five numbers separated by commas. Use the upper cap in fluorescence units (FU), the earliest and latest positions in km, and the smallest and largest steps from the preceding sample in km. The first step is ignored.</p>
+<label>Upper cap, low km, high km, min step, max step<textarea id="rows" rows="8" spellcheck="false">3,0,0,0,0
+3,1,3,1.5,2.5
+3,3,5,1.5,2.5
+3.5,5,7,1.5,2.5
+3,7,9,1.5,2.5
+3,9,11,1.5,2.5
+3,12,12,1.5,2.5</textarea></label></div>
+<div><div class="fields"><label>Length (km)<input id="length" type="number" min="0.01" step="0.01" value="12"></label><label>Gradient (FU/km)<input id="rate" type="number" step="0.01" min="0.01" value="1"></label></div>
+<label>Candidate stops in km, separated by commas<input id="sites" type="text" value="0,3,6,9,12"></label>
+<p class="muted">Use up to 14 readings and six candidate stops. Supply nonnegative numbers with at most two decimal places. Movement bounds apply only when Verified is selected. Both modes keep the order and location windows.</p>
+<button id="apply" class="primary">Apply survey</button> <button id="reset">Restore example</button>
+</div></div></details>
+<details><summary>How the decision works</summary>
+<div class="pad note"><p>The field is nonnegative. Over any distance, its change is bounded by the gradient times that distance. A peak of height H at x can be tested using the smallest compatible profile, max(0, H − gradient × distance from x). Any higher profile is at least as hard to fit under the caps.</p>
+<p style="margin-top:10px">The solver tests every split between earlier and later readings. It finds individual readings and pairs whose caps conflict with that peak, then checks whether the allowed failures can remove every conflict. The orange markers locate all places that could reach the threshold, including isolated points. A value exactly at the threshold still counts.</p>
+<p style="margin-top:10px">Each follow-up is assumed to give a trusted upper bound at an exact location. The plan checks subsets of the listed stops, minimizing the number needed to rule out the threshold. Ties favor a lower final peak. Within that plan, it tries the most effective stop first. Equal results favor the earlier location. A cap is an upper limit, so a lower measurement is compatible. Include instrument uncertainty in each cap.</p>
+<p style="margin-top:10px">Inputs are converted to scaled integers. The solver tests exact candidate heights and checks the reconstructed location and cap constraints. Displayed positions may be rounded. All computation stays in this file.</p></div></details>
+<footer>Use this for survey planning only. A conclusion requires justified movement limits, credible bounds on variation in space and time, and plausible fault allowances. Include instrument uncertainty in the caps. A shared fault affecting several readings counts once for each affected cap.</footer>
+</main>
+<script>
+"use strict";
+// Decision arithmetic uses integers. Two decimal inputs use hundredths.
+// Heights and K times positions use 1/20000 units so that taking pair
+// averages is exact. Midpoints of breakpoints are exact half-integers.
+const U = 20000;
+function requireThat(ok, reason) { if (!ok) throw Error(reason); }
+function fixed(value, name, limit=10000) {
+  let s=String(value).trim();
+  requireThat(/^\d{1,5}(\.\d{1,2})?$/.test(s), name+" needs a nonnegative number with up to two decimals.");
+  let [a,b=""]=s.split(".");
+  let v=Number(a)*100+Number(b.padEnd(2,"0"));
+  requireThat(v<=100*limit, name+" exceeds "+limit+".");
+  return v;
+}
+function makeRoute(input) {
+  const k=fixed(input.rate,"Gradient limit",100);
+  const L=fixed(input.length,"Route length")*2*k;
+  const H=fixed(input.threshold,"Threshold")*200;
+  const drift=fixed(input.drift??0,"Change rate",100);
+  const gap=fixed(input.gap??0,"Follow-up time offset",240);
+  const C=fixed(input.follow,"Follow-up cap")*200+2*drift*gap;
+  let ages=String(input.ages??"").trim();
+  ages=ages?ages.split(",").map(s=>fixed(s,"Time offset",240)):[];
+  requireThat(L>0 && k>0,"Length and gradient limit must be positive.");
+  const rows=input.rows.trim().split(/\r?\n/).map((line,i)=>{
+    const entries=line.split(",");
+    requireThat(entries.length===5,"Reading "+(i+1)+" needs five comma-separated numbers.");
+    const [u,l,r,a,b]=entries.map(t=>fixed(t,"Reading "+(i+1)));
+    requireThat(l<=r && r*2*k<=L && a<=b,"Check location and step bounds on reading "+(i+1)+".");
+    const age=ages[i]??0;
+    return {raw:u*200,age,u:u*200+2*drift*age,l:l*2*k,r:r*2*k,a:input.logged?a*2*k:0,b:input.logged?b*2*k:L};
+  });
+  let n=rows.length, f=Number(input.faults);
+  requireThat(n>0 && n<=14,"Use 1 to 14 readings.");
+  requireThat(String(input.faults).trim()!=="" && Number.isInteger(f) && f>=0 && f<n,"The fault budget must be a whole number below the reading count.");
+  const sites=[...new Set(input.sites.split(",").map(s=>fixed(s,"Follow-up location")*2*k))].sort((x,y)=>x-y);
+  requireThat(sites.length<=6 && sites.every(x=>x<=L),"Supply up to six distinct stops within the route.");
+  requireThat(!ages.length||ages.length===n,"Provide exactly one time offset per original reading or leave the time list empty.");
+  rows.unshift({raw:0,age:0,u:0,l:0,r:0,a:0,b:0});
+  let d=Array.from({length:n+1},(_,i)=>Array.from({length:n+1},(_,j)=>i===j?0:L));
+  for(let i=1;i<=n;i++){
+    const {l,r,a,b}=rows[i];
+    d[0][i]=r; d[i][0]=-l;
+    if(i>=2){ d[i-1][i]=Math.min(b,L); d[i][i-1]=-a; }
+  }
+  for(let t=0;t<=n;t++) for(let i=0;i<=n;i++) for(let j=0;j<=n;j++) d[i][j]=Math.min(d[i][j],d[i][t]+d[t][j]);
+  requireThat(d.every((row,i)=>row[i]===0),"No ordered route fits these windows and movements.");
+  return {n,k,L,H,C,f,rows,sites,d,drift,gap,X:k*200};
+}
+// Delete forced vertices. For the remaining bipartite graph find a matching,
+// then the cover from vertices not reached on the left or reached on the right.
+function cover(q,cut,h,a,b) {
+  const {n,d,rows,f}=q;
+  let bad=new Set(), adj=Array.from({length:n+1},()=>[]);
+  for(let i=1;i<=n;i++){
+    if(rows[i].u+(i<=cut?b+d[i][0]:d[0][i]-a)<h) bad.add(i);
+  }
+  if(bad.size>f) return null;
+  for(let i=1;i<=cut;i++) if(!bad.has(i)) for(let j=cut+1;j<=n;j++)
+    if(!bad.has(j) && rows[i].u+rows[j].u+d[i][j]<2*h) adj[i].push(j);
+  let match=Array(n+1).fill(0);
+  function augment(i,seen) {
+    for(const j of adj[i]) if(!seen.has(j)){
+      seen.add(j);
+      if(!match[j] || augment(match[j],seen)){ match[j]=i; return true; }
+    }
+    return false;
+  }
+  let count=0;
+  for(let i=1;i<=cut;i++) if(augment(i,new Set())) if(++count+bad.size>f) return null;
+  const used=new Set(match), reach=new Set();
+  function mark(i){
+    reach.add(i);
+    for(const j of adj[i]) if(!reach.has(j) && match[j]!==i){
+      reach.add(j);
+      if(match[j]) mark(match[j]);
+    }
+  }
+  for(let i=1;i<=cut;i++) if(!used.has(i)) mark(i);
+  const target=count+bad.size;
+  for(let i=1;i<=n;i++) if((i<=cut)!==reach.has(i)) bad.add(i);
+  requireThat(bad.size===target && adj.every((v,i)=>bad.has(i)||v.every(j=>bad.has(j))),"Internal cover check failed.");
+  return bad;
+}
+// For the original survey only, all conflicts weaken monotonically with
+// the temporal allowance. Each one changes truth at most once. At an
+// exact breakpoint multiply every distance and height by the common
+// denominator. With at most 240 hours all products are safe integers.
+function firstRate(q){
+  const candidates=[[0,1]];
+  const add=(p,d)=>{if(d>0&&p>0)candidates.push([p,d]);};
+  for(let i=1;i<=q.n;i++){
+    const row=q.rows[i], gap=q.H-row.raw;
+    add(gap-q.L-q.d[i][0],row.age);
+    add(gap-q.d[0][i],row.age);
+    for(let j=i+1;j<=q.n;j++){
+      add(gap+q.H-q.rows[j].raw-q.d[i][j],row.age+q.rows[j].age);
+    }
+  }
+  candidates.sort((a,b)=>a[0]*b[1]-b[0]*a[1]);
+  function feasible([p,d]){
+    const scaled={n:q.n,f:q.f,rows:q.rows.map(r=>({u:d*r.raw+p*r.age})),
+                  d:q.d.map(row=>row.map(x=>x*d))};
+    for(let cut=0;cut<=q.n;cut++)if(cover(scaled,cut,q.H*d,0,q.L*d)!==null)return true;
+    return false;
+  }
+  let a=-1,b=candidates.length;
+  while(a+1<b){
+    let t=(a+b)>>1;
+    if(feasible(candidates[t]))b=t;else a=t;
+  }
+  if(b===candidates.length)return null;
+  let [num,den]=candidates[b];den*=200;
+  let x=num,y=den;
+  while(y){let r=x%y;x=y;y=r;}
+  return [num/x,den/x];
+}
+function find(q,h,start,end,extra=[]) {
+  const {n,d,rows,f,L}=q;
+  for(let cut=0;cut<=n;cut++){
+    const bad=cover(q,cut,h,start,end);
+    if(bad===null) continue;
+    let s=[];
+    for(let i=0;i<=n;i++){
+      let best=-end-d[i][0];
+      for(let j=1;j<=n;j++) best=Math.max(best,(j>cut&&!bad.has(j)?h-rows[j].u:-L)-d[i][j]);
+      s.push(best);
+    }
+    const x=-s[0], p=s.map(t=>t+x);
+    const value=z=>Math.max(0,h-Math.abs(x-z));
+    requireThat(x>=start && x<=end && bad.size<=f && extra.every(z=>value(z)<=q.C),"Peak reconstruction failed.");
+    for(let i=1;i<=n;i++){
+      let row=rows[i], step=p[i]-p[i-1];
+      requireThat(row.l<=p[i] && p[i]<=row.r && (i===1||(row.a<=step&&step<=row.b)) &&
+        (bad.has(i)||value(p[i])<=row.u),"Witness disagrees with the original data.");
+    }
+    return {x,h,p,bad,value};
+  }
+  return null;
+}
+function locate(q,h,extra) {
+  const z=extra.slice().sort((a,b)=>a-b), radius=h-q.C;
+  for(let split=0;split<=z.length;split++){
+    const a=split?Math.max(0,z[split-1]+radius):0;
+    const b=split===z.length?q.L:Math.min(q.L,z[split]-radius);
+    if(a<=b){ const w=find(q,h,a,b,z); if(w) return w; }
+  }
+  return null;
+}
+function maximum(q,extra=[]) {
+  const {n,L,d,rows,C}=q;
+  const hs=new Set([0]);
+  for(let i=1;i<=n;i++){
+    let u=rows[i].u;
+    hs.add(u+L+d[i][0]); hs.add(u+d[0][i]);
+    for(let j=i+1;j<=n;j++) hs.add((u+rows[j].u+d[i][j])/2);
+    for(let z of extra) {
+      hs.add((u+C+z+d[i][0])/2);
+      hs.add((u+C+d[0][i]-z)/2);
+    }
+  }
+  for(let z of extra){
+    hs.add(C+z); hs.add(C+L-z);
+    for(let t of extra) hs.add(C+Math.abs(z-t)/2);
+  }
+  const all=[...hs].filter(x=>x>=0).sort((a,b)=>a-b);
+  let a=0,b=all.length;
+  while(a+1<b){
+    let m=(a+b)>>1;
+    if(locate(q,all[m],extra)) a=m; else b=m;
+  }
+  const w=locate(q,all[a],extra);
+  requireThat(w && !locate(q,all[a]+1,extra),"Peak verification failed.");
+  return w;
+}
+function bands(q) {
+  const {H,L,n,d,rows}=q;
+  let points=new Set([0,L]), out=[];
+  for(let i=1;i<=n;i++){
+    let r=H-rows[i].u;
+    points.add(-d[i][0]+r); points.add(d[0][i]-r);
+  }
+  let xs=[...points].filter(x=>x>=0&&x<=L).sort((a,b)=>a-b);
+  xs.forEach((x,i)=>{
+    let at=!!find(q,H,x,x);
+    let y=xs[i+1], m=(x+y)/2;
+    let right=i+1<xs.length && !!find(q,H,m,m);
+    requireThat(!right || at,"Interval endpoint mismatch.");
+    if(at){
+      let b=right?y:x;
+      if(out.length && out[out.length-1][1]===x) out[out.length-1][1]=b;
+      else out.push([x,b]);
+    }
+  });
+  return out;
+}
+function remaining(q,regions,extra) {
+  const r=q.H-q.C;
+  if(r<=0) return regions.slice();
+  for(let z of extra) regions=regions.flatMap(([a,b])=>{
+    if(b<=z-r||a>=z+r) return [[a,b]];
+    let out=[];
+    if(a<=z-r) out.push([a,z-r]);
+    if(b>=z+r) out.push([z+r,b]);
+    return out;
+  });
+  return regions;
+}
+function analyze(q){
+  let cache=new Map();
+  function score(z) {
+    const key=z.slice().sort((a,b)=>a-b).join(",");
+    if(!cache.has(key)) cache.set(key,maximum(q,z));
+    return cache.get(key);
+  }
+  const regions=bands(q);
+  let best=null;
+  for(let mask=0;mask<1<<q.sites.length;mask++){
+    let z=q.sites.filter((_,i)=>mask&(1<<i));
+    if(best && best.length<z.length) continue;
+    if(!remaining(q,regions,z).length && (!best || best.length>z.length || score(z).h<score(best).h)) best=z;
+  }
+  const target=best||q.sites, plan=[];
+  while(plan.length<target.length){
+    const order=target.filter(z=>!plan.includes(z)).sort((a,b)=>score([...plan,a]).h-score([...plan,b]).h||a-b);
+    if(!best && score([...plan,order[0]]).h===score(plan).h && score(target).h===score(plan).h) break;
+    plan.push(order[0]);
+  }
+  requireThat((score(plan).h<q.H)===(best!==null),"Plan and peak checks differ.");
+  return {score,regions,plan,success:best!==null};
+}
+// Price a second survey independently of the idealized exact stations.
+// Every interval is open. Keep isolated points and all breakpoints.
+function parseOffers(q,raw) {
+  let names=new Set();
+  const offers=raw.trim().split(/\r?\n/).map((row,i)=>{
+    const cells=row.split(",").map(x=>x.trim());
+    requireThat(cells.length===5||cells.length===6,"Check "+(i+1)+" needs a name, four numbers and optional hours.");
+    const age=cells.length===6?fixed(cells.pop(),"Check time offset",240):q.gap;
+    const name=cells.shift();
+    requireThat(name.length>0 && name.length<=80 && !names.has(name),"Use unique check names of 1 to 80 characters.");
+    names.add(name);
+    const [l,h,u,c]=cells.map(x=>fixed(x,"Check "+(i+1)));
+    const left=2*q.k*l, right=2*q.k*h, cap=200*u+2*q.drift*age;
+    requireThat(left<=right&&right<=q.L,"Check the location range for "+name+".");
+    return {name,left,right,cap,age,raw:200*u,cost:c,start:right-q.H+cap,end:left+q.H-cap};
+  });
+  requireThat(offers.length<=16,"Use up to 16 checks.");
+  return offers;
+}
+function costOptions(q,regions,offers) {
+  let cuts=new Set(regions.flat());
+  for(const o of offers) { cuts.add(o.start); cuts.add(o.end); }
+  let xs=[...cuts].sort((a,b)=>a-b);
+  for(let i=1;i<xs.length;i++) cuts.add((xs[i]+xs[i-1])/2);
+  const samples=[...cuts].filter(x=>regions.some(([l,h])=>l<=x&&x<=h)).sort((a,b)=>a-b);
+  const evidence=samples.map(x=>({
+    x,mask:offers.reduce((s,o,j)=>o.start<x && x<o.end ? s | (1<<j) : s,0)
+  }));
+  const masks=[...new Set(evidence.map(e=>e.mask))];
+  const minimal=masks.filter(m=>!masks.some(k=>k!==m&&(m&k)===k));
+  const size=1<<offers.length, count=new Uint8Array(size), price=new Int32Array(size);
+  let best=Array(16).fill(null);
+  for(let s=0;s<size;s++){
+    if(s){
+      const rest=s&(s-1),j=31-Math.clz32(s^rest);
+      count[s]=count[rest]+1;price[s]=price[rest]+offers[j].cost;
+    }
+    let depth=16;
+    for(const m of minimal)depth=Math.min(depth,count[m&s]);
+    for(let loss=0;loss<depth;loss++){
+      let cur=best[loss];
+      if(!cur||price[s]<cur.price||(price[s]===cur.price&&count[s]<cur.count))
+        best[loss]={price:price[s],count:count[s],mask:s};
+    }
+    if(!minimal.length)break;
+  }
+  return {best,evidence,count};
+}
+function exportInputs(q,offers,lost) {
+  const kmDec=x=>(x/q.X).toFixed(2);
+  const rows=q.rows.slice(1);
+  return {
+    survey:{length:kmDec(q.L),rate:(q.k/100).toFixed(2),
+      caps:rows.map(r=>(r.raw/U).toFixed(2)),hours:rows.map(r=>(r.age/100).toFixed(2)),
+      windows:rows.map(r=>[kmDec(r.l),kmDec(r.r)]),
+      steps:rows.slice(1).map(r=>[kmDec(r.a),kmDec(r.b)])},
+    threshold:(q.H/U).toFixed(2),faults:q.f,lost,drift:(q.drift/100).toFixed(2),
+    checks:offers.map(o=>({name:o.name,left:kmDec(o.left),right:kmDec(o.right),
+                         cap:(o.raw/U).toFixed(2),cost:(o.cost/100).toFixed(2),hours:(o.age/100).toFixed(2)}))
+  };
+}
+const $=id=>document.getElementById(id);
+const fmt=x=>String(Number(x.toFixed(5)));
+const hfmt=h=>fmt(h/U);
+const fields=["rows","sites","length","rate","faults","threshold","follow","ages","drift","gap"];
+function read(){return Object.fromEntries(fields.map(id=>[id,$(id).value]));}
+const defaults=read();
+let q, a, selected=[], logged=false, valid=false;
+function km(x){return fmt(x/q.X);}
+function rangeLabel([l,r]){return l===r?km(l):km(l)+"–"+km(r);}
+function chart(w,regions) {
+  const W=Math.max(290,Math.round($("plot").getBoundingClientRect().width)), H=W<500?288:328;
+  const left=W<500?36:43, right=W-20, top=28, bottom=H-66;
+  const x=t=>left+(right-left)*t/q.L;
+  const raw=Math.max(1,w.h/U,q.H/U,...q.rows.map(row=>row.u/U),selected.length?q.C/U:0);
+  const unit=10**Math.floor(Math.log10(raw/4));
+  const stride=[1,1.5,2,2.5,3,4,5,10].find(n=>n*unit>=raw/4)*unit;
+  const ymax=4*stride*U, y=h=>bottom-(bottom-top)*h/ymax;
+  let s='<defs><linearGradient id="wash" x2="0" y2="100%"><stop stop-color="#4dbba9" stop-opacity=".38"/><stop offset="1" stop-color="#4dbba9" stop-opacity=".05"/></linearGradient></defs>';
+  function line(x1,y1,x2,y2,c,width=1,more=""){s+='<line x1="'+x1+'" x2="'+x2+'" y1="'+y1+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+width+'" '+more+'/>';}
+  function txt(px,py,label,align="middle",c="#48636b",size=12){s+='<text x="'+px+'" y="'+py+'" font-size="'+size+'" text-anchor="'+align+'" fill="'+c+'">'+label+'</text>';}
+  txt(left,13,"Signal (FU)","start");
+  for(let i=0;i<=4;i++){
+    let value=stride*i, py=y(value*U);
+    line(left,py,right,py,"#dbe6e3"); txt(left-7,py+4,fmt(value),"end",undefined,11);
+  }
+  const ticks=(W<480||q.L/q.X>1000)?3:6;
+  for(let i=0;i<=ticks;i++){
+    let t=q.L*i/ticks;
+    line(x(t),top,x(t),bottom,"#edf3f1");
+    txt(x(t),bottom+17,String(Number((t/q.X).toFixed(2))),"middle",undefined,11);
+  }
+  let curve=[0,Math.max(0,w.x-w.h),w.x,Math.min(q.L,w.x+w.h),q.L].map(t=>x(t)+","+y(w.value(t))).join(" ");
+  s+='<polygon points="'+left+','+bottom+" "+curve+' '+right+','+bottom+'" fill="url(#wash)"/>';
+  line(left,y(q.H),right,y(q.H),"#aa411b",1.6,'stroke-dasharray="5 4"');
+  txt(right,13,"Threshold "+hfmt(q.H)+" FU","end","#9f3c18");
+  s+='<polyline points="'+curve+'" fill="none" stroke="#056b65" stroke-linejoin="round" stroke-width="3"/>';
+  line(x(w.x),y(w.h),x(w.x),bottom,"#07716a",1,'stroke-dasharray="3 3"');
+  s+='<circle cx="'+x(w.x)+'" cy="'+y(w.h)+'" r="5.4" fill="#056b65" stroke="white" stroke-width="1.6"/>';
+  for(let i=1;i<=q.n;i++){
+    if(w.bad.has(i)) continue;
+    let px=x(w.p[i]),py=y(q.rows[i].u);
+    s+='<circle cx="'+px+'" cy="'+py+'" r="4.7" fill="white" stroke="#056b65" stroke-width="2"><title>Reading '+i+' · '+km(w.p[i])+" km · "+hfmt(q.rows[i].u)+' FU</title></circle>';
+  }
+  for(let i of w.bad){
+    let px=x(w.p[i]),py=y(q.rows[i].u);
+    line(px,py,px,y(w.value(w.p[i])),"#a03f18",1.5,'stroke-dasharray="4 3"');
+    line(px-5,py-5,px+5,py+5,"#ad401c",3); line(px-5,py+5,px+5,py-5,"#ad401c",3);
+    txt(px,py+20,"#"+i,"middle","#a33b15",11);
+  }
+  for(let z of selected){
+    s+='<rect x="-5" y="-5" width="10" height="10" transform="translate('+x(z)+' '+y(q.C)+') rotate(45)" fill="#64529a" stroke="white" stroke-width="1.5"><title>Trusted stop at '+km(z)+' km</title></rect>';
+  }
+  const band=H-34;
+  line(left,band,right,band,"#dce6e4",7,'stroke-linecap="round"');
+  for(let [l,r] of regions) line(x(l),band,x(r),band,"#be5624",8,'stroke-linecap="round"');
+  txt(left,H-10,"Possible threshold sites","start",regions.length?"#a44318":"#49665f");
+  txt(right,H-10,"km","end");
+  $("plot").setAttribute("viewBox","0 0 "+W+" "+H);
+  $("plot").innerHTML=s;
+}
+function paint() {
+  if(!valid) return;
+  const w=a.score(selected), regions=remaining(q,a.regions,selected);
+  const clear=w.h<q.H;
+  requireThat(clear===!regions.length,"Region verification failed.");
+  $("peak").innerHTML=hfmt(w.h)+' <small>FU</small>';
+  $("status").className="badge"+(clear?" ok":"");
+  $("status").textContent=clear?"Below threshold":"Threshold possible";
+  $("kpi").textContent=selected.length?"Highest possible after follow-up":"Highest possible signal";
+  const faults=[...w.bad].sort((a,b)=>a-b);
+  $("explain").textContent="One compatible profile peaks at "+km(w.x)+" km"+(faults.length?", with "+(faults.length===1?"reading ":"readings ")+faults.map(i=>"#"+i).join(", ")+" allowed to fail.":", with all caps respected.");
+  chart(w,regions);
+  $("risk").className="callout"+(clear?" quiet":"");
+  $("risk").innerHTML=clear?"<strong>No threshold sites remain.</strong>Every compatible profile stays below "+hfmt(q.H)+" FU under these assumptions.":"<strong>Possible threshold sites along the route</strong>"+regions.map(rangeLabel).join(" · ")+" km. Isolated positions count too.";
+  let baseline=a.score([]).h;
+  $("headline").textContent=!a.success?"More coverage needed":a.plan.length?"Check km "+km(a.plan[0])+" first":"No extra stops needed";
+  $("why").textContent=!a.success?"Even all listed stops cannot rule out the threshold at the assumed cap. Try closer spacing or a stronger cap.":a.plan.length?
+    "The shortest plan uses "+a.plan.length+(a.plan.length===1?" stop":" stops")+". Select a step to show the highest peak after all checks through that step.":"The original readings already rule out "+hfmt(q.H)+" FU. Try changing the movement log or fault allowance.";
+  const steps=$("steps");
+  steps.replaceChildren();
+  for(let i=0;i<=a.plan.length;i++){
+    const list=a.plan.slice(0,i), btn=document.createElement("button");
+    btn.className="step";
+    btn.innerHTML='<b>'+(i||"–")+'</b><span>'+(i?"Check "+km(list[i-1])+" km":"Original survey")+'</span><em>'+hfmt(a.score(list).h)+' FU</em>';
+    btn.setAttribute("aria-pressed",String(list.length===selected.length && list.every(z=>selected.includes(z))));
+    btn.addEventListener("click",()=>{selected=list;paint();$("steps").children[i].focus({preventScroll:true});});
+    steps.append(btn);
+  }
+  $("assumption").textContent="Each stop assumes a trusted bound of "+hfmt(q.C)+" FU at the target time, including any allowance for change.";
+  $("stops").replaceChildren();
+  q.sites.forEach((z,i)=>{
+    let b=document.createElement("button");
+    b.textContent=km(z)+" km";
+    b.setAttribute("aria-pressed",String(selected.includes(z)));
+    b.addEventListener("click",()=>{
+      selected=selected.includes(z)?selected.filter(v=>v!==z):[...selected,z];
+      paint();$("stops").children[i].focus({preventScroll:true});
+    });
+    $("stops").append(b);
+  });
+  $("clear").disabled=!selected.length;
+  $("compare").textContent=selected.length?"Selected "+selected.length+" of "+q.sites.length+". The peak bound falls by "+hfmt(baseline-w.h)+" FU.":"Select one or more locations to compare routes.";
+  let rows="";
+  for(let i=1;i<=q.n;i++){
+    const r=q.rows[i], isBad=w.bad.has(i);
+    rows+='<tr class="'+(isBad?"bad":"")+'"><td>#'+i+"</td><td>"+rangeLabel([r.l,r.r])+"</td><td>"+km(w.p[i])+"</td><td>"+hfmt(r.u)+"</td><td>"+hfmt(w.value(w.p[i]))+"</td><td>"+(isBad?"Allowed fault":"Fits")+"</td></tr>";
+  }
+  for(const z of selected) rows+="<tr><td>Follow-up</td><td>"+km(z)+"</td><td>"+km(z)+"</td><td>"+hfmt(q.C)+"</td><td>"+hfmt(w.value(z))+"</td><td>Trusted</td></tr>";
+  $("readings").innerHTML=rows;
+}
+const initialOffers=$("offers").value;
+let savedBudget=null;
+function costPanel() {
+  savedBudget=null;
+  $("export").disabled=true;
+  for(const id of ["costerror","comparecost","costdetail","bought","costsupport"])$(id).replaceChildren();
+  $("costerror").hidden=true;
+  $("costresults").hidden=true;
+  $("price").textContent="—";
+  if(!valid)return;
+  try{
+    const offers=parseOffers(q,$("offers").value), lost=Number($("lost").value);
+    requireThat($("lost").value!=="" && Number.isInteger(lost)&&lost>=0&&lost<16,"Choose a loss allowance between 0 and 15.");
+    const {best,evidence,count}=costOptions(q,a.regions,offers);
+    const selected=best[lost];
+    const menu=[...new Set([0,1,2,3,lost])];
+    for(const loss of menu){
+      const b=document.createElement("button"),label=document.createElement("span"),value=document.createElement("b");
+      label.textContent=loss+" lost";
+      value.textContent=best[loss]?fmt(best[loss].price/100):"None";
+      b.append(label,value);
+      b.setAttribute("aria-pressed",String(lost===loss));
+      b.onclick=()=>{$("lost").value=String(loss);costPanel();$("comparecost").querySelector('[aria-pressed="true"]').focus({preventScroll:true});};
+      $("comparecost").append(b);
+    }
+    if(!selected){
+      const gap=evidence.find(e=>count[e.mask]<=lost);
+      $("price").textContent="No plan";
+      $("costdetail").textContent="Even buying every check leaves a possible peak near km "+km(gap.x)+". Only "+count[gap.mask]+" checks block that point. At least "+(lost+1)+" are needed.";
+    }else{
+      $("price").textContent=fmt(selected.price/100)+" units";
+      $("costdetail").textContent=!evidence.length?"The original readings already exclude the threshold.":selected.count+" checks cover every possible threshold location at least "+(lost+1)+" times.";
+      if(evidence.length){
+        $("costresults").hidden=false;
+        offers.forEach((o,i)=>{
+          if(!(selected.mask&(1<<i)))return;
+          const row=$("bought").insertRow();
+          for(const txt of [o.name,rangeLabel([o.left,o.right]),hfmt(o.cap),fmt(o.cost/100)])row.insertCell().textContent=txt;
+        });
+        const weakest=evidence.reduce((w,e)=>count[e.mask&selected.mask]<count[w.mask&selected.mask]?e:w);
+        const names=offers.filter((o,i)=>selected.mask&weakest.mask&(1<<i)).map(o=>o.name);
+        $("costsupport").textContent="One of the least protected positions is near km "+km(weakest.x)+". Checks covering it include "+names.join(", ")+".";
+      }
+    }
+    savedBudget=exportInputs(q,offers,lost);
+    $("export").disabled=false;
+  }catch(error){
+    $("costerror").textContent=error.message;
+    $("costerror").hidden=false;
+  }
+}
+$("export").onclick=()=>{
+  if(!savedBudget)return;
+  const b=document.createElement("a");
+  b.href=URL.createObjectURL(new Blob([JSON.stringify(savedBudget,null,2)+"\n"],{type:"application/json"}));
+  b.download="field-checks.json";b.click();setTimeout(()=>URL.revokeObjectURL(b.href),1000);
+};
+$("restoreCost").onclick=()=>{$("offers").value=initialOffers;$("lost").value="1";costPanel();};
+for(const id of ["offers","lost"])$(id).addEventListener("input",costPanel);
+function timePanel(){
+  let first=firstRate(q);
+  let label=!first?"No finite rate":first[1]===1?String(first[0]):first.join("/");
+  $("timehead").textContent=q.drift?"Time adjustment active · "+fmt(q.drift/100)+" FU per hour":"Account for changes over time";
+  $("breakrate").textContent=label;
+  $("sensitivity").textContent=(!first?"The original readings exclude the threshold for any finite hourly rate.":first[0]===0?
+    "The original readings allow the threshold even in a fixed field.":
+    "At "+label+" FU per hour or above, the original readings allow the threshold. Equality counts.")+
+    " Each cap increases by the hourly rate times its time offset. Plots, tables and plans use the adjusted caps at the target time.";
+  requireThat((!!first&&q.drift*first[1]>=100*first[0])===(a.score([]).h>=q.H),"Time sensitivity check failed.");
+}
+function refresh() {
+  $("missing").setAttribute("aria-pressed",String(!logged));
+  $("logged").setAttribute("aria-pressed",String(logged));
+  selected=[];
+  try{
+    q=makeRoute({...read(),logged});
+    a=analyze(q);
+    valid=true; $("err").hidden=true; $("result").hidden=false;
+    paint();costPanel();timePanel();
+  }catch(e){
+    $("sensitivity").textContent="Check survey inputs.";$("breakrate").textContent="—";
+    valid=false; $("err").textContent=e.message;
+    $("err").hidden=false; $("result").hidden=true;
+  }
+}
+$("missing").onclick=()=>{logged=false; refresh();};
+$("logged").onclick=()=>{logged=true; refresh();};
+$("clear").onclick=()=>{selected=[];paint();};
+$("apply").onclick=()=>{refresh();if(valid)$("edit").open=false;window.scrollTo({top:0});};
+$("reset").onclick=()=>{for(let id of fields)$(id).value=defaults[id];$("offers").value=initialOffers;$("lost").value="1";logged=false;refresh();$("edit").open=false;window.scrollTo({top:0});};
+for(let id of ["threshold","faults","follow","ages","drift","gap"]) $(id).addEventListener("change",refresh);
+$("timedemo").onclick=()=>{
+  for(const id of fields)$(id).value=defaults[id];
+  $("offers").value=initialOffers;$("lost").value="1";
+  $("ages").value="4,3.5,3,2.5,2,1.5,1";$("drift").value="0.1";$("gap").value="1";
+  logged=true;refresh();
+};
+$("timeclear").onclick=()=>{$("drift").value="0";$("ages").value="";$("gap").value="0";refresh();};
+window.addEventListener("resize",()=>{if(valid)chart(a.score(selected),remaining(q,a.regions,selected));});
+refresh();
+</script>
+</body>
+</html>

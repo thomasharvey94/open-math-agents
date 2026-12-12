@@ -1,0 +1,26 @@
+{
+  "survey": {
+    "length": 12,
+    "hours": [4,"3.5",3,"2.5",2,"1.5",1],
+    "rate": 1,
+    "caps": [3, 3, 3, "3.5", 3, 3, 3],
+    "windows": [[0,0], [1,3], [3,5], [5,7], [7,9], [9,11], [12,12]],
+    "steps": [["1.5","2.5"], ["1.5","2.5"], ["1.5","2.5"], ["1.5","2.5"], ["1.5","2.5"], ["1.5","2.5"]]
+  },
+  "drift": "0.1",
+  "threshold": 6,
+  "faults": 1,
+  "lost": 1,
+  "checks": [
+    {"name":"West pier", "left":0, "right":"0.2", "cap":3, "hours":1, "cost":4},
+    {"name":"West path", "left":"1.8", "right":"2.2", "cap":3, "hours":1, "cost":7},
+    {"name":"West mooring", "left":"0.5", "right":1, "cap":"3.1", "hours":1, "cost":6},
+    {"name":"Upper bridge", "left":4, "right":"4.4", "cap":3, "hours":1, "cost":5},
+    {"name":"Buoy", "left":"5.75", "right":"6.25", "cap":3, "hours":1, "cost":11},
+    {"name":"Midpoint pier", "left":"5.9", "right":"6.1", "cap":"3.2", "hours":1, "cost":6},
+    {"name":"Lower bridge", "left":"7.6", "right":8, "cap":3, "hours":1, "cost":5},
+    {"name":"East ferry", "left":10, "right":"10.3", "cap":"3.1", "hours":1, "cost":8},
+    {"name":"East landing", "left":"10.7", "right":"11.1", "cap":3, "hours":1, "cost":5},
+    {"name":"East pier", "left":"11.9", "right":12, "cap":3, "hours":1, "cost":4}
+  ]
+}

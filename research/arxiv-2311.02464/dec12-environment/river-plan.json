@@ -1,0 +1,20 @@
+{
+  "result": "optimal",
+  "cost": "31",
+  "checks": [
+    "West pier",
+    "West path",
+    "Midpoint pier",
+    "Lower bridge",
+    "East landing",
+    "East pier"
+  ],
+  "minimum_coverage": 2,
+  "lower_bound_weights": {
+    "0": "6",
+    "4": "1",
+    "6": "4",
+    "15/2": "1",
+    "12": "5"
+  }
+}
