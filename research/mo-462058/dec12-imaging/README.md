@@ -51,6 +51,7 @@ The result lists feasible profiles. On diagonal shell n, entry i counts marks am
 |---|---|---|
 | First moments, ordered reflected-pair counts | Equal observations force equal counts on every pair. | [Lean H1](FoldOrder.lean) |
 | Common folded profile, all unpaired marks of the first image on the same side | Second moments through length 2(r + floor((r−1)/2)) determine orientation through radius r. Two marks attain the bound for every r ≥ 3. | [Lean H2](Orientation.lean) and [sharpness](Sharp.lean) |
+| First and second moments through length 68 | If all unpaired marks in one image lie on one chosen side within radius 34, the 300 sites through radius 23 are determined up to reflection. Shorter full histograms can fail. No agreement outside the observed region is required. | [Lean, exact23](PolarizedBall.lean) |
 | First moments through length 68 | Recover all folded counts on the 630 sites through radius 34, regardless of exterior values. | [Lean](Horizon.lean) |
 | First moments through length 30 | Recover all folded counts through radius 14. Length 28 can fail. | [Lean](TwoRead.lean) and [witness](Fourteen.lean) |
 | First moments, differences confined to x ≥ 2y or y ≥ 2x | Recover all folded counts, with no radius bound. | [Lean](Wedge.lean) |
@@ -74,7 +75,7 @@ The second command also uses Playwright and a local Chrome installation. The thi
 For standalone Lean replay set MATHLIB_PROJECT to a prepared Lean 4.33.1 project with the Left to Solve Mathlib pin. Run the following from this directory with Lean, Lake, Bash and Python on PATH. The optional NETWORK_LEAN_CACHE directory may be left unset for a clean build.
 
 ~~~sh
-bash check_module.sh Combined Horizon Sharp Wedge Collide Readout
+bash check_module.sh Combined Horizon Sharp Wedge Collide Readout PolarizedBall
 ~~~
 
 The formalization of the original statement is credited to @Brean0. [Lattice.lean](Lattice.lean) supplies its definitions. [Parent.lean](Parent.lean) supplies the upstream H2 statement for local development. Building the official files separately requires the [upstream statement](https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-462058.lean), [upstream reduction](https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/mo-462058.R1.lean), their corresponding directories in this checkout and a prepared project checker. Set OMA_CHECKER to a checkout containing tools/check.sh and its data. The optional script writes fresh local verdicts.
