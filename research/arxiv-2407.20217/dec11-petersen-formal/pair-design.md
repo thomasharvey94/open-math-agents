@@ -32,6 +32,12 @@ Even one additional safe pair then outweighs the largest possible losses at high
 
 Run `bash check_module.sh RareDesign` with the pinned Lean environment. The structural context is [Landgren and Steif, §§2 and 5](https://arxiv.org/html/2407.20217v2#S5). The proof above works directly with the physical graph and does not require a cubic expansion or the full Petersen conjecture.
 
+### What equality implies for the original problem
+
+[CubicCore](CubicCore.lean) reindexes a full quotient on the ten vertex labels and fifteen edge labels required by the proposed reduction. It verifies degree three at each junction and connectivity after any two failed routes. [CubicProfile](CubicProfile.lean) gives a positive balanced representative for every network attaining the pair bound. The representative has the same counts at every failure size. In particular, every reliability optimizer sufficiently close to perfect link survival admits such a representative, and the resulting polynomial identity holds for every real input. Run `bash check_module.sh CubicProfile` to replay it.
+
+This does not identify the representative as Petersen, recover the original physical labeling from its polynomial, or prove the entire all-probability reduction.
+
 ### Calculator and validation
 
 The [Python tool](outage_core.py) uses a separate algorithm. A spanning tree leaves six extra edges. Each defines a fundamental cycle. A link gets a six-bit vector recording its membership in those cycles. Zero vectors are bridges. Equal nonzero vectors form series classes. A failed set disconnects precisely when the vectors are linearly dependent over the two-element field. Indeed, a dependency is a nonempty subset of the failed links meeting every cycle evenly. Assigning site colors by the parity of that subset along tree paths identifies the subset as a cut, and conversely every cut meets every cycle evenly.

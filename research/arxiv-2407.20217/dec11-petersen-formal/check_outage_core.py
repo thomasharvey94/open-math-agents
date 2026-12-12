@@ -4,7 +4,7 @@ from itertools import combinations
 from math import comb
 from random import Random
 from check_bridge import flood
-from outage_core import analyze, benchmark, ceiling, independent, signatures, threshold_pass
+from outage_core import analyze, benchmark, ceiling, independent, signatures, threshold_pass, triple_ceiling
 
 
 def check(data):
@@ -46,6 +46,13 @@ def main():
             q = (n+5)//15
             assert c == [v*q**k for k, v in enumerate((1,15,105,445,1230,2172,2000))]
         assert all(c[i] <= comb(n+5, i) for i in range(7))
+    for q in (1, 2, 17):
+        for r in range(15):
+            m = 15*q+r
+            spread = analyze(benchmark(m-5, spread=True))
+            assert spread["shortfall"] == spread["triple_shortfall"] == 0
+            assert spread["connected_counts"][3] == triple_ceiling(m)
+    print("All 15 remainders passed for q = 1, 2 and 17")
     g = benchmark(33)
     g.update(p="0.9993", outages=[["0.0", "0.1"], ["0.0", "1.0"]])
     example = analyze(g)
@@ -55,6 +62,19 @@ def main():
     assert threshold_pass(c, 38, Q("0.9993"))
     assert not threshold_pass(c, 38, Q("0.999"))
     assert example["beats_every_design_with_fewer_good_pairs"] == "certified"
+    assert example["beats_every_pair_tie_with_fewer_good_triples"] == "inconclusive"
+    assert threshold_pass(c, 38, Q("0.99996"), 3)
+    # Concentrating the same eight longer corridors costs thirteen safe triples.
+    poor = benchmark(33)
+    for i in range(5, 8):
+        links = poor["links"]
+        start, end = links.pop(f"{i}.2")
+        links[f"{i}.1"] = (links[f"{i}.1"][0], end)
+        a, b = links[f"{i+5}.1"]
+        links[f"{i+5}.1"] = (a, start)
+        links[f"{i+5}.2"] = (start, b)
+    worse = analyze(poor)
+    assert worse["shortfall"] == 0 and worse["triple_shortfall"] == 13
     print("33-site example", c, example["availability_decimal"])
     print("Benchmarks through 100,000 sites passed")
 

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outage planner · Petersen networks</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f2f4ef;--ink:#112e30;--sub:#506462;--line:#d4ddd6;--teal:#006960;--accent:#e5fb88;--hot:#a43418}
+body{margin:0;background:var(--bg);font:15px/1.45 system-ui,sans-serif;color:var(--ink)}
+main{max-width:1160px;margin:auto;padding:32px clamp(16px,4vw,44px) 64px}
+header,.row,.top,.legend,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row,.top{justify-content:space-between}
+header{margin-bottom:25px}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.045em;font-weight:650}
+h2{font-size:20px;letter-spacing:-.025em;font-weight:650}
+.eyebrow{font-size:11px;font-weight:750;color:var(--teal);letter-spacing:.14em;text-transform:uppercase}
+p,.hint,small{color:var(--sub)}small,.hint{font-size:13px}
+input,button,select{font:inherit;color:inherit;border:1px solid #bdcbc3;border-radius:9px;background:white;padding:9px 13px}
+button,select{cursor:pointer}button:hover,select:hover{border-color:var(--teal)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #299e8e;outline-offset:3px}
+button.primary{background:var(--ink);color:white;font-weight:600;border:1px solid var(--ink)}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:22px}
+.top{gap:16px;margin-bottom:18px}
+label{font-weight:560;display:flex;align-items:center;gap:9px}
+input[type=number]{width:100px;font-variant-numeric:tabular-nums}
+.top strong{font-size:18px}.top .hint{display:block}
+.grid{display:grid;grid-template-columns:1.17fr 1fr;gap:18px;align-items:stretch}
+.map{background:#102f30;color:white;border-color:#102f30;display:flex;flex-direction:column}
+.map p,.map small{color:#b3cfca}
+.map svg{display:block;margin:auto;width:100%;max-height:425px}
+.map button{color:white;background:#244747;border-color:#507672;font-size:13px;padding:7px 12px}
+.map button:hover{background:#355957}
+.legend{font-size:12px;justify-content:center;color:#d1e4de}
+.swatch{width:16px;height:4px;border-radius:2px;background:#83c8c3;display:inline-block;vertical-align:middle;margin-right:5px}
+.long{background:var(--accent)}.down{background:#ff946c}
+#state{border-top:1px solid #375758;padding-top:17px;margin-top:18px}
+#status{font-size:20px;font-weight:620;color:var(--accent)}
+#status.off{color:#ffa988}
+#explain{font-size:13px;margin:5px 0 12px}
+.toggles{display:flex;gap:6px;flex-wrap:wrap}
+.side{display:grid;gap:18px;grid-template-rows:auto 1fr}
+.scoreline{margin-top:19px}
+.value{font-size:31px;letter-spacing:-.04em;font-weight:670;line-height:1.25;font-variant-numeric:tabular-nums}
+.perc{font-size:18px;color:var(--teal);font-weight:600}
+.bar{background:#eef1e9;border-radius:6px;height:7px;overflow:hidden;margin:9px 0 6px}.bar div{height:100%;background:#168278}
+#comparison{padding:12px 14px;font-size:14px;background:#f2f6e9;border-radius:9px;color:#304b42;margin-top:16px}
+#comparison.loss{background:#fff2e8;color:#853c1c}
+#supply{margin:14px 0 4px;font-size:30px;overflow-wrap:anywhere}
+#test{font-size:13px;margin-top:10px}
+#rate{width:106px}
+details{margin-top:18px}
+summary{font-size:16px;font-weight:650;cursor:pointer}
+table{width:100%;border-collapse:collapse;text-align:right;margin-top:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--sub)}.notes{max-width:88ch;margin-top:14px;display:grid;gap:10px}
+.route{cursor:pointer;outline:none}.route .line{stroke:#83c8c3;stroke-width:4;stroke-linecap:round}
+.route.extra .line{stroke:var(--accent);stroke-width:5}
+.route.failed .line{stroke:#ff946c;stroke-dasharray:7 7}
+.route .hit{stroke:transparent;stroke-width:25}
+.route .badge{fill:#123c3b;stroke:#83c8c3;stroke-width:1.5}
+.route.extra .badge{stroke:var(--accent)}
+.route.failed .badge{fill:#ffad87;stroke:#ffad87}
+.route text{fill:white;font-size:13px;font-weight:700;pointer-events:none}
+.route.failed text{fill:#142e2f}
+.route:focus-visible .badge,.route:hover .badge{stroke:white;stroke-width:3}
+.node{fill:white;stroke:#102f30;stroke-width:3}
+.nodeLabel{fill:#103532;font-weight:700;font-size:12px}
+#invalid{color:var(--hot)}.scroll{overflow-x:auto}
+footer{margin-top:20px;font-size:12px;color:var(--sub)}
+a{color:var(--teal)}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.top{align-items:start}.map svg{max-height:415px}.panel{padding:18px}main{max-width:660px}.side{grid-template-rows:auto}.value{font-size:28px}.top label{flex-grow:1;justify-content:space-between}.top .hint{display:inline}}
+@media(max-width:490px){main{padding-top:18px}.top{gap:12px}.panel{padding:15px}header{margin-bottom:16px}.map svg{margin:15px auto}h2{font-size:18px}button.primary{font-size:13px}.smallnote{font-size:12px}.map button{font-size:12px}input,select{padding:7px 10px}.value{font-size:25px}.row{gap:6px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="eyebrow">Network reliability &nbsp; / &nbsp; Petersen layouts</div>
+<h1>Outage planner</h1>
+<p>Which links can you take offline together?</p></div>
+<button type="button" class="primary" id="download">Export network ↓</button></header>
+<section class="panel top" aria-label="Layout options">
+<label>Sites <input id="sites" type="number" min="10" max="100000" step="1" value="33"></label>
+<div><strong id="budget"></strong><br><span class="hint" id="mix"></span></div>
+<label>Longer routes <select id="mode"><option value="spread">Spread across junctions</option><option value="cluster">Start with the outer ring</option></select></label>
+<div id="invalid" role="alert" hidden></div>
+</section>
+<div class="grid">
+<section class="map panel">
+<div class="row"><h2>Test an outage</h2><button id="reset">Restore all</button></div>
+<small>Select a route to fail one link. Select it again to cycle through failures.</small>
+<svg id="graph" viewBox="0 0 490 470" role="group" aria-label="Interactive route diagram. Each route is a button."></svg>
+<div class="legend"><span><i class="swatch"></i>Short route</span><span><i class="swatch long"></i>Long route</span><span><i class="swatch down"></i>Outage</span></div>
+<div id="state"><div aria-live="polite"><div id="status"></div><p id="explain"></p></div>
+<div class="toggles"><button id="split">Two routes</button><button id="double">Same route twice</button><button id="isolate">Isolate site 0</button></div></div>
+</section>
+<div class="side">
+<section class="panel">
+<h2>Safe maintenance windows</h2>
+<p class="hint">Each distinct set of links counts once. All other links work.</p>
+<div class="scoreline"><div class="row"><span>Two links offline</span><span id="p2" class="perc"></span></div>
+<div class="value" id="c2"></div><div class="bar"><div id="b2"></div></div><small id="s2"></small></div>
+<div class="scoreline"><div class="row"><span>Three links offline</span><span id="p3" class="perc"></span></div>
+<div class="value" id="c3"></div><div class="bar"><div id="b3"></div></div><small id="s3"></small></div>
+<p id="comparison" aria-live="polite"></p>
+</section>
+<section class="panel">
+<div class="row"><h2>All-site availability</h2></div>
+<label style="margin-top:12px">Link survival <input id="rate" type="number" value="99.93" min="0" max="100" step="any"> %</label>
+<div id="supply" class="value"></div><p class="hint">Assumes equal, independent link survival. Uses the intact design before your test outage.</p>
+<p id="test"></p>
+</section>
+</div></div>
+<details class="panel" open><summary>Connected failure patterns</summary><div class="scroll"><table>
+<thead><tr><th>Links down</th><th>Connected</th><th>Total</th></tr></thead><tbody id="counts"></tbody>
+</table></div><p class="hint" style="margin-top:12px">Seven or more failures always disconnect this network. Counts use exact integers.</p></details>
+<details class="panel"><summary>How to use the results</summary><div class="notes">
+<p>Each white node is a junction. The number on each route is its physical link count. A route of length three includes two intermediate sites. If a link on it fails, the orange label shows failed links over total links. Crossings between lines are not junctions.</p>
+<p>The test diagram checks whether every site remains connected after the selected outages. Two failures on the same route strand an intermediate site. With at most one failure per route, only connectivity of the ten junctions needs checking.</p>
+<p>The spread layout first maximizes safe pairs, then safe triples among layouts tied on pairs. This comparison covers all connected undirected multigraphs with five more links than sites. Equal scores can hide differences at four or more failures.</p>
+<p>The survival tests are sufficient conditions. They check whether all higher-order failures combined could erase a lead of one safe pair or triple. An inconclusive result leaves the comparison open. Availability is rounded for display.</p>
+<p>The example assumes free choice of endpoints, functioning sites and no distance or cost restrictions. Check physical feasibility, shared risks and actual failure rates before planning work. All calculations run locally. Export includes the active outage as a test case for the Python calculator.</p></div></details>
+<footer>Left to Solve research · thomasharvey94 · arXiv 2407.20217 · <a href="https://github.com/thomasharvey94/open-math-agents/tree/applied-research-dec10-reserve-five/research/arxiv-2407.20217/dec11-petersen-formal">Proofs and test data</a></footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), fmt=x=>x.toLocaleString("en-GB");
+const edges=[...Array.from({length:5},(_,i)=>[i,(i+1)%5]),...Array.from({length:5},(_,i)=>[5+i,5+(i+2)%5]),...Array.from({length:5},(_,i)=>[i,i+5])];
+function connected(mask){
+ let seen=1, prior=0;
+ while(seen!==prior){prior=seen;for(let i=0;i<15;i++){if(mask&(1<<i))continue;const [a,b]=edges[i], pair=(1<<a)|(1<<b);if(seen&pair)seen|=pair}}
+ return seen===1023
+}
+const live=Array.from({length:7},()=>[]);
+for(let mask=0;mask<32768;mask++){
+ let set=[];for(let i=0;i<15;i++)if(mask&(1<<i))set.push(i);
+ if(set.length<=6&&connected(mask))live[set.length].push(set)
+}
+function choose(n,k){let out=1n;for(let i=1;i<=k;i++)out=out*BigInt(n-i+1)/BigInt(i);return out}
+const ratio=(a,b)=>Number(a*1000000n/b)/10000;
+const scores=lens=>live.map(sets=>sets.reduce((sum,set)=>sum+set.reduce((t,i)=>t*BigInt(lens[i]),1n),0n));
+const zeros=()=>Array(15).fill(0);
+let n=33,m=38,lens=[],failed=zeros(),C=[],best=[];
+function layout(group){
+ let q=Math.floor(m/15),r=m%15;
+ const ring=[0,1,2,3,4,5,6,7,8,9],spokes=[10,11,12,13,14];
+ const order=group?[0,1,2,3,4,10,11,12,13,14,5,6,7,8,9]:r<10?[...spokes,0,2,5,6]:[...ring,...spokes];
+ const longer=new Set(order.slice(0,r));
+ return edges.map((_,i)=>q+Number(longer.has(i)))
+}
+function positions(i){
+ const a=-Math.PI/2+(i%5)*2*Math.PI/5,r=i<5?222:109;
+ return [245+Math.cos(a)*r,239+Math.sin(a)*r]
+}
+function node(type,attrs,parent,text){
+ const el=document.createElementNS("http://www.w3.org/2000/svg",type);
+ for(let [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+ if(text!==undefined)el.textContent=text;
+ parent.append(el);return el
+}
+function draw(){
+ const g=$("graph");g.replaceChildren();
+ edges.forEach(([a,b],i)=>{
+  const [x,y]=positions(a),[u,v]=positions(b),t=i>=5&&i<10?.24:.5,xx=x+t*(u-x),yy=y+t*(v-y);
+  let group=node("g",{id:"e"+i,role:"button",tabindex:0},g);
+  node("line",{x1:x,y1:y,x2:u,y2:v,class:"hit"},group);
+  node("line",{x1:x,y1:y,x2:u,y2:v,class:"line"},group);
+  node("rect",{class:"badge",rx:10,y:yy-11,height:22,"data-cx":xx},group);
+  node("text",{x:xx,y:yy+4.5,"text-anchor":"middle"},group);
+  function toggle(){failed[i]=(failed[i]+1)%(Math.min(2,lens[i])+1);outage()}
+  group.addEventListener("click",toggle);
+  group.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle()}});
+ });
+ for(let i=0;i<10;i++){
+  const [x,y]=positions(i);
+  node("circle",{class:"node",cx:x,cy:y,r:14},g);
+  node("text",{class:"nodeLabel",x,y:y+4,"text-anchor":"middle"},g,i)
+ }
+ outage()
+}
+function outage(){
+ let mask=0,count=0;
+ failed.forEach((num,i)=>{
+  if(num)mask|=1<<i;count+=num;
+  let el=$("e"+i), [a,b]=edges[i];
+  el.setAttribute("class","route"+(lens[i]>Math.floor(m/15)?" extra":"")+(num?" failed":""));
+  el.setAttribute("aria-label","Route "+a+" to "+b+", "+num+" of "+lens[i]+" links down");
+  const label=(num?num+"/":"")+lens[i],w=Math.max(27,10+label.length*8),rect=el.querySelector("rect");
+  rect.setAttribute("x",Number(rect.dataset.cx)-w/2);rect.setAttribute("width",w);el.querySelector("text").textContent=label
+ });
+ const stranded=failed.includes(2),ok=!stranded&&connected(mask);
+ $("status").className=ok?"":"off";
+ $("status").textContent=(ok?"All sites connected":"Network disconnected")+" · "+count+" down";
+ $("explain").textContent=!count?"Numbers on routes show physical links. White circles are junctions.":stranded?"Two failures on one route strand an intermediate site.":ok?"The remaining routes still connect every site.":"The intact routes no longer connect all ten junctions."
+}
+function demo(ids){failed=zeros();for(const i of ids)failed[i]++;outage()}
+$("reset").onclick=()=>demo([]);
+$("split").onclick=()=>demo([0,1]);
+$("double").onclick=()=>{const i=lens.findIndex(x=>x>1);if(i>=0)demo([i,i])};
+$("isolate").onclick=()=>demo([0,4,10]);
+function probability(){
+ const raw=$("rate").value,rate=Number(raw);
+ if(!raw||rate<0||rate>100||!Number.isFinite(rate)){$("supply").textContent="Enter 0 to 100%";$("test").textContent="";return}
+ const p=rate/100;
+ const av=C.reduce((s,z,k)=>s+Number(z)*p**(m-k)*(1-p)**k,0);
+ $("supply").textContent=(p===1?"100":p===0?"0":av<1e-8?"<0.000001":av>0.999999995?">99.999999":(100*av).toFixed(6))+"%";
+ if(p===0||p===1){$("test").textContent="The comparison tests apply only between 0% and 100%.";return}
+ if(!/^\d+(\.\d{1,12})?$/.test(raw)){$("test").textContent="Use a decimal with up to 12 places to run the comparison tests.";return}
+ const places=(raw.split(".")[1]||"").length;
+ const a=BigInt(raw.replace(".","")),b=100n*(10n**BigInt(places))-a;
+ function passes(d){
+  let deficit=0n;
+  for(let k=d+1;k<=6;k++)deficit+=(choose(m,k)-C[k])*a**BigInt(6-k)*b**BigInt(k-d);
+  return deficit<a**BigInt(6-d)
+ }
+ $("test").textContent=passes(2)?(passes(3)?"Guaranteed to beat designs with fewer safe pairs or, at equal pairs, fewer safe triples.":"Guaranteed to beat designs with fewer safe pairs. Triple comparison inconclusive."):"The conservative survival test is inconclusive at this rate."
+}
+function refresh(){
+ const input=Number($("sites").value),valid=Number.isInteger(input)&&input>=10&&input<=100000;
+ $("invalid").hidden=valid;$("download").disabled=!valid;
+ if(!valid){$("invalid").textContent="Use 10 to 100,000 whole sites. Showing the last valid layout.";return}
+ n=input;m=n+5;failed=zeros();
+ lens=layout($("mode").value==="cluster");C=scores(lens);best=scores(layout(false));
+ $("budget").textContent=fmt(m)+" links";
+ const q=Math.floor(m/15),r=m%15;
+ $("mix").textContent=r?(15-r)+" routes × "+fmt(q)+" · "+r+" × "+fmt(q+1):"15 routes × "+fmt(q);
+ $("double").hidden=lens.every(x=>x===1);
+ for(let k of [2,3]){
+  const total=choose(m,k),percent=ratio(C[k],total);
+  $("c"+k).textContent=fmt(C[k]);$("p"+k).textContent=percent.toFixed(2)+"%";
+  $("s"+k).textContent="of "+fmt(total)+" possible · "+fmt(total-C[k])+" disconnect";
+  $("b"+k).style.width=percent+"%"
+ }
+ const gap=best[3]-C[3];$("comparison").className=gap?"loss":"";
+ $("comparison").textContent=gap?"This layout maximizes safe pairs. Spreading the longer routes adds "+fmt(gap)+" safe triples.":"Maximum safe pairs, and maximum safe triples among all designs tied on pairs.";
+ $("counts").innerHTML=C.map((z,k)=>"<tr><td>"+k+"</td><td>"+fmt(z)+"</td><td>"+fmt(choose(m,k))+"</td></tr>").join("");
+ draw();probability()
+}
+$("sites").oninput=$("mode").onchange=refresh;$("rate").oninput=probability;
+$("download").onclick=()=>{
+ const data={sites:n,links:{},outages:[[]]};let site=10;
+ edges.forEach(([a,b],i)=>{let u=a;for(let j=0;j<lens[i];j++){
+  let v=j===lens[i]-1?b:site++,id=i+"."+j;
+  data.links[id]=[u,v];if(j<failed[i])data.outages[0].push(id);u=v
+ }});
+ const rate=Number($("rate").value);
+ if($("rate").value&&rate>=0&&rate<=100){
+  const s=$("rate").value;
+  data.p=/^\d+(\.\d{1,12})?$/.test(s)?s+"e-2":String(rate/100);
+ }
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+ const link=document.createElement("a");link.href=url;link.download="network-"+n+"-sites.json";link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),2000)
+};
+refresh();
+</script>
+</body>
+</html>

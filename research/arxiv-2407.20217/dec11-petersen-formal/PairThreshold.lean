@@ -49,7 +49,7 @@ noncomputable def tailCost (H : MultiGraph n m) (p : ℝ) :=
   ∑ j ∈ range 4, ((m.choose (j+3) : ℝ) - (successful H (j+3)).card) *
     p^(3-j) * (1-p)^(j+1)
 
-private theorem resilience (r : Robust H) (large : 15 ≤ m) :
+theorem resilience (r : Robust H) (large : 15 ≤ m) :
     (successful H 0).card = 1 ∧ (successful H 1).card = m := by
   have full : ConnectedWith H univ := extend_connected (subset_univ _) (r ⟨0,by omega⟩)
   have all (k : ℕ) (small : k ≤ 1) : successful H k = (univ : Finset (Fin m)).powersetCard k := by
