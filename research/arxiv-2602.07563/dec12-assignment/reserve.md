@@ -1,5 +1,7 @@
 # How many minutes should a dispatcher promise?
 
+For planning purchases, see [which improvements achieve each deadline at least cost](invest.md).
+
 Open [the offline planner](coverage.html) in a modern browser. Change a response time, change the allowed absences and try the absences that make a shorter guarantee fail. To replace the example, edit a copy of [response-times.json](response-times.json) and use **Open JSON**. Enter a time for each eligible pair. Omit unavailable pairs. Use unique job and worker names. A person with no listed jobs has no effect. The browser supports up to 20 jobs, 30 workers and 100,000 whole minutes. Use the command line for larger tables. Keep sensitive staffing records local.
 
 ## A four-job example

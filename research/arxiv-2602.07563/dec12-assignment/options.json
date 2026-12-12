@@ -1,0 +1,10 @@
+{
+  "Blair pump kit": {"cost": 3, "times": {"Pump inspection": {"Blair": 16}}},
+  "Charlie scanner": {"cost": 4, "times": {"Meter reading": {"Charlie": 15}}},
+  "Dev filter stock": {"cost": 4, "times": {"Filter service": {"Dev": 16}}},
+  "Em pump training": {"cost": 9, "times": {"Pump inspection": {"Em": 16}}},
+  "Fran mobile kit": {"cost": 8, "times": {"Pump inspection": {"Fran": 15}, "Meter reading": {"Fran": 15}}},
+  "Fran filter stock": {"cost": 6, "times": {"Filter service": {"Fran": 16}}},
+  "Dev field kit": {"cost": 13, "times": {"Pump inspection": {"Dev": 16}, "Filter service": {"Dev": 16}}},
+  "Charlie rapid access": {"cost": 11, "times": {"Pump inspection": {"Charlie": 15}, "Meter reading": {"Charlie": 15}}}
+}

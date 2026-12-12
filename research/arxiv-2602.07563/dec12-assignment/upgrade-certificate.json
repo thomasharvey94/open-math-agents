@@ -1,0 +1,105 @@
+{
+  "absences": 1,
+  "deadline": 16,
+  "cost": 11,
+  "plan": [
+    "Blair pump kit",
+    "Charlie scanner",
+    "Dev filter stock"
+  ],
+  "witness": {
+    "absences": 1,
+    "minutes": 16,
+    "tests": {
+      "Pump inspection": {
+        "base": {
+          "Pump inspection": "Alex",
+          "Meter reading": "Charlie",
+          "Filter service": "Dev",
+          "Panel check": "Em"
+        },
+        "duplicates": [
+          "Blair"
+        ]
+      },
+      "Meter reading": {
+        "base": {
+          "Pump inspection": "Alex",
+          "Meter reading": "Blair",
+          "Filter service": "Dev",
+          "Panel check": "Em"
+        },
+        "duplicates": [
+          "Charlie"
+        ]
+      },
+      "Filter service": {
+        "base": {
+          "Pump inspection": "Alex",
+          "Meter reading": "Blair",
+          "Filter service": "Charlie",
+          "Panel check": "Em"
+        },
+        "duplicates": [
+          "Dev"
+        ]
+      },
+      "Panel check": {
+        "base": {
+          "Pump inspection": "Alex",
+          "Meter reading": "Blair",
+          "Filter service": "Charlie",
+          "Panel check": "Dev"
+        },
+        "duplicates": [
+          "Em"
+        ]
+      }
+    },
+    "blocked_at": 15,
+    "obstruction": {
+      "jobs": [
+        "Pump inspection"
+      ],
+      "eligible": [
+        "Alex"
+      ],
+      "absent": [
+        "Alex"
+      ]
+    }
+  },
+  "lower": {
+    "rows": [
+      {
+        "jobs": [
+          "Pump inspection"
+        ],
+        "pool": [
+          "Alex"
+        ],
+        "price": 3
+      },
+      {
+        "jobs": [
+          "Filter service"
+        ],
+        "pool": [
+          "Charlie"
+        ],
+        "price": 4
+      },
+      {
+        "jobs": [
+          "Meter reading",
+          "Pump inspection"
+        ],
+        "pool": [
+          "Alex",
+          "Blair"
+        ],
+        "price": 4
+      }
+    ]
+  }
+}
