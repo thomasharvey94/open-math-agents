@@ -24,7 +24,7 @@ with sync_playwright() as engine:
         assert page.text_content("#focus")
         page.click("#next")
         page.locator("#slot").press("ArrowRight")
-        assert "12:30" in page.text_content("#focus")
+        assert "12:45" in page.text_content("#focus")
         page.select_option("#goal","60")
         page.click("#reset")
         assert "90 kW" in page.text_content("#note")

@@ -58,7 +58,7 @@ theorem no_rebound {trigger last M rateHours capacity upper : ℝ}
 theorem warehouse {last M : ℝ} {xs : List (ℝ × ℝ × ℝ)} {night : List ℝ}
     (day : Day 90 last xs) (first : last ≤ 90)
     (earlyMax : ∀ r ∈ xs, r.1 ≤ M) (lateMax : ∀ d ∈ night, d ≤ M)
-    (lateBound : ∀ d ∈ night, d ≤ 81.064) (limit : spent xs ≤ 15) :
+    (lateBound : ∀ d ∈ night, d ≤ 81.376) (limit : spent xs ≤ 15) :
     (∀ r ∈ xs, r.1 - r.2.1 ≤ M) ∧
     (∀ d ∈ night, d + spent xs / (4 * 0.9) ≤ M) ∧
     spent xs / (4 * 0.9) * (4 * 0.9) = spent xs :=

@@ -13,7 +13,7 @@ src=["import Mathlib", "", "/-! Each row contains the last reading from yesterda
      "evening energy increments, all in Wh. Divide by 250 for kW. -/",
      "namespace Rebound.Data","",
      "def good (xs : List ℕ) : Prop := xs.length = 17 ∧ xs.headD 0 ≤ 22500 ∧",
-     "  ∀ v ∈ xs.tail, v ≤ 20266",
+     "  ∀ v ∈ xs.tail, v ≤ 20344",
      "instance (xs : List ℕ) : Decidable (good xs) := by unfold good; infer_instance",""]
 for group in range(16):
     start=28+16*group

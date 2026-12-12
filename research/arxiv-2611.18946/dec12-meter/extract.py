@@ -20,7 +20,7 @@ def extract(path):
     with path.open(newline="",encoding="utf-8-sig") as stream:
         for row in csv.DictReader(stream):
             key=row["utc_timestamp"]
-            if not key.startswith("2017-") or not row[COLUMN]:
+            if not (key.startswith("2017-") or key=="2016-12-31T23:45:00Z") or not row[COLUMN]:
                 continue
             when=datetime.fromisoformat(key.rstrip("Z"))
             if when in data:
@@ -34,7 +34,9 @@ def extract(path):
     days=[]
     for d in range(365):
         start=datetime(2017,1,1)+timedelta(days=d)
-        series=[data.get(start+timedelta(minutes=15*i)) for i in range(97)]
+        # OPSD resamples cumulative values with .last() in left-labeled bins.
+        # Attribute each difference to the timestamp of the later bin.
+        series=[data.get(start+timedelta(minutes=15*i)) for i in range(-1,96)]
         if None in series:
             continue
         increments=[b-a for a,b in zip(series,series[1:])]
