@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Signal &amp; storage · Three experiments</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f3ee;color:#18363d;font:16px/1.5 system-ui,sans-serif}main{max-width:1140px;padding:18px 26px 52px;margin:auto}header,.row,nav,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:12px}header{justify-content:space-between;padding-bottom:15px;border-bottom:1px solid #cdd8d5;font-size:14px}.brand{font-size:20px;font-weight:745;letter-spacing:-.04em}.brand span{color:#007867}small,.sub{font-size:13px;color:#52696c}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(32px,4.2vw,48px);line-height:1.06;letter-spacing:-.047em;margin:22px 0 12px;max-width:950px}h2{font-size:20px;letter-spacing:-.03em;margin-bottom:8px}p{max-width:810px;color:#465e64}.kicker{font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:650;color:#11645f}button,input,select{font:inherit;cursor:pointer;color:inherit;accent-color:#067a6c}button,select{padding:9px 13px;border-radius:8px;border:1px solid #b7cac4;background:white;font-weight:590;font-size:14px}button:hover{background:#e4f2ed}button[aria-pressed=true]{background:#155550;color:white;border-color:#155550}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #cd7033;outline-offset:3px}nav{margin:18px 0 24px;gap:7px}nav button{padding:10px 18px}.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:14px;margin:21px 0}.box{background:white;border:1px solid #d6dfda;border-radius:15px;padding:21px;min-width:0}.dark{background:#163a43;color:#fff;border:none}.dark p{color:#d0e1df}.dark .kicker,.dark b{color:#f2cc82}.dark .sub{color:#c3d6d5}.metric{font-size:clamp(28px,3.8vw,39px);font-weight:700;letter-spacing:-.04em;line-height:1.15;margin:10px 0}hr{border:none;border-top:1px solid #49656e;margin:18px 0}.row{margin:13px 0}.pics{display:flex;gap:12px;margin:18px 0;justify-content:center}.pics figure{flex:1;text-align:center;font-size:13px;font-weight:600;max-width:225px}.pics canvas{background:#071f28;display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:6px;margin-bottom:6px}.range{display:flex;gap:12px;align-items:center;margin-top:15px}.range input{flex:1;min-width:0}.range output{font-weight:700;min-width:45px;text-align:right;font-variant-numeric:tabular-nums}.plot{width:100%;display:block;margin-top:5px}.stack>*+*{margin-top:13px}.box+.box.last{margin-top:15px}.note{background:#fff6de;padding:13px 17px;border-left:4px solid #bd812f;font-size:14px;margin:16px 0;color:#574929}.legend{font-size:13px;margin:10px 0}.legend i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:middle}a{color:#045f57;text-underline-offset:3px}table{width:100%;border-collapse:collapse;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:10px 8px;border-bottom:1px solid #e2e7e4}td:first-child,th:first-child{text-align:left}tr.sel{background:#e0f3eb}.scroll{overflow:auto}.tag{display:inline-block;background:#d9eae4;color:#145a50;border-radius:24px;padding:5px 12px;font-weight:650;font-size:12px}footer{margin-top:25px;font-size:13px}details{margin-top:16px}summary{cursor:pointer;font-weight:635}details p{margin-top:9px}#views{gap:6px}#views button{min-width:61px}#profiles{display:flex;gap:7px;flex-wrap:wrap}.bar{background:#eee;height:8px;display:flex;border-radius:5px;overflow:hidden;margin-top:6px}.bar span{background:#cf7847}.pick{font-weight:650;margin:12px 0 8px}
+@media(max-width:730px){main{padding:14px 12px 34px}.grid{grid-template-columns:1fr}.box{padding:15px}nav button{flex:auto;font-size:13px;padding:9px 8px}.pics{gap:6px}.pics figure{font-size:12px}header{gap:6px}.brand{font-size:18px}.range{font-size:14px}.legend{gap:8px}td,th{padding:8px 5px;font-size:12px}.range input{width:80px}.metric{font-size:30px}}
+</style>
+<main><header><div class="brand">Signal <span>&amp;</span> storage</div><span class="tag">Three offline experiments</span></header>
+<nav aria-label="Experiments"><button data-mode="energy">Battery reserve</button><button data-mode="mri">MRI sampling</button><button data-mode="ct">CT projections</button></nav>
+<section id="energy"><div class="kicker">Measured warehouse imports · Germany · 256 days</div>
+<h1>How much reserve should the battery keep?</h1>
+<p>Compare three plans on the same 30 kWh battery. The first two aim for the same daily limit. The third uses the extra starting energy to set a tighter limit.</p>
+<div class="grid"><div class="box"><h2>Choose a recharge rule</h2>
+<div class="row"><button id="slow">Minimum required</button><button id="fast">Recharge when possible</button></div>
+<p id="rule" class="sub"></p><div class="pick">Compare a starting charge</div><div id="profiles"></div>
+<div class="scroll"><table><thead><tr><th>Plan</th><th>Days over</th><th>Peak kW</th><th>Loss kWh</th></tr></thead><tbody id="et"></tbody></table></div>
+<div class="legend"><span><i style="background:#d97742"></i>Limit missed</span><span><i style="background:#b9ded5"></i>Within limit</span></div>
+<svg id="calendar" viewBox="0 0 640 87" class="plot" role="img" aria-label="256 daily outcomes in chronological order"></svg>
+<p class="sub">Each square is one day. Read across from 29 January to 11 October 2017, then move down a row.</p>
+<label class="range">Day <input id="date" type="range" min="0" max="255" value="137"><output id="edate"></output></label><p id="eday" class="sub"></p></div>
+<aside class="box dark" aria-live="polite"><div class="kicker">Days over the daily limit</div><div class="metric" id="over"></div><p id="estory"></p><hr><h2>What changes?</h2><p id="eloss"></p><hr><p class="sub">Each day ends at its starting charge. Charging and discharging are each 90% efficient, with a 20 kW power limit each way.</p></aside></div>
+<div class="note">These are simulations, not measured savings. They assume the current quarter-hour average is known before acting. A meter that reports only completed intervals cannot supply that information.</div>
+<div class="box stack"><div class="kicker">Separate test · A fixed 100 kW limit</div><h2>How small could the store be?</h2><p>Across these 256 days, the smallest simulated store that kept grid imports at or below 100 kW needed <b>6.043 kWh</b> of usable energy (rounded up) and <b>13.312 kW</b> of discharge power, with 20 kW charging. Every day started and finished full.</p><p>Four consecutive readings above 100 kW on 22 June required 5.438 kWh at the grid. Allowing for losses gives an exact minimum of 2,719/450 kWh inside the battery. The highest quarter-hour on 15 June sets the discharge rating. Both limits depend on this record and the control assumptions.</p></div>
+<details><summary>How the limits were set</summary><p>Each quarter-hour's forecast runs from zero up to the maximum for that time over the preceding 28 days. The battery can use spare discharge during an unexpected spike while retaining enough energy for future in-band loads. Loss is total energy lost in conversion over 256 days. The daily limit depends on the forecast. Retargeting changes what counts as a miss.</p><p>Data derived from the CoSSMic warehouse import series in <a href="https://data.open-power-system-data.org/household_data/2020-04-15/">Open Power System Data, Household Data, 2020-04-15</a> under CC BY. Cumulative readings were differenced and assigned to the later labelled bin.</p></details></section>
+<section id="mri" hidden><div class="kicker">Synthetic MRI · Fourier sampling</div><h1>Two objects, one set of measurements</h1>
+<p>Sampling even rows of Fourier data cannot tell which half of this synthetic disk contains a bright spot. Try one additional line, then increase the uncertainty in that line.</p>
+<div class="grid"><div class="box"><h2>Where is the spot?</h2><div class="pics"><figure><canvas id="ma" width="64" height="64"></canvas>A · upper</figure><figure><canvas id="mb" width="64" height="64"></canvas>B · lower</figure><figure><canvas id="fold" width="64" height="64"></canvas>Even rows only</figure></div>
+<p class="sub">The right image fills missing Fourier lines with zero. The two possible objects give exactly the same reconstruction there.</p>
+<div class="row"><button id="odd">Try line 1</button><button id="even">Try line 2</button><button id="best">Largest gap</button></div>
+<label class="range">Extra line <input type="range" id="line" min="0" max="63" value="1"><output id="ky"></output></label>
+<svg id="spectrum" class="plot" viewBox="0 0 640 126" role="img" aria-label="Distance between the two predicted complex signals for every line"></svg>
+<p class="sub">Fourier lines 0–63. Bar height shows the signal gap. Gold marks your choice. The red line marks twice the error bound.</p>
+<label class="range">Error bound <input type="range" min="0" max="1" step=".001" value=".400" id="eps"><output id="epsout"></output></label></div>
+<aside class="box dark" aria-live="polite"><div class="kicker">Can this pair be separated?</div><div id="manswer" class="metric"></div><p id="mreason"></p><hr><h2>Strict error threshold</h2><p id="mthreshold"></p><hr><p class="sub">The error bound applies to the Euclidean norm of a whole complex line. It is expressed in normalized signal units, not percentages.</p></aside></div>
+<div class="note">An extra line may distinguish these two objects. It cannot guarantee recovery of an arbitrary image. These idealized patterns are not patient scans.</div>
+<div class="box stack"><div class="kicker">Separate test · Two moving marks</div><h2>Which two lines help most?</h2><p>Across a second collection of 31 two-mark swaps, lines 1 and 19 gave about 2.375 times the worst-case separation of lines 1 and 3. The search compared all 120 pairs of distinct representative odd lines. The result concerns that set of patterns and equal line costs.</p></div>
+<details><summary>Why the line matters</summary><p>The spot moves 32 rows on a 64 × 64 grid. That shift multiplies its Fourier coefficient by +1 on each even row and −1 on each odd row. If the distance between two predicted lines is at most twice the error bound, their midpoint is a reading compatible with both.</p></details></section>
+<section id="ct" hidden><div class="kicker">Synthetic CT · Discrete projections</div><h1>Which views resolve the ambiguity?</h1>
+<p>There are 90 possible four-by-four patterns with two marked cells per row and column. Their horizontal and vertical totals match. Choose additional views to distinguish the patterns.</p>
+<div class="grid"><div class="box"><h2>Choose detector views</h2><div class="row" id="views"></div>
+<div class="row"><button id="diags">Diagonals</button><button id="pair">17-bin pair</button><button id="triple">27-bin trio</button><button id="all">All six</button></div><div class="row"><label><input type="checkbox" id="erased"> Allow any one whole view to go missing</label></div>
+<div class="pics"><figure><canvas id="ca" width="160" height="160"></canvas>Pattern A</figure><figure><canvas id="cb" width="160" height="160"></canvas>Pattern B</figure></div>
+<p class="sub">These are a least distinguishable pair for the selected views. Bins where the two predictions differ are shown in orange.</p>
+<svg id="bins" class="plot" viewBox="0 0 640 55" role="img" aria-label="Detector differences for the hardest pair"></svg>
+<label class="range">Faulty bins <input id="errors" type="range" min="0" max="12" value="2"><output id="faults"></output></label></div>
+<aside class="box dark" aria-live="polite"><div class="kicker">Unique recovery for all 90?</div><div class="metric" id="canswer"></div><p id="creason"></p><hr><h2 id="ccount"></h2><p id="cthresh"></p><hr><p class="sub">Each marked cell adds 4 units. Each good detector bin can err by up to 1 unit. Faulty bins may report any value, with their positions unknown.</p></aside></div>
+<div class="note">This is a discrete model for comparing acquisition designs. It omits scanner physics, patient motion and dose. It cannot determine a clinical protocol.</div>
+<details><summary>Why twice the number of faults?</summary><p>Each view (a, b) adds up cells with the same value of ax + by. Differences between good bins exceed the permitted noise overlap. If two explanations can each discard q bins, together they can explain away up to 2q disagreements. At least 2q + 1 are needed to distinguish the pair.</p></details></section>
+<footer><span class="sub">12 December 2026 · Research examples by thomasharvey94 · All computations stay on this device.</span></footer></main>
+<script>
+"use strict";
+const data=__DATA__;
+const $=id=>document.getElementById(id),write=(id,x)=>$(id).textContent=x,pressed=(el,on)=>el.setAttribute("aria-pressed",String(on));
+const modes=[...document.querySelectorAll("[data-mode]")];
+function show(id){
+ if(!modes.some(b=>b.dataset.mode===id))id="energy";
+ for(const b of modes){const on=b.dataset.mode===id;pressed(b,on);$(b.dataset.mode).hidden=!on;}
+}
+for(const b of modes)b.onclick=()=>show(b.dataset.mode);
+show(location.hash.slice(1));
+const rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" rx="2"/>';
+let fast=true,selected=1,view=9;
+const labels=["Half full","Full · same limit","Full · tighter"];
+labels.forEach((v,i)=>{let b=document.createElement("button");b.textContent=v;b.onclick=()=>{selected=i;energy()};$("profiles").append(b)});
+function energy(){
+ const r=data.energy[+fast],base=data.energy[0][0],a=r[selected],i=+$("date").value;
+ pressed($("fast"),fast);pressed($("slow"),!fast);[...$("profiles").children].forEach((x,j)=>pressed(x,j===selected));
+ write("rule",fast?"Use available room below the cap to replenish stored energy immediately.":"Only recharge enough to keep future forecast loads and the final charge feasible.");
+ $("et").innerHTML=r.map((x,j)=>'<tr class="'+(j===selected?"sel":"")+'"><td>'+labels[j]+'</td><td>'+x.misses+'</td><td>'+x.max.toFixed(3)+'</td><td>'+x.loss.toFixed(2)+'</td></tr>').join("");
+ write("over",a.misses+" / 256");write("estory",a.slots+" quarter-hours over the limit. The highest simulated import was "+a.max.toFixed(3)+" kW. The measured peak without this battery was 113.312 kW.");
+ write("eloss","Relative to half full with minimum recharge, this plan has "+Math.abs(a.misses-base.misses)+(a.misses>base.misses?" more":" fewer")+" days over the chosen limit and "+Math.abs(a.loss-base.loss).toFixed(2)+(a.loss>base.loss?" kWh more":" kWh less")+" conversion loss.");
+ if(a===base)write("eloss","This is the comparison case. Switch to full charge with the same limit to isolate the effect of starting energy.");
+ $("calendar").innerHTML=a.values.map((v,j)=>{let x=j%32*20,y=Math.floor(j/32)*10.7;return (j===i?rect(x,y,19,10,"#152a31"):"")+rect(x+2,y+1.5,15,7,v[2]?"#d97742":"#b9ded5")}).join("");
+ const v=a.values[i];write("edate",data.days[i]);write("eday","Limit "+v[0].toFixed(2)+" kW · peak "+v[1].toFixed(2)+" kW · "+v[2]+" intervals over the limit.");
+}
+$("fast").onclick=()=>{fast=true;energy()};$("slow").onclick=()=>{fast=false;energy()};$("date").oninput=energy;
+$("calendar").onclick=e=>{let b=$("calendar").getBoundingClientRect();$("date").value=32*Math.min(7,Math.floor(8*(e.clientY-b.top)/b.height))+Math.floor(32*(e.clientX-b.left)/b.width);energy()};energy();
+const m=data.mri;
+function disk(id,ys){
+ const c=$(id).getContext("2d");
+ for(let y=0;y<64;y++)for(let x=0;x<64;x++){
+ const base=(x-32)**2+(y-32)**2<31**2,spot=ys.some(cy=>(x-32)**2+(y-cy)**2<=4);
+ const shifted=(x-32)**2+((y+32)%64-32)**2<31**2;
+ const intensity=ys.length===2?(+base+Number(shifted)+Number(spot))/2:Number(base)+Number(spot);
+ const v=Math.round(intensity*127.5);c.fillStyle="rgb("+v+","+v+","+v+")";c.fillRect(x,y,1,1);
+ }
+}
+disk("ma",[16]);disk("mb",[48]);disk("fold",[16,48]);
+function mri(){
+ let i=+$("line").value,g=m.gap[i],e=+$("eps").value;
+ write("ky",i);write("epsout",e.toFixed(3));write("manswer",g>2*e?"Yes":"No guarantee");
+ write("mreason","Line "+i+" has a signal gap of "+g.toFixed(6)+". "+(g>2*e?"The error regions do not overlap.":g===0?"This line is already among the even rows and gives no extra information.":"A common reading is compatible with both objects."));
+ write("mthreshold",g>0?"The line error must stay strictly below half the gap, approximately "+(g/2).toFixed(6)+". At equality the midpoint is ambiguous.":"No separation even with zero error.");
+ $("spectrum").innerHTML=m.gap.map((v,j)=>rect(j*10,112-v*58,8,4+v*58,j===i?"#c98727":"#177a70")).join("")+rect(0,114-2*e*58,640,1.5,"#ad4f31");
+}
+$("line").oninput=$("eps").oninput=mri;
+function setLine(n){$("line").value=n;mri()}
+$("odd").onclick=()=>setLine(1);$("even").onclick=()=>setLine(2);$("best").onclick=()=>setLine(m.gap.indexOf(peakOf(m.gap)));
+function peakOf(a){return Math.max(...a)}mri();
+const c=data.ct;
+c.views.forEach(([a,b],i)=>{let x=document.createElement("button");x.textContent="("+a+", "+b+")";x.onclick=()=>{view^=1<<i;ct()};$("views").append(x)});
+function mask(id,k){
+ const ctx=$(id).getContext("2d");ctx.fillStyle="#dde5e1";ctx.fillRect(0,0,160,160);
+ c.masks[k].forEach((row,y)=>[...row].forEach((v,x)=>{ctx.fillStyle=v==="1"?"#16776e":"#fafaf6";ctx.fillRect(x*40+1,y*40+1,38,38)}))
+}
+function ct(){
+ const init=c.plans[view],missing=$("erased").checked&&view!==0;
+ const p=missing?init.views.map(k=>c.plans[view^(1<<k)]).reduce((x,y)=>x.distance<=y.distance?x:y):init,q=+$("errors").value,[a,b]=p.pair;
+ [...$("views").children].forEach((x,j)=>pressed(x,!!(view&(1<<j))));
+ mask("ca",a);mask("cb",b);write("faults",q);
+ const gaps=p.views.flatMap(j=>c.readings[a][j].map((v,k)=>v!==c.readings[b][j][k]));
+ $("bins").innerHTML=gaps.map((x,j)=>rect(j*640/p.bins,5,640/p.bins-2,42,x?"#d97742":"#bcdbd4")).join("");
+ write("ccount",missing?p.bins+" of "+init.bins+" bins left":p.bins+" detector bins");write("canswer",p.distance>2*q?"Yes":"No guarantee");
+ write("creason",(missing?"Worst case removes view ("+c.views[init.views.find(k=>!p.views.includes(k))].join(", ")+"). ":"")+"The hardest pair differs in "+p.distance+" bins. With "+q+" faulty bins, at least "+(2*q+1)+" differences are needed.");
+ write("cthresh",p.errors<0?"A distinct pair has identical readings even without faults.":"This selection tolerates up to "+p.errors+" faulty bins across all its views combined.");
+}
+$("erased").onchange=ct;$("errors").oninput=ct;for(const [id,n] of [["diags",3],["pair",9],["triple",41],["all",63]])$(id).onclick=()=>{view=n;ct()};ct();
+</script></html>
