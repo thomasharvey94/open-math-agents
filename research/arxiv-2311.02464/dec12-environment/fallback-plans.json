@@ -1,0 +1,82 @@
+[
+  {
+    "from_minute": "0",
+    "until_exclusive": "9",
+    "cost": "31",
+    "order": [
+      "West path",
+      "West pier",
+      "Midpoint pier",
+      "Lower bridge",
+      "East landing",
+      "East pier"
+    ],
+    "prefixes": 0
+  },
+  {
+    "from_minute": "9",
+    "until_exclusive": "309",
+    "cost": "35",
+    "order": [
+      "Midpoint pier",
+      "West pier",
+      "West mooring",
+      "Upper bridge",
+      "Lower bridge",
+      "East landing",
+      "East pier"
+    ],
+    "prefixes": 0
+  },
+  {
+    "from_minute": "309",
+    "until_exclusive": "429",
+    "cost": "36",
+    "order": [
+      "Midpoint pier",
+      "West pier",
+      "West path",
+      "Upper bridge",
+      "Lower bridge",
+      "East landing",
+      "East pier"
+    ],
+    "prefixes": 21688
+  },
+  {
+    "from_minute": "429",
+    "until_exclusive": "933/2",
+    "cost": "41",
+    "order": [
+      "Buoy",
+      "West path",
+      "West pier",
+      "Upper bridge",
+      "Lower bridge",
+      "East landing",
+      "East pier"
+    ],
+    "prefixes": 8756
+  },
+  {
+    "from_minute": "933/2",
+    "until_exclusive": "1869/4",
+    "cost": "50",
+    "order": [
+      "Buoy",
+      "East ferry",
+      "West path",
+      "Upper bridge",
+      "Lower bridge",
+      "West pier",
+      "West mooring",
+      "East pier"
+    ],
+    "prefixes": 3890
+  },
+  {
+    "from_minute": "1869/4",
+    "no_plan": true,
+    "prefixes": 11
+  }
+]

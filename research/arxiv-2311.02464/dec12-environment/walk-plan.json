@@ -1,0 +1,38 @@
+{
+  "orders_checked": 720,
+  "feasible_now": true,
+  "start_strictly_before_minute": "9",
+  "duration_minutes": "306",
+  "fixed_checks_cost": "31",
+  "at_deadline_peak_km": "47/10",
+  "upper_limit_from_direct_trips_minutes": "9",
+  "direct_trips_bottleneck_km": "47/10",
+  "lower_limit_for_duration_minutes": "306",
+  "input_order_works_now": false,
+  "schedule": [
+    {
+      "name": "West path",
+      "complete_after_minutes": "66"
+    },
+    {
+      "name": "West pier",
+      "complete_after_minutes": "102"
+    },
+    {
+      "name": "Midpoint pier",
+      "complete_after_minutes": "198"
+    },
+    {
+      "name": "Lower bridge",
+      "complete_after_minutes": "234"
+    },
+    {
+      "name": "East landing",
+      "complete_after_minutes": "285"
+    },
+    {
+      "name": "East pier",
+      "complete_after_minutes": "306"
+    }
+  ]
+}
