@@ -2,7 +2,7 @@
 
 [Proposed reduction](reductions/arxiv-2602.07563.R1.H3.R2.lean) · [Receipt 89807](https://lefttosolve.com/api/submissions/5a23bfe283399b6912da59a9) · [Larger project](https://lefttosolve.com/p/arxiv-2602.07563)
 
-This is a contribution to [Wästlund's Conjecture 11](https://arxiv.org/pdf/2602.07563#page=28) through the [existing recursion step](https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/arxiv-2602.07563.R1.lean). The conjecture concerns the minimum total cost of choosing $k$ pairs from two groups with $m$ and $n$ members. Pairs cannot share endpoints. The paper assumes independent mean-one exponential costs.
+This is a contribution to [Wästlund's Conjecture 11](https://arxiv.org/pdf/2602.07563#page=25) through the [existing recursion step](https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/arxiv-2602.07563.R1.lean). The conjecture concerns the minimum total cost of choosing $k$ pairs from two groups with $m$ and $n$ members. Pairs cannot share endpoints. The paper assumes independent mean-one exponential costs.
 
 The following files passed the project's checker locally. Only the reduction was sent initially. The two proof files require that reduction to land first.
 

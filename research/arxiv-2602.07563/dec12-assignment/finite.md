@@ -1,8 +1,8 @@
 # A finite check for the assignment transform
 
-**Scope.** For each integer $1\le k\le 22$ and all positive integer dimensions $m,n\ge k$, the recurrence in [equation (41)](https://arxiv.org/pdf/2602.07563#page=31) has $L_{kk}\ne0$ throughout $|z|<mn/k$. This is a computer-assisted argument about the recurrence. It combines a mathematical bound, exact integer computations and a separate [Lean proof of transposition](AssignmentTranspose.lean). Its interpretation as a result about the random assignment problem uses the paper's identification of the transform. It leaves larger $k$ open in general. No claim of priority or of a complete Lean proof is intended.
+**Scope.** For each integer $1\le k\le 24$ and all positive integer dimensions $m,n\ge k$, the [division-free recurrence](AssignmentTable.lean) from [equation (41)](https://arxiv.org/pdf/2602.07563#page=31) off the diagonal and [Theorem 8, equation (30)](https://arxiv.org/pdf/2602.07563#page=23) on the diagonal has $L_{kk}\ne0$ throughout $|z|<mn/k$. This is a computer-assisted argument about the recurrence. It combines a mathematical bound, exact integer computations and a separate [Lean proof of transposition](AssignmentTranspose.lean). Its interpretation as a result about the random assignment problem uses the paper's identification of the transform. It leaves larger $k$ open in general. No claim of priority or of a complete Lean proof is intended.
 
-There are 431,828 finite triples in this check. Two independent arithmetic implementations cover all 84,626 of them with $2\le k\le16$. The rational bound below is common to both checks. The reports record coverage and arithmetic precision. Verification requires replaying the computation, since the reports alone do not certify every row. The special case $k=1$ gives $L_{11}=mn/(mn-z)$ directly.
+There are 672,390 finite triples in this check. Two independent arithmetic implementations cover all 84,626 of them with $2\le k\le16$. The rational bound below is common to both checks. The reports record coverage and arithmetic precision. Verification requires replaying the computation, since the reports alone do not certify every row. The special case $k=1$ gives $L_{11}=mn/(mn-z)$ directly.
 
 ## Bounding the unbounded part
 
@@ -13,7 +13,7 @@ $$
 A_{ij}(z)=(m-j)(n-k+i)-(i-j)z
 $$
 
-cannot vanish in the open disk. This also explains why possible factors on its boundary do not cause trouble. For the large dimensions, let $m\ge L>k$. Follow [the derivation of the row transition](quadratic.md), equations (1)–(3), with $a=m-i$, $X_h=m-h$, $b=a/(a+1)$, $q_i=iz/[m(n-k+i)]$. The positive zeroth coordinate obeys $w_{i0}=s_{i0}w_{i-1,0}$. Set $v_{ir}=|w_{ir}|/w_{i0}$. We have $v_{00}=1$ and $v_{ii}=0$ for $i>0$.
+cannot vanish in the open disk. Using the diagonal equation directly avoids any division by $m-j$ at $i=j=m=k$. The zero-free claim concerns the open disk, so factors on its boundary are allowed. For the large dimensions, let $m\ge L>k$. Follow [the derivation of the row transition](quadratic.md), equations (1)–(3), with $a=m-i$, $X_h=m-h$, $b=a/(a+1)$, $q_i=iz/[m(n-k+i)]$. The positive zeroth coordinate obeys $w_{i0}=s_{i0}w_{i-1,0}$. Set $v_{ir}=|w_{ir}|/w_{i0}$. We have $v_{00}=1$ and $v_{ii}=0$ for $i>0$.
 
 The ratio $s_{ih}/s_{i0}=b^h$ is at most one. For $h<r<i$ put $d=r-h$. In (3) the power of $X_r/X_h$ is at most one in value. If $d\ge2$, then $0\le d/X_h\le d/(a+1)$, so
 
@@ -85,8 +85,8 @@ python3 disk_batch.py {2..16} --workers 4 --verify
 mkdir -p build
 g++ -std=c++17 -O3 -fopenmp disk_exact.cpp -lgmpxx -lgmp -o build/disk_exact
 g++ -std=c++17 -O3 -fopenmp cross_disk.cpp -lgmpxx -lgmp -o build/cross_disk
-python3 replay_exact.py 2 22 --threads 4 --verify
-python3 check_disk.py --last 22 --cpp
+python3 replay_exact.py 2 24 --threads 4 --verify
+python3 check_disk.py --last 24 --cpp
 ~~~
 
 The last command checks inventory totals, recomputes all envelope cutoffs and compares 49 representative polynomials with the direct recurrence at 1,516 rational arguments. It also compares the two implementations coefficient by coefficient on those inputs and checks the half-plane transformation at $d+1$ points each. Some comparison inputs intentionally lie beyond the claimed complete range.

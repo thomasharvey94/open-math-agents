@@ -27,6 +27,8 @@ $$
 \alpha_{ij}=\frac1{(i-j)!(m-j-1)![m(m-i)]^j}.
 $$
 
+In the product $B S_i A$ below, $B$ is on the current row, $S_i$ has $i+1$ rows and $i$ columns, and the rightmost $A$ acts on the previous row with indices $0,\ldots,i-1$.
+
 The following lower triangular matrices, restricted to indices $0,\ldots,i$,
 are inverses, with entries zero above the diagonal.
 
