@@ -1,0 +1,9 @@
+{
+  "cases": 10,
+  "envelope": "131/150",
+  "first_m": 3,
+  "k": 3,
+  "max_bits": 96,
+  "sha256": "e5e201f106608dc91ecd097e438edc205cc1773618136887e1d393492f885bc7",
+  "stop_m_exclusive": 7
+}

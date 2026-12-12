@@ -1,0 +1,8 @@
+{
+  "cases": 10,
+  "envelope": "131/150",
+  "first_m": 3,
+  "k": 3,
+  "max_bits": 82,
+  "stop_m_exclusive": 7
+}
