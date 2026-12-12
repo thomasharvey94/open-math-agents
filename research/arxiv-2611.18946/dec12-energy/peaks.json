@@ -1,0 +1,7 @@
+{
+  "capacity": 2,
+  "charge": 4,
+  "discharge": 4,
+  "initial": 2,
+  "demand": [10, 10, 0, 0]
+}

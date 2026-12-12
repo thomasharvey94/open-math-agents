@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Battery planner · peak imports</title>
+<style>
+:root{--paper:#f4f6f2;--ink:#153b39;--muted:#4e6864;--rule:#d9e4de;--teal:#006f65;--light:#dff3e8;--warm:#b04921;--white:#fff;--edge:15px}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+main,header{max-width:1240px;margin:auto;padding:0 28px}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:25px;padding-bottom:25px;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:730;letter-spacing:-.02em}
+.mark{width:34px;height:34px;background:var(--ink);border-radius:10px;display:grid;place-items:center}
+.small,small{font-size:13px;color:var(--muted)}
+button,select,input{font:inherit;color:inherit;min-width:0;max-width:100%}
+button,select{cursor:pointer;border:1px solid #b7ccc3;background:white;padding:9px 14px;border-radius:9px;font-weight:600;font-size:14px}
+button:hover,select:hover{border-color:var(--teal);background:#f2fbf5}
+:focus-visible{outline:3px solid #208da5;outline-offset:3px}
+input[type=number]{padding:8px 9px;border-radius:7px;border:1px solid #b8ccc2;width:100%;background:#fcfdfb;font-variant-numeric:tabular-nums}
+input[type=checkbox],input[type=range]{accent-color:var(--teal);cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;margin:0} input[type=range]{margin:10px 0 0;width:100%}
+input:disabled{opacity:.58}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,3.2vw,41px);line-height:1.15;letter-spacing:-.045em}
+h2{font-size:19px;letter-spacing:-.025em}h3{font-size:14px;font-weight:650}
+.intro,.line,.actions,.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.intro{margin-bottom:22px;gap:16px}
+.intro p{color:var(--muted);margin-top:9px;max-width:650px}
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;align-items:start}
+.panel{border:1px solid var(--rule);border-radius:var(--edge);background:white;padding:20px}
+.controls h2{margin-bottom:14px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fields label{display:grid;gap:5px;font-size:13px;font-weight:570}
+.divider{margin:17px 0;border-top:1px solid var(--rule)}
+.switch{justify-content:flex-start;font-weight:630;font-size:14px;margin-bottom:13px;cursor:pointer}
+.note{margin-top:12px;font-size:13px;color:var(--muted)}
+.result{border-radius:var(--edge);background:#113f3c;color:white;display:grid;grid-template-columns:1.1fr 1fr 1fr;padding:21px;gap:15px}
+.metric{border-left:1px solid #466762;padding-left:18px;min-width:0}
+.metric:first-child{border:0;padding:0}
+.metric div{font-size:13px;color:#d5ece3;font-weight:570}
+.metric b{display:block;font-weight:630;font-size:clamp(25px,3vw,38px);line-height:1.25;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:5px 0}
+.metric:first-child b{color:#a3efc4}
+.metric b span{font-size:14px;letter-spacing:0;font-weight:500}
+.metric small{color:#d0e3dd;font-size:12px}
+.visual{margin-top:15px;padding-bottom:14px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:14px}
+.legend i{display:inline-block;margin-right:5px;width:15px;height:9px;vertical-align:middle}
+svg{display:block;max-width:100%}
+.chart{width:100%;font-variant-numeric:tabular-nums;overflow-x:auto;margin-top:3px}
+.chart svg{width:100%;min-width:430px}
+.explain{font-size:13px;background:#eef7f1;padding:11px 14px;border-radius:9px}
+.inputs{margin-top:18px}
+.size{margin-top:17px;display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,4fr) auto;gap:22px;align-items:center}
+.size input{display:block;margin-top:6px;font-weight:600}
+.size label{font-size:13px;font-weight:600}
+.size button:not(:disabled),button.primary{background:#00695e;color:white;border-color:#00695e}
+button:disabled{cursor:default;background:#f1f5f2;color:var(--muted)}
+.size p{font-size:14px;color:var(--muted);margin-top:4px}
+#sizing{overflow-wrap:anywhere}
+#sizing h2{font-size:19px;color:var(--ink)}
+#sizing.blocked h2{color:#99421d}
+#readError{color:#99421d;margin:10px 0 0;font-size:14px}
+@media(max-width:800px){.size{grid-template-columns:1fr 2.5fr;gap:14px}.size button{grid-column:1/-1}}
+@media(max-width:540px){.size{grid-template-columns:1fr}.size label{display:flex;align-items:center;justify-content:space-between}.size input{margin:0;width:110px}}
+@media print{button,input[type=range],details,header{display:none}.panel{break-inside:avoid}.layout{grid-template-columns:1fr}.result,.metric b,.metric small,.metric div,.metric:first-child b{background:white;color:#153b39}.scroll,.chart{overflow:visible}}
+.scroll{overflow-x:auto;margin:15px -4px 0;padding:4px}
+table{width:100%;border-collapse:collapse;min-width:730px;font-variant-numeric:tabular-nums}
+th{font-weight:600;font-size:12px;vertical-align:bottom;text-align:left;color:var(--muted);padding:5px 7px 9px}
+td{padding:6px 7px;border-top:1px solid #e5ede8;font-size:14px}
+td input[type=number]{min-width:71px;max-width:112px;padding:6px}
+td.out,th.out{text-align:right}
+td.out{color:var(--teal);font-weight:600}
+tfoot td{font-size:13px;color:var(--muted)}
+.measured td.actual:not(.miss){color:#46586c}
+td.miss{background:#fff1dc;color:#863a0e}
+td.highest{background:#daf4e6}
+#rows tr:nth-child(2n){background:#fafcfb}
+@media(min-width:761px){.scroll{max-height:580px}.scroll th{position:sticky;top:0;z-index:2;background:#fff;box-shadow:0 1px 0 #d9e4de}.scroll table{min-width:790px}}
+.minus{font-size:17px;line-height:1.2;padding:5px 10px}
+.warn{background:#fff0e4;border:1px solid #edc3aa;margin-bottom:18px;padding:12px;color:#78320e;border-radius:10px}
+.actions{gap:8px}
+details{margin:17px 0 28px;color:var(--muted);font-size:14px}
+summary{cursor:pointer;color:var(--ink);font-weight:640}
+details p{margin-top:10px}
+footer{font-size:12px;padding:0 0 34px;color:var(--muted)}
+.invalid .result,.invalid .visual{opacity:.48}
+@media(max-width:940px){.layout{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:1fr 1fr;gap:18px}.divider{display:none}.controls h2{grid-column:1/-1;margin:0}.metric b{font-size:32px}}
+@media(max-width:600px){main,header{padding-left:14px;padding-right:14px}header{padding-top:16px;padding-bottom:20px}.panel{padding:15px}.controls{display:block}.controls h2{margin-bottom:12px}.divider{display:block}.result{grid-template-columns:1fr 1fr;padding:17px;gap:13px}.metric:first-child{grid-column:1/-1;border-bottom:1px solid #42665a;padding-bottom:11px}.metric:nth-child(2){border:0;padding:0}.metric b{font-size:26px}.metric:first-child b{font-size:35px}.legend{gap:8px 12px}.intro .actions{width:100%}.intro select{flex:1}.scroll{margin-top:8px}.chart svg{min-width:340px}}
+@media(max-width:760px){
+  .scroll{overflow:visible;margin-top:7px}
+  table,tbody{display:block;min-width:0}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 5px;border-top:1px solid var(--rule);padding:13px 0}
+  td{display:block;padding:0;border:0}
+  td:first-child{grid-column:1/4;font-weight:650;align-self:center}
+  td:first-child::before{content:"Slot "}
+  td:last-child{grid-column:4;grid-row:1;text-align:right}
+  td input[type=number]{max-width:none;min-width:0;font-size:16px}
+  td[data-label]::before{content:attr(data-label);display:block;font-size:12px;color:var(--muted);margin-bottom:3px;font-weight:500}
+  td.out{text-align:left;font-weight:700;overflow-wrap:anywhere}
+  td.out{font-size:14px}
+
+}
+@media(max-width:600px){.chart svg text{font-size:21px}.chart svg{min-width:0}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><span class="mark"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><rect x="2" y="6" width="18" height="12" rx="2" fill="none" stroke="#b3f4cd" stroke-width="1.7"/><path d="M22 10v4M6 9v6M10 9v6M14 9v6" stroke="#b3f4cd" stroke-width="2"/></svg></span>Battery planner</div>
+<span class="small">Planning examples · runs offline</span>
+</header>
+<main>
+<div class="intro"><div><h1>How low can grid imports go?</h1>
+<p>Find the smallest peak the battery can hold across every load in the forecast range, while restoring its starting charge.</p></div>
+<div class="actions"><select id="preset" aria-label="Example">
+<option value="day">Four-hour forecast</option><option value="office">UK office · measured data</option>
+<option value="recharge">Charge before a peak</option>
+<option value="peaks">Two consecutive peaks</option>
+<option value="durations">Unequal time slots</option><option value="unseen">Uncertain final load</option></select><button id="reset">Reset</button></div></div>
+<div id="warning" hidden class="warn" role="alert"></div>
+<div id="source" class="panel" hidden style="margin-bottom:16px">
+<div class="line"><h2>Sanctuary Buildings · June 2015</h2><button id="full">Try a full start</button></div>
+<p class="note">The forecast uses the first 15 weekdays of published UK office electricity readings. Each half-hour uses a zero lower bound, the historical median and the historical maximum. Select a later weekday in Dispatch preview to see how the hypothetical battery would have responded. The grid cap applies inside the forecast range. A full start minimizes that cap when every remaining load could be zero and exports are prohibited.</p>
+<p class="note">Derived from the <a href="https://www.data.gov.uk/dataset/fee711fd-b405-4939-8945-5f9189839ad0/education-real-time-energy-consumption" target="_blank" rel="noopener noreferrer">Department for Education meter data</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener noreferrer">Open Government Licence v3.0</a>.</p>
+</div>
+<div class="layout">
+<section class="panel controls"><h2>Battery settings</h2>
+<div>
+<div class="fields">
+<label>Capacity · kWh<input id="B" type="number" min="0" step="any"></label>
+<label>Initial · kWh<input id="x" type="number" min="0" step="any"></label></div>
+<input id="slider" type="range" min="0" step="any" aria-label="Initial stored energy in kWh">
+<div class="line small"><span>Empty</span><span id="percent"></span><span>Full</span></div>
+<div class="fields" style="margin-top:13px">
+<label>Charge · kW<input id="C" type="number" min="0" step="any"></label>
+<label>Discharge · kW<input id="D" type="number" min="0" step="any"></label>
+</div>
+</div>
+<div class="divider"></div>
+<div>
+<label class="switch"><input id="loss" type="checkbox" checked> Include battery losses</label>
+<div class="fields">
+<label>Charge · %<input id="ec" type="number" min="0.01" max="100" step="any"></label>
+<label>Discharge · %<input id="ed" type="number" min="0.01" max="100" step="any"></label>
+</div>
+<p class="note" id="eff"></p>
+<label class="switch" style="margin-top:14px"><input id="commit" type="checkbox"> Set power in advance</label>
+<p class="note" id="timing"></p>
+</div>
+</section>
+<section aria-label="Calculated results">
+<div class="result" aria-live="polite">
+<div class="metric"><div>Robust peak</div><b id="robust">—</b><small>Covers every allowed load</small></div>
+<div class="metric"><div>Known-load peak</div><b id="known">—</b><small>Assumes the central forecast</small></div>
+<div class="metric"><div>Without battery</div><b id="bare">—</b><small>Highest possible demand</small></div>
+</div>
+<div class="panel visual">
+<div class="line"><h2>Dispatch preview</h2><select id="path" aria-label="Load path for dispatch preview"><option value="mid">Central forecast</option><option value="lo">All low loads</option><option value="hi">All high loads</option></select></div>
+<div class="legend"><span><i style="background:#e5ece7"></i>Load range</span><span><i style="border-top:3px solid #82978f"></i>Load</span><span><i style="border-top:3px solid #007567"></i>Grid import</span><span><i style="border-top:2px dashed #b04921"></i>Robust peak</span></div>
+<div class="chart" id="chart"></div>
+<p class="explain" id="outcome"></p><p id="observed" hidden class="note"></p>
+</div>
+</section>
+</div>
+<section class="panel size">
+<label>Target limit · kW<input type="number" id="target" min="0" max="1000000" step="any"></label>
+<div id="sizing" aria-live="polite"><h2 id="sizeTitle">Size a battery for this limit</h2><p id="sizeText"></p></div>
+<button id="applySize">Try this size</button>
+</section>
+<section class="panel inputs"><div class="line"><h2>Forecast and battery response</h2>
+<div class="actions"><button id="add">+ Add slot</button><button id="open">Open JSON or CSV</button><input id="file" type="file" accept=".json,.csv,.tsv" hidden><button id="save">Save inputs</button><button id="csv" class="primary">Export preview</button></div></div>
+<p id="readError" role="alert" hidden></p>
+<p class="note">Edit the duration and load range for each slot. Load shows the path selected above. Power is the average over the slot. Positive battery power supplies the load. Negative power charges the battery.</p>
+<div class="scroll"><table>
+<thead><tr><th>Slot</th><th>Hours</th><th>Low<br>kW</th><th>Central<br>kW</th><th>High<br>kW</th><th class="out">Load<br>kW</th><th class="out">Battery<br>kW</th><th class="out">Grid<br>kW</th><th class="out">End charge<br>kWh</th><th></th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<p class="note" id="balance"></p><p id="tint" class="note">Green highlights the highest grid import. Amber marks any loads above the forecast.</p>
+</section>
+<details class="panel"><summary>Use your own forecast</summary>
+<p>Open a saved JSON input file to replace the battery and forecast. To keep the battery settings and replace only the forecast, open a comma- or tab-separated file with up to 96 rows. Use a header of <code>hours,low,central,high</code> followed by one row per slot, for example <code>0.5,3,4,5</code>. For known loads use <code>hours,central</code>. Use a decimal point, without units or thousands separators. A new file replaces the current inputs.</p>
+<p>For a half-hourly meter reporting kWh, divide each reading by 0.5 to get average kW. Allow for uncertainty in the low and high columns. The size calculation uses those ranges even when you preview the central path.</p>
+<p>Save inputs downloads JSON for the Python tools. Export preview downloads the current dispatch as a CSV table, including the computed load and charge columns. The target is a separate comparison, and saved input files contain only the equipment and forecast.</p>
+</details>
+<details class="panel"><summary>How the calculation works</summary>
+<p>The planner works backwards from the required final charge. At each slot it finds the range of starting energies from which every demand in that slot can be handled. A failed trial gives a stricter lower bound on the peak. The search ends at a feasible lower bound. The calculations use integer fractions after reading the numeric inputs. Peak limits are rounded up to 0.01 kW. Other table and chart values are rounded for display.</p>
+<p>For the target limit, we vary both capacity and starting charge while keeping the power and efficiency settings. We find the smallest design on a 0.01 kWh grid and show the range of starting charges on the same grid. The current battery and dispatch stay unchanged until you apply the design.</p>
+<p>The synthetic preview follows one feasible policy. It spends as much battery energy as possible now while preserving enough to handle all later loads. A different policy can meet the same peak with less cycling. The preview can stay below the robust peak because other load paths also need to be covered.</p>
+<p>If power is set in advance, a single command has to work for both the highest and lowest load at each time. The required cap is the larger of the responsive cap and the widest high-minus-low range. This schedule uses the same battery power for every load path.</p>
+<p>For a responsive measured weekday replay we clip an unexpected load to the forecast high before planning the battery action, then skip discharges that would only reduce imports below the cap. In each period, grid import stays below the cap plus that period’s positive forecast error. A zero lower bound protects the final charge when demand is unexpectedly low.</p>
+<p>The model assumes usable energy between zero and capacity, fixed grid-side power limits, constant efficiencies, no idle loss, and one signed command per slot after observing that slot’s load. The battery must end with its original charge. Sub-slot spikes, voltage constraints, wear and tariffs are outside this calculation. These synthetic examples are for planning comparisons.</p>
+<p>Use the accompanying Python tools for exact fractions, including capacity and charge ranges. They can also generate a Lean proof of the minimum peak for a fixed battery. Data stay on this device.</p>
+</details>
+<footer>Battery storage · planning aid · no network connection required</footer>
+</main>
+<script id="model">
+"use strict";
+const Planner=(()=>{
+const min=(a,b)=>a<b?a:b, max=(a,b)=>a>b?a:b;
+const ratio=(a,b)=>Number(a/b)+Number(a%b)/Number(b);
+const up=(a,b)=> (100n*a+b-1n)/b;
+const down=(a,b)=> (100n*a)/b;
+const cents=n=>Number(n)/100;
+function decimal(v){
+  const [m,e="0"]=String(v).split("e"),[a,b=""]=m.split(".");
+  const places=b.length-Number(e);
+  if(!Number.isFinite(v)||v<0||places>15)throw Error("Use nonnegative inputs with at most 15 decimal places.");
+  return [BigInt(a+b),places]
+}
+// Represent powers as integer multiples of 1/U and energies as multiples of
+// 1/Q. The efficiency factors then yield exact integer slopes for every slot.
+function scale(s,target=0,observed=[]){
+  const data=[s.B,s.x,s.C,s.D,s.ec,s.ed,target,...s.rows.flatMap(r=>[r.h,r.lo,r.mid,r.hi]),...observed].map(decimal);
+  const places=Math.max(0,...data.map(r=>r[1]));
+  const U=10n**BigInt(places);
+  const [B,x,C,D,ec,ed,P,...slots]=data.map(([a,b])=>a*10n**BigInt(places-b));
+  const weight=U*U*ed,Q=U*weight;
+  const rows=s.rows.map((_,i)=>{
+    const [h,lo,mid,hi]=slots.slice(4*i,4*i+4);
+    return {lo,mid,hi,c:h*ec*ed,d:h*U*U}
+  });
+  return {B:B*weight,x:x*weight,C,D,ec,ed,P,U,Q,rows,measured:slots.slice(4*rows.length)}
+}
+function draw(r,p){return p*(p<=0n?r.c:r.d)}
+function minimum(s){
+  const {B,x,C,D,rows}=s;
+  let n=rows.reduce((a,r)=>max(a,r.hi-D),0n),d=1n;
+  while(true){
+    let u=x,a=x,j=0n,nextN=n,nextD=d;
+    for(let i=rows.length-1;i>=0;i--){
+      const r=rows[i],v=r.hi*d-n;
+      u=min(B,u+draw(r,min(D,r.lo)));
+      if(v<=-C*d)a-=C*r.c;
+      else{
+        const k=v<=0n?r.c:r.d;
+        a+=k*r.hi;j+=k
+      }
+      const top=i?u:x;
+      if(a*d<=j*n){a=0n;j=0n}
+      else if((a-top)*nextD>nextN*j){
+        if(j===0n)throw Error("Inconsistent capacity certificate.");
+        nextN=a-top;nextD=j
+      }
+    }
+    if(nextN*d===n*nextD)return {n,d};
+    n=nextN;d=nextD
+  }
+}
+function simulate(s,{n,d},path,committed){
+  const {B,x,C,D,U,Q,rows}=s;
+  let l=x*d,u=l;
+  const required=[l];
+  for(let i=rows.length-1;i>=0;i--){
+    const r=rows[i];
+    l=max(0n,l+draw(r,max(-C*d,r.hi*d-n)));
+    u=min(B*d,u+draw(r,min(D,r.lo)*d));
+    if(l>u||r.hi*d-n>D*d)throw Error("The cap failed the backward check.");
+    required.push(l)
+  }
+  if(l>x*d||u<x*d)throw Error("Incompatible starting charge.");
+  required.reverse();
+  let current=x*d,spent=0n,miss=0n,misses=0;
+  const states=[ratio(x,Q)],flow=[],grid=[],load=[];
+  rows.forEach((r,i)=>{
+    const demand=s.measured[i]??r[path],excess=max(0n,demand-r.hi);
+    miss=max(miss,excess);if(excess>0n)misses++;
+    const full=min(current-required[i+1],draw(r,min(D,committed?r.lo:min(demand,r.hi))*d));
+    // When the lower bound is zero, avoid discharging merely to undershoot the cap.
+    const q=s.measured.length&&!committed?min(full,draw(r,max(0n,demand*d-n))):full;
+    const k=q<=0n?r.c:r.d,y=current-q;
+    if(q< -C*d*k||q>D*d*k||y<0n||y>B*d||demand*d*k<q||demand*d*k-q>(n+excess*d)*k)
+      throw Error("The dispatch failed a physical bound.");
+    current=y;spent+=max(q,0n);
+    states.push(ratio(y,Q*d));flow.push(ratio(q,k*d*U));
+    grid.push(ratio(demand*d*k-q,k*d*U));load.push(ratio(demand,U))
+  });
+  if(current!==x*d)throw Error("The final charge differs from the initial charge.");
+  const lost=ratio(spent*(U*U-s.ec*s.ed),Q*d*U*s.ec);
+  return {x:states,flow,grid,load,lost,misses,miss:ratio(miss,U),bound:cents(up(n+miss*d,d*U))}
+}
+function calculate(input,path="mid",committed=false){
+  const actual=Array.isArray(path);
+  if(actual&&(input.rows.length!==path.length||input.rows.some(r=>r.lo!==0)))
+    throw Error("Measured replays require matching lengths and zero low bounds.");
+  const s=scale(input,0,actual?path:[]);
+  const p=minimum(s);
+  const responsive=cents(up(p.n,p.d*s.U));
+  const width=s.rows.reduce((a,r)=>max(a,r.hi-r.lo),0n);
+  if(committed)p.n=max(p.n,width*p.d);
+  const k=minimum({...s,rows:s.rows.map(r=>({...r,lo:r.mid,hi:r.mid}))});
+  const idealSite=scale({...input,ec:1,ed:1});
+  const ideal=minimum(idealSite);
+  if(committed)ideal.n=max(ideal.n,idealSite.rows.reduce((a,r)=>max(a,r.hi-r.lo),0n)*ideal.d);
+  const bare=s.rows.reduce((a,r)=>max(a,r.hi),0n);
+  return {responsive,fixed:cents(up(max(width*p.d,p.n),p.d*s.U)),peak:ratio(p.n,p.d*s.U),nominal:ratio(k.n,k.d*s.U),bare:ratio(bare,s.U),
+    peakDisplay:cents(up(p.n,p.d*s.U)),knownDisplay:cents(up(k.n,k.d*s.U)),
+    bareDisplay:cents(up(bare,s.U)),idealDisplay:cents(up(ideal.n,ideal.d*idealSite.U)),
+    ...simulate(s,p,path,committed)}
+}
+function design(input,target,committed=false){
+  const {B,x,C,D,P,U,Q,rows}=scale(input,target);
+  if(committed&&rows.some(r=>r.hi-r.lo>P))return {possible:false,reason:"fixed_width"};
+  let need=0n,spend=0n,rise=0n,start=0n,room=0n,swing=0n;
+  for(let i=rows.length-1;i>=0;i--){
+    const r=rows[i];
+    if(r.hi-P>D)return {possible:false,reason:"discharge_limit",slot:i+1,rate:cents(up(r.hi-P,U))};
+    const a=draw(r,max(-C,r.hi-P));
+    need+=a;spend+=draw(r,min(D,r.lo));
+    if(need>spend)return {possible:false,reason:"incompatible_end_charge",slot:i+1,gap:ratio(need-spend,Q)};
+    rise=max(0n,rise+a);
+    start=max(start,rise-spend);
+    room=max(room,need);swing=max(swing,rise)
+  }
+  if(need>0n)return {possible:false,reason:"net_energy_deficit",gap:ratio(need,Q)};
+  start=max(start,rise);
+  const best=max(swing,start+room);
+  const size=max(up(best,Q),up(start,Q)+up(room,Q));
+  return {possible:true,capacity:ratio(best,Q),start:ratio(start,Q),room:ratio(room,Q),
+    works:best<=B&&x>=start&&x+room<=B,
+    fits:best<=B,existingUpper:cents(down(B-room,Q)),
+    size:cents(size),first:cents(up(start,Q)),last:cents(size-up(room,Q))}
+}
+return {calculate,design}
+})();
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const office={"forecast":{"capacity":200,"charge":100,"discharge":100,"initial":100,"eta_charge":0.9,"eta_discharge":0.9,"hours":[0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5],"low":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"demand":[101.7,101.7,101.7,101.7,101.7,100.62,106.04,108.2,108.2,108.2,127.68,129.84,156.88,167.72,160.14,161.22,186.1,193.68,195.84,192.6,193.68,193.68,194.76,191.52,193.68,194.76,196.92,193.68,191.52,189.36,192.6,189.36,167.72,163.38,135.26,128.76,126.6,120.1,112.52,109.28,104.96,97.38,96.3,96.3,96.3,96.3,96.3,96.3],"high":[107.12,107.12,107.12,108.2,108.2,108.2,119.02,115.78,114.7,137.42,151.48,143.9,169.88,182.86,194.76,198,198,203.42,207.74,218.56,213.16,212.08,209.9,211,209.9,213.16,213.16,213.16,209.9,211,208.82,199.08,192.6,187.18,166.62,155.8,138.5,124.44,116.86,114.7,107.12,101.7,97.38,99.54,100.62,97.38,99.54,100.62]},"held":{"2015-06-22":[102.8,103.88,104.96,103.88,104.96,104.96,104.96,106.04,112.52,112.52,132,152.56,163.38,166.62,173.12,178.54,191.52,192.6,192.6,191.52,195.84,192.6,193.68,199.08,193.68,190.44,195.84,190.44,191.52,193.68,183.94,161.22,144.98,147.16,135.26,130.92,127.68,123.34,112.52,108.2,107.12,100.62,97.38,97.38,97.38,97.38,97.38,97.38],"2015-06-23":[103.88,103.88,102.8,101.7,98.46,99.54,109.28,109.28,109.28,109.28,116.86,123.34,142.82,149.32,156.88,164.46,176.36,208.82,199.08,199.08,193.68,189.36,193.68,191.52,191.52,192.6,191.52,192.6,193.68,192.6,191.52,185.02,166.62,160.14,129.84,128.76,125.52,122.26,113.62,111.44,106.04,97.38,98.46,98.46,97.38,98.46,98.46,97.38],"2015-06-24":[102.8,101.7,102.8,102.8,99.54,100.62,110.36,110.36,110.36,110.36,123.34,154.72,166.62,172.04,180.7,182.86,194.76,198,213.16,207.74,209.9,206.66,211,208.82,206.66,208.82,213.16,211,207.74,207.74,204.5,202.34,167.72,162.3,133.08,134.16,129.84,120.1,109.28,108.2,106.04,99.54,98.46,97.38,97.38,98.46,97.38,97.38],"2015-06-25":[102.8,102.8,101.7,100.62,99.54,99.54,109.28,109.28,109.28,127.68,151.48,143.9,173.12,178.54,194.76,199.08,208.82,209.9,214.24,215.32,213.16,209.9,214.24,214.24,216.4,218.56,217.48,216.4,216.4,213.16,211,206.66,174.2,168.8,134.16,129.84,129.84,122.26,111.44,108.2,108.2,102.8,98.46,98.46,99.54,98.46,98.46,99.54],"2015-06-26":[102.8,103.88,101.7,101.7,99.54,99.54,140.66,129.84,128.76,125.52,151.48,147.16,161.22,168.8,175.28,195.84,198,203.42,207.74,206.66,206.66,206.66,203.42,204.5,205.58,200.18,199.08,200.18,202.34,199.08,195.84,191.52,164.46,154.72,127.68,129.84,122.26,114.7,107.12,102.8,107.12,103.88,97.38,97.38,97.38,97.38,97.38,97.38]}};
+const presets={
+ office:[200,100,100,100,90,90,office.forecast.demand.map((v,i)=>[0.5,0,v,office.forecast.high[i]])],
+ day:[2,1,4,4,90,90,[[1,3,4,5],[1,9,10,11],[1,1,2,3],[1,7,8,9]]],
+ recharge:[8,0,8,8,90,90,[[1,0,0,0],[2,8,8,8]]],
+ peaks:[2,2,4,4,100,100,[[1,10,10,10],[1,10,10,10],[1,0,0,0],[1,0,0,0]]],
+ durations:[2,2,3,4,90,90,[[1.5,8,8,8],[.5,6,6,6],[1,2,2,2]]],
+ unseen:[12,1,10,10,100,100,[[1,0,0,0],[1,1,5,10]]]
+};
+const props=["B","x","C","D","ec","ed"];
+const num=v=>(Math.abs(v)<5e-8?0:v).toFixed(2);
+const clean=v=>Number(v.toPrecision(15));
+const fields=["Hours","Low load","Central load","High load"];
+let saved,preview,suggestion,officeMode=false;
+function officeOptions(on){
+  officeMode=on;
+  $("source").hidden=!on;
+  for(const option of Array.from($("path").options).slice(3))option.remove();
+  if(on){
+    for(const day of Object.keys(office.held))$("path").add(new Option(day.slice(-2)+" June · measured",day));
+    $("path").value="2015-06-25"
+  }
+}
+function reset(){
+  $("commit").checked=false;
+  const key=$("preset").value;
+  $("target").value=({day:8,recharge:6,peaks:8,durations:7,unseen:7,office:190})[key];
+  useData(presets[key]);officeOptions(key==="office");update()
+}
+function useData(data){
+  officeOptions(false);
+  $("readError").hidden=true;
+  props.forEach((id,i)=>$(id).value=data[i]);
+  $("loss").checked=data[4]<100||data[5]<100;
+  $("path").value="mid";
+  $("rows").replaceChildren();
+  data[6].forEach(addRow);update()
+}
+function addRow(values){
+  const tr=document.createElement("tr");
+  tr.innerHTML="<td></td>"+fields.map((_,i)=>'<td><input type="number" min="0" step="any" value="'+values[i]+'"></td>').join("")+
+    '<td class="out actual"></td><td class="out"></td><td class="out"></td><td class="out"></td><td><button class="minus">−</button></td>';
+  ["Hours","Low kW","Central kW","High kW","Load kW","Battery kW","Grid kW","End charge kWh"].forEach((name,j)=>tr.cells[j+1].dataset.label=name);
+  tr.querySelector("button").onclick=()=>{if($("rows").children.length>1){officeOptions(false);tr.remove();update()}};
+  $("rows").append(tr)
+}
+function chart(s,r){
+  const w=700,h=214,l=46,z=680,t=18,b=180;
+  const stepBase=Math.max(.001,Math.max(r.bare,...r.grid,...r.load)*1.03/4);
+  const mag=10**Math.floor(Math.log10(stepBase));
+  const max=4*mag*Math.ceil(stepBase/mag);
+  const total=s.rows.reduce((a,v)=>a+v.h,0);
+  const x=v=>l+(z-l)*v/total,y=v=>b-(b-t)*v/max;
+  let g='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Load interval and grid import by time. Numerical values are in the table below.">';
+  const line=(x0,y0,x1,y1,c,extra="")=>'<line x1="'+x0+'" y1="'+y0+'" x2="'+x1+'" y2="'+y1+'" stroke="'+c+'" '+extra+'/>';
+  const label=(a,k,text,anchor="end")=>'<text x="'+a+'" y="'+k+'" text-anchor="'+anchor+'" fill="#4e6864" font-size="12">'+text+'</text>';
+  for(let j=0;j<=4;j++){
+    const v=max*j/4;
+    g+=line(l,y(v),z,y(v),"#e8eeea")+label(l-8,y(v)+4,Number(v.toPrecision(3)))
+  }
+  let clock=0,bg="",fg="",last=-100;
+  s.rows.forEach((v,i)=>{
+    const a=x(clock);clock+=v.h;const end=x(clock),mid=(a+end)/2;
+    bg+='<rect x="'+a+'" y="'+y(v.hi)+'" width="'+(end-a)+'" height="'+(y(v.lo)-y(v.hi))+'" fill="#e5ece7"/>';
+    if(mid-last>42){bg+=label(mid,201,"#"+(i+1),"middle");last=mid}
+    for(const [arr,col,stroke] of [[r.load,"#82978f",2.5],[r.grid,"#007567",3.5]]){
+      if(i)fg+=line(a,y(arr[i-1]),a,y(arr[i]),col,'stroke-width="'+stroke+'"');
+      fg+=line(a,y(arr[i]),end,y(arr[i]),col,'stroke-width="'+stroke+'"')
+    }
+  });
+  g+=bg+fg+line(l,y(r.peak),z,y(r.peak),"#b04921",'stroke-width="2" stroke-dasharray="6 5"');
+  $("chart").innerHTML=g+"</svg>"
+}
+function showDesign(s){
+  $("applySize").disabled=true;suggestion=null;
+  $("sizeText").textContent="";
+  $("sizing").classList.remove("blocked");
+  const limit=$("target").valueAsNumber;
+  if(!(limit>=0&&limit<=1e6)){
+    $("sizeTitle").textContent="Enter a grid limit from 0 to 1,000,000 kW.";return
+  }
+  let a;
+  try{a=Planner.design(s,limit,$("commit").checked)}
+  catch(e){$("sizeTitle").textContent=e.message;return}
+  if(!a.possible){
+    $("sizing").classList.add("blocked");
+    $("sizeTitle").textContent="More capacity alone cannot meet this limit.";
+    $("sizeText").textContent=a.reason==="fixed_width"?
+      "The forecast range is wider than the target. One preset command cannot prevent both export at low demand and excess imports at high demand.":
+      a.reason==="discharge_limit"?
+      "Slot "+a.slot+" needs at least "+num(a.rate)+" kW of discharge power at its highest load. Try a higher power limit.":
+      a.reason==="incompatible_end_charge"?
+        "From slot "+a.slot+", high loads need more energy than the battery could release on a low-load path. The same starting and ending charge cannot be guaranteed.":
+        "When all loads reach their upper limits, the battery cannot recover its starting charge. The shortfall is about "+num(a.gap)+" kWh.";
+    return
+  }
+  const range=(x,y)=>x===y?num(x):num(x)+" to "+num(y);
+  $("sizeTitle").textContent=num(a.size)+" kWh of usable storage";
+  const verdict=a.works?"Your current settings already meet the target.":
+    a.fits&&a.first<=a.existingUpper?"With the current battery, start at "+range(a.first,a.existingUpper)+" kWh.":
+    a.fits?"Current capacity fits only at finer precision. Check the exact starting interval.":
+    "Your current capacity is too small.";
+  $("sizeText").textContent="At this size, start with "+range(a.first,a.last)+" kWh. "+verdict+" Sizing uses 0.01 kWh steps.";
+  if(a.size<=1e6){
+    suggestion={B:a.size,x:a.first};
+    $("applySize").disabled=false
+  }
+}
+function update(){
+  const loss=$("loss").checked;
+  $("ec").disabled=$("ed").disabled=!loss;
+  const trs=Array.from($("rows").children);
+  trs.forEach((tr,i)=>{
+    tr.cells[0].textContent=officeMode?String(Math.floor(i/2)).padStart(2,"0")+":"+(i%2?"30":"00"):i+1;
+    tr.querySelectorAll("input").forEach((el,j)=>el.setAttribute("aria-label",fields[j]+" in slot "+(i+1)));
+    const button=tr.querySelector("button");
+    button.setAttribute("aria-label","Remove slot "+(i+1));
+    button.disabled=trs.length===1
+  });
+  $("add").disabled=trs.length>=96;
+  try{
+    const [B,x,C,D,ce,de]=props.map(k=>$(k).valueAsNumber);
+    if(![B,x,C,D].every(v=>Number.isFinite(v)&&v>=0&&v<=1e6))throw Error("Set each battery value between 0 and 1,000,000.");
+    $("slider").max=B||1;$("slider").disabled=!B;$("slider").value=Math.min(x,B);
+    $("percent").textContent=B?Math.round(x/B*100)+"%":"0%";
+    if(x>B)throw Error("Initial energy must be at most the battery capacity.");
+    if(loss&&![ce,de].every(v=>v>=.01&&v<=100))throw Error("Use efficiencies between 0.01% and 100%.");
+    const ec=loss?clean(ce/100):1,ed=loss?clean(de/100):1;
+    $("eff").textContent="Round-trip efficiency is "+Number((100*ec*ed).toFixed(4))+"%. The battery starts and ends at "+num(x)+" kWh.";
+    const rows=trs.map((tr,i)=>{
+      const [h,lo,mid,hi]=Array.from(tr.querySelectorAll("input"),el=>el.valueAsNumber);
+      if(!(h>=.001&&h<=1e4&&0<=lo&&lo<=mid&&mid<=hi&&hi<=1e6))
+        throw Error("Check slot "+(i+1)+". Use 0.001 to 10,000 hours and 0 ≤ low ≤ central ≤ high ≤ 1,000,000 kW.");
+      return {h,lo,mid,hi}
+    });
+    const s={B,x,C,D,ec,ed,rows};
+    const measured=officeMode&&Object.hasOwn(office.held,$("path").value)?office.held[$("path").value]:null;
+    const committed=$("commit").checked;
+    const r=Planner.calculate(s,measured||$("path").value,committed);
+    $("timing").textContent=committed?"Every battery command is fixed before demand is known. Responding to each load instead gives a "+num(r.responsive)+" kW cap.":"This plan responds to each current load. Committing all power in advance needs a "+num(r.fixed)+" kW cap. Exports are prohibited.";
+    saved={capacity:B,initial:x,charge:C,discharge:D,eta_charge:ec,eta_discharge:ed,
+      hours:rows.map(v=>v.h),low:rows.map(v=>v.lo),demand:rows.map(v=>v.mid),high:rows.map(v=>v.hi)};
+    preview=r;
+    for(const [k,v] of [["robust",r.peakDisplay],["known",r.knownDisplay],["bare",r.bareDisplay]])$(k).innerHTML=num(v)+" <span>kW</span>";
+    const top=Math.max(...r.grid);
+    document.body.classList.toggle("measured",Boolean(measured));
+    trs.forEach((tr,i)=>{
+      [r.load[i],r.flow[i],r.grid[i],r.x[i+1]].forEach((v,j)=>tr.cells[5+j].textContent=num(v));
+      tr.cells[5].classList.toggle("miss",r.load[i]>rows[i].hi);
+      tr.cells[7].classList.toggle("highest",r.grid[i]===top)
+    });
+    $("outcome").textContent="The battery cuts the worst-case peak by "+num(r.bare-r.peak)+" kW. "+
+      (loss?"With perfect efficiency the same battery would need a "+num(r.idealDisplay)+" kW cap. ":"")+
+      "Allowance for forecast uncertainty adds "+num(r.peak-r.nominal)+" kW.";
+    $("observed").hidden=!measured;
+    if(measured){
+      const peak=Math.max(...r.grid),bare=Math.max(...r.load);
+      $("outcome").textContent="On this measured day the half-hour peak was "+num(bare)+" kW. The model gives "+num(peak)+" kW with this battery.";
+      $("observed").textContent=r.misses+" of 48 readings exceeded the forecast. The largest miss was "+num(r.miss)+" kW. The guaranteed ceiling including that miss is "+num(r.bound)+" kW. The simulated controller restores the starting charge even outside the forecast.";
+    }
+    $("balance").textContent="This preview ends at "+num(r.x.at(-1))+" kWh. Charging and discharging lose "+num(r.lost)+" kWh across the selected load path.";
+    chart(s,r);showDesign(s);$("warning").hidden=true;$("save").disabled=$("csv").disabled=false;document.body.classList.remove("invalid")
+  }catch(e){
+    $("warning").hidden=false;$("warning").textContent=e.message;$("save").disabled=$("csv").disabled=$("applySize").disabled=true;
+    $("sizeTitle").textContent="Check the inputs above.";$("sizeText").textContent="";
+    document.body.classList.add("invalid");
+    ["robust","known","bare"].forEach(id=>$(id).textContent="—");
+    ["balance","chart","outcome","eff","observed","timing"].forEach(id=>$(id).replaceChildren());
+    document.querySelectorAll("td.out").forEach(el=>{el.textContent="—";el.classList.remove("miss","highest")})
+  }
+}
+document.querySelector("main").addEventListener("input",e=>{
+  if(officeMode&&e.target.closest("#rows"))officeOptions(false);
+  if(e.target.id==="slider")$("x").value=Number(Number(e.target.value).toFixed(5));
+  if(e.target.id==="preset")return;
+  update()
+});
+$("preset").onchange=reset;
+$("reset").onclick=reset;
+$("full").onclick=()=>{$("x").value=$("B").value;update()};
+$("add").onclick=()=>{officeOptions(false);addRow([1,0,0,0]);update();$("rows").lastElementChild.querySelector("input").focus()};
+$("applySize").onclick=()=>{
+  if(!suggestion)return;
+  $("B").value=suggestion.B;
+  $("x").value=suggestion.x;
+  update()
+};
+function download(name,content,type){
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  const link=document.createElement("a");link.href=url;link.download=name;link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
+$("save").onclick=()=>download("battery-inputs.json",JSON.stringify(saved,null,2)+"\n","application/json");
+$("csv").onclick=()=>{
+  const data=[["slot","hours","low_kW","central_kW","high_kW","observed_kW","grid_kW","battery_kW","start_kWh","end_kWh"]];
+  for(let i=0;i<saved.hours.length;i++)data.push([i+1,saved.hours[i],saved.low[i],saved.demand[i],saved.high[i],
+    preview.load[i],preview.grid[i],preview.flow[i],preview.x[i],preview.x[i+1]]);
+  download("battery-preview.csv",data.map(r=>r.join(",")).join("\r\n")+"\r\n","text/csv")
+};
+function validate(rows){
+  if(!rows.length||rows.length>96)throw Error("Supply 1 to 96 time slots.");
+  for(const [i,row] of rows.entries()){
+    const [h,lo,mid,hi]=row;
+    if(!row.every(Number.isFinite)||!(h>=.001&&h<=1e4&&0<=lo&&lo<=mid&&mid<=hi&&hi<=1e6))
+      throw Error("Check slot "+(i+1)+". Supply a positive duration and ordered loads.");
+  }
+  return rows
+}
+function csvInput(raw){
+  const lines=raw.trim().split(/\r?\n/);
+  const delimiter=lines[0].includes("\t")?"\t":",";
+  const cells=line=>line.split(delimiter).map(v=>v.trim());
+  const header=cells(lines.shift()).join(",").toLowerCase();
+  if(!["hours,low,central,high","hours,central"].includes(header))
+    throw Error("Use the header hours,low,central,high or hours,central.");
+  const fields=header.split(",").length;
+  return validate(lines.map((line,i)=>{
+    const values=cells(line);
+    if(values.length!==fields||values.some(v=>!/^(\d+(\.\d*)?|\.\d+)$/.test(v)))
+      throw Error("Use plain decimal numbers in forecast row "+(i+1)+".");
+    const [a,b,c,d]=values.map(Number);
+    return fields===2?[a,b,b,b]:[a,b,c,d]
+  }))
+}
+function loadJSON(raw){
+  const m=JSON.parse(raw);
+  if(!m||typeof m!=="object"||!Array.isArray(m.demand))throw Error("JSON needs a demand array.");
+  const keys=["capacity","initial","charge","discharge","eta_charge","eta_discharge","hours","low","demand","high"];
+  if(Object.keys(m).some(k=>!keys.includes(k)))throw Error("Unknown JSON fields. Open a saved input file.");
+  const values=[m.capacity,m.initial,m.charge,m.discharge];
+  const efficiencies=[m.eta_charge===undefined?1:m.eta_charge,m.eta_discharge===undefined?1:m.eta_discharge];
+  if(!values.every(v=>Number.isFinite(v)&&v>=0&&v<=1e6)||m.initial>m.capacity||
+    !efficiencies.every(v=>Number.isFinite(v)&&v>=.0001&&v<=1))
+    throw Error("Check the battery settings. JSON efficiencies are fractions from 0.0001 to 1.");
+  const rows=m.demand;
+  for(const k of ["low","high","hours"])if(k in m&&(!Array.isArray(m[k])||m[k].length!==rows.length))
+    throw Error("Each time series must match the demand length.");
+  const data=validate(rows.map((v,i)=>[m.hours?m.hours[i]:1,m.low?m.low[i]:v,v,m.high?m.high[i]:v]));
+  return [...values,...efficiencies.map(v=>clean(v*100)),data]
+}
+$("open").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  e.target.value="";
+  try{
+    if(file.size>131072)throw Error("Open a file smaller than 128 KB.");
+    const raw=await file.text();
+    if(file.name.toLowerCase().endsWith(".json"))useData(loadJSON(raw));
+    else{
+      const rows=csvInput(raw);officeOptions(false);
+      $("rows").replaceChildren();
+      rows.forEach(addRow);update()
+    }
+    $("readError").hidden=true
+  }catch(e){
+    $("readError").textContent="Could not load the file. "+e.message;$("readError").hidden=false
+  }
+};
+if(location.hash==="#office")$("preset").value="office";
+reset()
+</script>
+</body>
+</html>

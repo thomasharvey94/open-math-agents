@@ -1,0 +1,10 @@
+{
+  "capacity": 2,
+  "charge": 3,
+  "discharge": 4,
+  "initial": 2,
+  "eta_charge": 0.9,
+  "eta_discharge": 0.9,
+  "hours": [1.5, 0.5, 1],
+  "demand": [8, 6, 2]
+}

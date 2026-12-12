@@ -1,0 +1,87 @@
+// Optional isolated rendering smoke test. Only locally supplied HTML is rendered.
+const {chromium}=require("playwright");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+(async()=>{
+  const engine = await chromium.launch({headless:true,channel:process.env.PW_CHANNEL || undefined});
+  try{
+    const context=await engine.newContext({offline:true,viewport:{width:1350,height:975}});
+    const page=await context.newPage();
+    const errors=[];
+    page.on("pageerror",e=>errors.push(String(e)));
+    await page.goto(require("node:url").pathToFileURL(path.join(__dirname,"battery.html")).href);
+    const kW=id=>page.locator(id).textContent();
+    assert.equal(await kW('#robust'),'9.20 kW');
+    assert.equal(await kW('#known'),'8.20 kW');
+    if(process.env.SAVE_PREVIEW)await page.screenshot({path:'desktop-preview.png',fullPage:true});
+    assert((await kW('#sizeTitle')).includes('3.34 kWh'));
+    await page.locator('#applySize').click();
+    assert.equal(await kW('#robust'),'8.00 kW');
+    await page.locator('#target').fill('7');
+    assert((await kW('#sizeTitle')).includes('cannot'));
+    await page.locator('#reset').click();
+    await page.locator('#loss').uncheck();
+    assert.equal(await kW('#robust'),'9.00 kW');
+    await page.locator('#x').fill('3');
+    assert(await page.locator('#warning').isVisible());
+    assert(await page.locator('#save').isDisabled());
+    await page.locator('#x').fill('0');
+    assert(!(await page.locator('#warning').isVisible()));
+    await page.locator('#add').click();
+    assert.equal(await page.locator('#rows tr').count(),5);
+    await page.locator('#rows button').last().click();
+    assert.equal(await page.locator('#rows tr').count(),4);
+    await page.locator('#preset').selectOption('recharge');
+    assert.equal(await kW('#robust'),'5.70 kW');
+    await page.locator('#preset').selectOption('unseen');
+    assert((await kW('#sizeText')).includes('same starting'));
+    await page.locator('#preset').selectOption('office');
+    assert.equal(await kW('#robust'),'198.27 kW');
+    assert((await kW('#outcome')).includes("209.09 kW"));
+    assert((await kW('#sizeText')).includes("181.89 to 200.00"));
+    assert((await kW('#observed')).includes("19 of 48"));
+    assert.equal(await page.locator("td.miss").count(),19);
+    await page.evaluate(()=>scrollTo(0,0));
+    if(process.env.SAVE_PREVIEW)await page.screenshot({path:'office-preview.png'});
+    await page.locator('#commit').check();
+    assert.equal(await kW('#robust'),'218.56 kW');
+    assert((await kW('#sizeText')).includes("wider"));
+    await page.locator('#commit').uncheck();
+    await page.locator('#full').click();
+    assert.equal(await kW('#robust'),'188.29 kW');
+    assert((await kW('#outcome')).includes("199.10 kW"));
+    const exportFile=async id=>{
+      const [file]=await Promise.all([page.waitForEvent("download"),page.locator(id).click()]);
+      return fs.readFileSync(await file.path(),"utf8")
+    };
+    const exported=await exportFile("#csv");
+    assert.equal(exported.trim().split("\n").length,49);
+    assert.equal(exported.trim().split(",").at(-1),"200");
+    assert.equal(JSON.parse(await exportFile("#save")).initial,200);
+    const input=async(name,raw)=>page.setInputFiles("#file",{name,mimeType:"text/csv",buffer:Buffer.from(raw)});
+    await input("bad.csv","hours,central\n1,-2\n");
+    await page.waitForSelector("#readError",{state:"visible"});
+    assert.equal(await page.locator('#rows tr').count(),48);
+    await input("good.csv","hours,central\n1,8\n0.5,20\n");
+    await page.waitForFunction(()=>document.querySelectorAll("#rows tr").length===2);
+    await page.setInputFiles("#file",path.join(__dirname,"losses.json"));
+    await page.waitForFunction(()=>document.querySelectorAll("#rows tr").length===4);
+    assert.equal(await kW('#robust'),'9.20 kW');
+    await page.locator('#preset').selectOption('day');
+    await page.setViewportSize({width:390,height:844});
+    if(process.env.SAVE_PREVIEW)await page.screenshot({path:'mobile-preview.png',fullPage:true});
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+    await page.locator('#path').selectOption('hi');
+    assert.equal(await kW('#robust'),'9.20 kW');
+    await page.locator('#preset').selectOption('office');
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+    await page.locator('#path').selectOption('2015-06-26');
+    assert((await kW('#outcome')).includes('198.27 kW'));
+    await page.locator("#rows tr:first-child input").first().fill("1");
+    assert(await page.locator("#source").isHidden());
+    assert.deepEqual(errors,[]);
+    console.log('Layout and controls checked at 1350 px and 390 px.');
+  }finally{await engine.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
+

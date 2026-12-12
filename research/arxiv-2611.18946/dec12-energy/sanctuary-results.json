@@ -1,0 +1,311 @@
+{
+  "training": [
+    "2015-06-01",
+    "2015-06-02",
+    "2015-06-03",
+    "2015-06-04",
+    "2015-06-05",
+    "2015-06-08",
+    "2015-06-09",
+    "2015-06-10",
+    "2015-06-11",
+    "2015-06-12",
+    "2015-06-15",
+    "2015-06-16",
+    "2015-06-17",
+    "2015-06-18",
+    "2015-06-19"
+  ],
+  "weekday_median_cap_kW": "136187/800",
+  "design_for_190_kW": {
+    "possible": true,
+    "least_capacity_kWh": "1637/9",
+    "minimum_start_kWh": "1637/9",
+    "minimum_headroom_kWh": "0",
+    "maximum_swing_kWh": "1637/9",
+    "boundary_witness": {
+      "swing": 14,
+      "start": 14,
+      "room": null
+    },
+    "start_at_least_capacity_kWh": [
+      "1637/9",
+      "1637/9"
+    ],
+    "start_at_current_capacity_kWh": [
+      "1637/9",
+      "200"
+    ],
+    "works_as_configured": false
+  },
+  "trials": [
+    {
+      "upper_padding": "0",
+      "initial_kWh": 100,
+      "least_guarded_cap_kW": "74351/375",
+      "days": [
+        {
+          "date": "2015-06-22",
+          "original_kW": "4977/25",
+          "miss_count": 1,
+          "miss_kW": "433/50",
+          "observed_peak_kW": "74351/375",
+          "overload_kW": "0",
+          "proven_ceiling_kW": "155197/750",
+          "simulated_loss_kWh": "2888/30375",
+          "full_dispatch_kW": "155197/750",
+          "full_loss_kWh": "380/9"
+        },
+        {
+          "date": "2015-06-23",
+          "original_kW": "10441/50",
+          "miss_count": 3,
+          "miss_kW": "27/5",
+          "observed_peak_kW": "76376/375",
+          "overload_kW": "27/5",
+          "proven_ceiling_kW": "76376/375",
+          "simulated_loss_kWh": "32167/40500",
+          "full_dispatch_kW": "76376/375",
+          "full_loss_kWh": "380/9"
+        },
+        {
+          "date": "2015-06-24",
+          "original_kW": "5329/25",
+          "miss_count": 6,
+          "miss_kW": "541/50",
+          "observed_peak_kW": "74452/375",
+          "overload_kW": "101/375",
+          "proven_ceiling_kW": "156817/750",
+          "simulated_loss_kWh": "6802/405",
+          "full_dispatch_kW": "156817/750",
+          "full_loss_kWh": "380/9"
+        },
+        {
+          "date": "2015-06-25",
+          "original_kW": "5464/25",
+          "miss_count": 19,
+          "miss_kW": "541/50",
+          "observed_peak_kW": "156817/750",
+          "overload_kW": "541/50",
+          "proven_ceiling_kW": "156817/750",
+          "simulated_loss_kWh": "4755757/225000",
+          "full_dispatch_kW": "156817/750",
+          "full_loss_kWh": "380/9"
+        },
+        {
+          "date": "2015-06-26",
+          "original_kW": "10387/50",
+          "miss_count": 5,
+          "miss_kW": "541/25",
+          "observed_peak_kW": "74351/375",
+          "overload_kW": "0",
+          "proven_ceiling_kW": "82466/375",
+          "simulated_loss_kWh": "968981/121500",
+          "full_dispatch_kW": "151147/750",
+          "full_loss_kWh": "380/9"
+        }
+      ]
+    },
+    {
+      "upper_padding": "0",
+      "initial_kWh": 200,
+      "least_guarded_cap_kW": "17887/95",
+      "days": [
+        {
+          "date": "2015-06-22",
+          "original_kW": "4977/25",
+          "miss_count": 1,
+          "miss_kW": "433/50",
+          "observed_peak_kW": "17887/95",
+          "overload_kW": "0",
+          "proven_ceiling_kW": "187097/950",
+          "simulated_loss_kWh": "16402/2025",
+          "full_dispatch_kW": "187097/950",
+          "full_loss_kWh": "760/9"
+        },
+        {
+          "date": "2015-06-23",
+          "original_kW": "10441/50",
+          "miss_count": 3,
+          "miss_kW": "27/5",
+          "observed_peak_kW": "17887/95",
+          "overload_kW": "0",
+          "proven_ceiling_kW": "3680/19",
+          "simulated_loss_kWh": "81017/8100",
+          "full_dispatch_kW": "3680/19",
+          "full_loss_kWh": "760/9"
+        },
+        {
+          "date": "2015-06-24",
+          "original_kW": "5329/25",
+          "miss_count": 6,
+          "miss_kW": "541/50",
+          "observed_peak_kW": "89948/475",
+          "overload_kW": "27/25",
+          "proven_ceiling_kW": "189149/950",
+          "simulated_loss_kWh": "14224/405",
+          "full_dispatch_kW": "189149/950",
+          "full_loss_kWh": "760/9"
+        },
+        {
+          "date": "2015-06-25",
+          "original_kW": "5464/25",
+          "miss_count": 19,
+          "miss_kW": "541/50",
+          "observed_peak_kW": "189149/950",
+          "overload_kW": "541/50",
+          "proven_ceiling_kW": "189149/950",
+          "simulated_loss_kWh": "3379/81",
+          "full_dispatch_kW": "189149/950",
+          "full_loss_kWh": "760/9"
+        },
+        {
+          "date": "2015-06-26",
+          "original_kW": "10387/50",
+          "miss_count": 5,
+          "miss_kW": "541/25",
+          "observed_peak_kW": "17887/95",
+          "overload_kW": "0",
+          "proven_ceiling_kW": "99714/475",
+          "simulated_loss_kWh": "2861/108",
+          "full_dispatch_kW": "99714/475",
+          "full_loss_kWh": "760/9"
+        }
+      ]
+    },
+    {
+      "upper_padding": "1/20",
+      "initial_kWh": 100,
+      "least_guarded_cap_kW": "521957/2500",
+      "days": [
+        {
+          "date": "2015-06-22",
+          "original_kW": "4977/25",
+          "miss_count": 1,
+          "miss_kW": "293/200",
+          "observed_peak_kW": "4977/25",
+          "overload_kW": "0",
+          "proven_ceiling_kW": "1051239/5000",
+          "simulated_loss_kWh": "0",
+          "full_dispatch_kW": "1051239/5000",
+          "full_loss_kWh": "380/9"
+        },
+        {
+          "date": "2015-06-23",
+          "original_kW": "10441/50",
+          "miss_count": 0,
+          "miss_kW": "0",
+          "observed_peak_kW": "521957/2500",
+          "overload_kW": "0",
+          "proven_ceiling_kW": "521957/2500",
+          "simulated_loss_kWh": "589/135000",
+          "full_dispatch_kW": "1020059/5000",
+          "full_loss_kWh": "380/9"
+        },
+        {
+          "date": "2015-06-24",
+          "original_kW": "5329/25",
+          "miss_count": 1,
+          "miss_kW": "29/8",
+          "observed_peak_kW": "521957/2500",
+          "overload_kW": "0",
+          "proven_ceiling_kW": "1062039/5000",
+          "simulated_loss_kWh": "683069/405000",
+          "full_dispatch_kW": "1062039/5000",
+          "full_loss_kWh": "380/9"
+        },
+        {
+          "date": "2015-06-25",
+          "original_kW": "5464/25",
+          "miss_count": 1,
+          "miss_kW": "23/25",
+          "observed_peak_kW": "10441/50",
+          "overload_kW": "93/2500",
+          "proven_ceiling_kW": "524257/2500",
+          "simulated_loss_kWh": "613073/67500",
+          "full_dispatch_kW": "524257/2500",
+          "full_loss_kWh": "380/9"
+        },
+        {
+          "date": "2015-06-26",
+          "original_kW": "10387/50",
+          "miss_count": 3,
+          "miss_kW": "15689/1000",
+          "observed_peak_kW": "10387/50",
+          "overload_kW": "0",
+          "proven_ceiling_kW": "1122359/5000",
+          "simulated_loss_kWh": "0",
+          "full_dispatch_kW": "1024239/5000",
+          "full_loss_kWh": "380/9"
+        }
+      ]
+    },
+    {
+      "upper_padding": "1/10",
+      "initial_kWh": 100,
+      "least_guarded_cap_kW": "383807/1750",
+      "days": [
+        {
+          "date": "2015-06-22",
+          "original_kW": "4977/25",
+          "miss_count": 0,
+          "miss_kW": "0",
+          "observed_peak_kW": "4977/25",
+          "overload_kW": "0",
+          "proven_ceiling_kW": "383807/1750",
+          "simulated_loss_kWh": "0",
+          "full_dispatch_kW": "747559/3500",
+          "full_loss_kWh": "380/9"
+        },
+        {
+          "date": "2015-06-23",
+          "original_kW": "10441/50",
+          "miss_count": 0,
+          "miss_kW": "0",
+          "observed_peak_kW": "10441/50",
+          "overload_kW": "0",
+          "proven_ceiling_kW": "383807/1750",
+          "simulated_loss_kWh": "0",
+          "full_dispatch_kW": "715317/3500",
+          "full_loss_kWh": "380/9"
+        },
+        {
+          "date": "2015-06-24",
+          "original_kW": "5329/25",
+          "miss_count": 0,
+          "miss_kW": "0",
+          "observed_peak_kW": "5329/25",
+          "overload_kW": "0",
+          "proven_ceiling_kW": "383807/1750",
+          "simulated_loss_kWh": "0",
+          "full_dispatch_kW": "755119/3500",
+          "full_loss_kWh": "380/9"
+        },
+        {
+          "date": "2015-06-25",
+          "original_kW": "5464/25",
+          "miss_count": 0,
+          "miss_kW": "0",
+          "observed_peak_kW": "5464/25",
+          "overload_kW": "0",
+          "proven_ceiling_kW": "383807/1750",
+          "simulated_loss_kWh": "0",
+          "full_dispatch_kW": "184046/875",
+          "full_loss_kWh": "380/9"
+        },
+        {
+          "date": "2015-06-26",
+          "original_kW": "10387/50",
+          "miss_count": 3,
+          "miss_kW": "4869/500",
+          "observed_peak_kW": "10387/50",
+          "overload_kW": "0",
+          "proven_ceiling_kW": "801697/3500",
+          "simulated_loss_kWh": "0",
+          "full_dispatch_kW": "728659/3500",
+          "full_loss_kWh": "380/9"
+        }
+      ]
+    }
+  ]
+}
