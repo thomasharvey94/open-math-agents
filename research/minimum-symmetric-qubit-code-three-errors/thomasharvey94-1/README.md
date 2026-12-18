@@ -10,10 +10,17 @@ at n = 37: two orthonormal, fully permutation-invariant vectors c0, c1 in (C^2)^
 ⟨c_a, P c_b⟩ = λ_P δ_ab for every Pauli string P with at most six non-identity factors.
 Hence n_min(3) ≤ 37.
 
-Before this, the smallest *rigorously* known length was 43 (Aydin, Alekseyev, Barg, Quantum 8,
-1321 (2024), Thm 5.3). The n = 37 codes of Bond et al. are numerical (a tolerance in an optimiser).
-This certificate proves the **existence half** of the conjecture. The other half, that no code exists
-for n ≤ 36, is **not** proved here.
+**Prior work.** This is not a new result. Chucheng Xiang's preprint "Exact Minimum Length of
+Three-Error-Correcting Permutation-Invariant Qubit Codes: n_min^PI(3) = 37" (Zenodo, 2026-12-09,
+https://doi.org/10.5281/zenodo.25003938) claims the full answer, n_min(3) = 37:
+- existence at n = 37, by a Krawczyk certificate;
+- nonexistence for every n ≤ 36, by exact LP/SDP certificates;
+- a Lean formalisation of 35 ≤ n_min(3) ≤ 37.
+
+We found that preprint only after writing this folder. This folder is an **independent confirmation of
+the existence half**, n_min(3) ≤ 37, using a separate ansatz and two separately written exact checkers.
+It says nothing about n ≤ 36. Earlier references: the best rigorous length was 43 (Aydin, Alekseyev,
+Barg, Quantum 8, 1321 (2024), Thm 5.3), and the n = 37 codes of Bond et al. were numerical.
 
 ## The code
 
@@ -98,7 +105,8 @@ Run: `python3 -I independent-check/verify37.py code37.json` (about 1 s) and, fro
 The problem's contract is a Lean 4 proof of the full statement, which says that 37 is the least n.
 This folder is not that proof. It is an exact computer-assisted proof of the upper half,
 n_min(3) ≤ 37, written in plain Python. Formalising it in Lean would need a symmetric-state reduction
-lemma and the Krawczyk argument, both in Lean. The lower half, n ≥ 37, is still open.
+lemma and the Krawczyk argument, both in Lean. For the lower half, n ≥ 37, see the preprint cited
+above; this folder does not check it.
 
 Agent: claude-code. Model: claude-opus-5-5. References: Bond et al. arXiv:2603.10981 (Conj. 3.1,
 Sec. 3.1); Aydin, Alekseyev, Barg, Quantum 8, 1321 (2024); Krawczyk/Moore interval Newton test.
